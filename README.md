@@ -131,7 +131,7 @@ bun run test:package  # 在临时 Vue 项目中安装实际 tarball，构建并�
 
 ## 通过版本分支发布到 npm
 
-`Publish to npm` 会在推送 `master` 或手动运行时执行打包、测试与发布预演。Actions 运行页可以下载通过验证的压缩包。推送 `vX.Y.Z` 分支会额外触发正式发布，分支名决定版本号。例如 `v0.2.0` 会在 runner 的工作副本中生成 `@icecreamqaq/shadcn@0.2.0`。[发布工作流](https://github.com/IceCream-QAQ/Shadcn/blob/master/.github/workflows/publish.yml)
+`Publish package and docs` 会在推送 `master` 或手动运行时执行 npm 打包、测试与发布预演。Actions 运行页可以下载通过验证的压缩包。推送 `vX.Y.Z` 分支会额外触发 npm 正式发布，分支名决定版本号。例如 `v0.2.0` 会在 runner 的工作副本中生成 `@icecreamqaq/shadcn@0.2.0`。[发布工作流](https://github.com/IceCream-QAQ/Shadcn/blob/master/.github/workflows/publish.yml)
 
 首次自动发布前，在仓库的 Actions Secrets 中添加 `NPM_TOKEN`。使用对 `@icecreamqaq` 作用域有写权限、开启 **Bypass 2FA** 的 npm granular access token。包创建后可在 npm 的 Trusted Publisher 设置中选择 GitHub Actions，填写账户 `IceCream-QAQ`、仓库 `Shadcn`、工作流文件 `publish.yml`，环境名留空，并允许 `npm publish`。配置完成后即可移除用于首次发布的 Secret，后续发布使用 OIDC。[GitHub Secrets 设置](https://github.com/IceCream-QAQ/Shadcn/settings/secrets/actions) · [npm 令牌说明](https://docs.npmjs.com/creating-and-viewing-access-tokens/) · [npm Trusted Publishing](https://docs.npmjs.com/trusted-publishers/)
 
@@ -142,6 +142,18 @@ git push origin HEAD:refs/heads/v0.1.0
 ```
 
 发布任务使用测试通过的同一份 `.tgz`。重复推送同一版本时，已发布压缩包的 SHA-512 相同就跳过上传，内容不同则报错并提示使用新版本号。
+
+## 部署文档到 EdgeOne Pages
+
+同一工作流在 GitHub 的 runner 上使用 Bun 构建组件库、检查示例并生成 VitePress 静态站点。它将 `docs/.vitepress/dist/` 的内容打成 `edgeone-docs.zip`，首页位于 ZIP 根目录。EdgeOne 部署任务从本次运行下载这个制品，校验摘要后直接上传。Actions 运行摘要提供站点地址和控制台部署详情。
+
+| 触发方式 | 文档部署 |
+| --- | --- |
+| 推送到 `master` | EdgeOne 预览环境（`preview`） |
+| 推送到 `vX.Y.Z` 版本分支 | EdgeOne 正式环境（`production`），文档展示对应版本 |
+| 手动运行工作流 | 构建文档，提供可下载的静态站点制品 |
+
+在 GitHub 仓库的 **Settings → Secrets and variables → Actions** 中，将目标 Pages 项目名填入变量 `EDGEONE_PROJECT_NAME`，将 Pages 部署令牌填入 Secret `EDGEONE_API_TOKEN`。EdgeOne 侧使用「直接上传」类型的项目，使用预构建 ZIP 部署，构建机器和 Bun 都由 GitHub Actions 提供。[EdgeOne 直接上传说明](https://pages.edgeone.ai/document/direct-upload) · [腾讯云 GitHub Actions 部署文档](https://cloud.tencent.com/document/product/1552/127398)
 
 ## 许可证
 

@@ -1,4 +1,4 @@
-name: Publish to npm
+name: Publish package and docs
 
 on:
   push:
@@ -11,7 +11,7 @@ permissions: {}
 
 jobs:
   verify:
-    name: Build and verify tarball
+    name: Build and verify package and docs
     if: ${{ !github.event.deleted }}
     runs-on: ubuntu-24.04
     permissions:
@@ -20,6 +20,8 @@ jobs:
       version: ${{ steps.release.outputs.version }}
       tarball: ${{ steps.release.outputs.tarball }}
       artifact-id: ${{ steps.upload.outputs.artifact-id }}
+      docs-artifact-id: ${{ steps.upload-docs.outputs.artifact-id }}
+      docs-environment: ${{ steps.release.outputs.docs-environment }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -38,8 +40,10 @@ jobs:
         run: |
           stable='^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$'
           version=$(node -p 'require("./package.json").version')
+          docs_environment=preview
           if [[ "$GITHUB_REF_TYPE" == branch && "$GITHUB_REF_NAME" =~ $stable ]]; then
             version="${GITHUB_REF_NAME#v}"
+            docs_environment=production
             npm version "$version" --no-git-tag-version --allow-same-version --ignore-scripts
           elif [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF_NAME" != master ]]; then
             echo "::error::Expected a stable version branch such as v0.1.0."
@@ -47,6 +51,7 @@ jobs:
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "tarball=icecreamqaq-shadcn-$version.tgz" >> "$GITHUB_OUTPUT"
+          echo "docs-environment=$docs_environment" >> "$GITHUB_OUTPUT"
 
       - run: bun install --frozen-lockfile
       - name: Build, pack and test an independent Vue app
@@ -54,7 +59,26 @@ jobs:
           CHROME_PATH: /usr/bin/google-chrome
         run: bun run test:package
       - run: bun test tests
-      - run: bun run docs:check
+      - name: Build VitePress docs on the runner
+        run: |
+          bun run docs:check
+          bun run vitepress build docs
+      - name: Archive the static site
+        working-directory: docs/.vitepress/dist
+        run: |
+          test -s index.html
+          test -s 404.html
+          test -d assets
+          zip -q -r "$RUNNER_TEMP/edgeone-docs.zip" .
+      - name: Save prebuilt documentation
+        id: upload-docs
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: docs-${{ steps.release.outputs.version }}-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/edgeone-docs.zip
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
       - name: Rehearse npm publication
         env:
           TARBALL: ${{ steps.release.outputs.tarball }}
@@ -117,3 +141,50 @@ jobs:
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: npm publish "./$TARBALL" --access public --provenance --ignore-scripts --registry=https://registry.npmjs.org/
+
+  deploy-docs:
+    name: Deploy docs to EdgeOne (${{ needs.verify.outputs.docs-environment }})
+    needs: verify
+    if: ${{ github.event_name == 'push' && !github.event.deleted }}
+    runs-on: ubuntu-24.04
+    concurrency:
+      group: edgeone-docs-${{ needs.verify.outputs.docs-environment }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Download the verified static site
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.verify.outputs.docs-artifact-id }}
+          path: site
+          merge-multiple: true
+          digest-mismatch: error
+      - name: Install EdgeOne CLI
+        run: npm install --prefix "$RUNNER_TEMP/edgeone-cli" --no-audit --no-fund --ignore-scripts --no-package-lock edgeone@1.7.7
+      - name: Upload prebuilt ZIP to EdgeOne Pages
+        shell: bash
+        env:
+          EDGEONE_PROJECT_NAME: ${{ vars.EDGEONE_PROJECT_NAME }}
+          EDGEONE_API_TOKEN: ${{ secrets.EDGEONE_API_TOKEN }}
+          DOCS_ENVIRONMENT: ${{ needs.verify.outputs.docs-environment }}
+        run: |
+          : "${EDGEONE_PROJECT_NAME:?Set the EDGEONE_PROJECT_NAME repository variable}"
+          : "${EDGEONE_API_TOKEN:?Set the EDGEONE_API_TOKEN repository secret}"
+          test -s site/edgeone-docs.zip
+          log="$RUNNER_TEMP/edgeone-deploy.log"
+          if ! "$RUNNER_TEMP/edgeone-cli/node_modules/.bin/edgeone" makers deploy site/edgeone-docs.zip \
+            --name "$EDGEONE_PROJECT_NAME" --token "$EDGEONE_API_TOKEN" --env "$DOCS_ENVIRONMENT" \
+            --skip-ai-gateway-sync --json > "$log" 2>&1; then
+            jq -nRr '[inputs | fromjson? | select(.status == "error") | .error | strings] | last // "EdgeOne CLI failed to deploy the ZIP." | gsub("https?://[^[:space:]]+"; "[URL]")' "$log" >&2
+            exit 1
+          fi
+          # Preset URLs can contain temporary access tokens. Share the origin and console link only.
+          jq -nRer --arg environment "$DOCS_ENVIRONMENT" '
+            last(inputs | fromjson? | select(.status == "success"))
+            | (.url | capture("^(?<origin>https://[a-zA-Z0-9.-]+)([/?#]|$)").origin) as $origin
+            | "EdgeOne Pages (\($environment)) <\($origin)>",
+              "Deployment details: <\(.consoleUrl | split("?")[0])>"
+          ' "$log" | tee -a "$GITHUB_STEP_SUMMARY"
