@@ -1,0 +1,5 @@
+export { default as STagsInput, default as TagsInput } from "./TagsInput.vue"
+export { default as STagsInputInput, default as TagsInputInput } from "./TagsInputInput.vue"
+export { default as STagsInputItem, default as TagsInputItem } from "./TagsInputItem.vue"
+export { default as STagsInputItemDelete, default as TagsInputItemDelete } from "./TagsInputItemDelete.vue"
+export { default as STagsInputItemText, default as TagsInputItemText } from "./TagsInputItemText.vue"

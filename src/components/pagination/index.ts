@@ -1,0 +1,8 @@
+export { default as SPagination, default as Pagination } from "./Pagination.vue"
+export { default as SPaginationContent, default as PaginationContent } from "./PaginationContent.vue"
+export { default as SPaginationEllipsis, default as PaginationEllipsis } from "./PaginationEllipsis.vue"
+export { default as SPaginationFirst, default as PaginationFirst } from "./PaginationFirst.vue"
+export { default as SPaginationItem, default as PaginationItem } from "./PaginationItem.vue"
+export { default as SPaginationLast, default as PaginationLast } from "./PaginationLast.vue"
+export { default as SPaginationNext, default as PaginationNext } from "./PaginationNext.vue"
+export { default as SPaginationPrevious, default as PaginationPrevious } from "./PaginationPrevious.vue"

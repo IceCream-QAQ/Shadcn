@@ -1,0 +1,161 @@
+/* Non-interactive silhouettes keep every catalog card a single, accessible link. */
+.spec {
+  --ink: var(--sv-foreground, #18181b);
+  --strong: var(--sv-primary, #18181b);
+  --on-strong: var(--sv-primary-foreground, #fafafa);
+  --paper: var(--sv-card, #fff);
+  --edge: color-mix(in srgb, var(--ink) 22%, var(--paper));
+  --faint: color-mix(in srgb, var(--ink) 9%, var(--paper));
+  --rule: color-mix(in srgb, var(--ink) 28%, var(--paper));
+  --corner: clamp(3px, calc(var(--sv-radius, .625rem) * .62), 9px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  gap: 7px;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  color: var(--ink);
+  font: 500 11px/1.25 var(--vp-font-family-base);
+  user-select: none;
+  pointer-events: none;
+}
+.spec * { box-sizing: border-box; }
+.spec i, .spec b { display: inline-block; font-style: normal; }
+.spec svg { flex: none; width: 13px; height: 13px; stroke-width: 1.65; }
+.spec .line { display: block; width: 46px; height: 4px; border-radius: 4px; background: var(--rule); }
+.spec .line.long { width: 64px; }
+.spec .line.short { width: 31px; }
+.spec .mini-column { display: grid; gap: 5px; }
+.spec .mini-surface, .spec .mini-input, .spec .mini-button, .spec .mini-segment, .spec .keycap {
+  border: 1px solid var(--edge); border-radius: var(--corner); background: var(--paper);
+  box-shadow: 0 2px 3px -2px #0003;
+}
+.spec .mini-button, .spec .tag, .spec .mini-input, .spec .keycap { display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
+.spec .mini-button { padding: 6px 12px; font-size: 12px; font-weight: 620; }
+.spec .solid, .spec .mini-button.solid { border-color: var(--strong); background: var(--strong); color: var(--on-strong); }
+.spec .selected, .spec .mini-button.selected { background: var(--faint); }
+.spec .sample-cursor { position: absolute; top: calc(50% + 6px); left: calc(50% - 14px); width: 19px; height: 19px; fill: var(--paper); color: var(--ink); filter: drop-shadow(0 1px 0 var(--paper)); }
+.spec .mini-input { justify-content: flex-start; width: 126px; min-height: 26px; padding: 4px 8px; color: color-mix(in srgb, var(--ink) 67%, var(--paper)); }
+.spec-input .mini-input { box-shadow: 0 0 0 2px var(--faint); }
+.spec .text-caret { width: 1px; height: 13px; background: var(--ink); }
+.spec .push { margin-left: auto; }
+.spec .pick-field { gap: 3px; }
+.spec .pick-list { display: grid; gap: 1px; padding: 3px; }
+.spec .pick-list span { display: flex; align-items: center; justify-content: space-between; padding: 2px 5px; font-size: 10px; }
+.spec .pick-list span:first-child { border-radius: 2px; background: var(--faint); }
+.spec .pick-list svg { width: 10px; height: 10px; }
+.spec .mini-switch { width: 40px; height: 22px; padding: 3px; border-radius: 99px; background: var(--edge); }
+.spec .mini-switch i { display: block; width: 16px; height: 16px; border-radius: 50%; background: var(--paper); box-shadow: 0 1px 3px #0003; }
+.spec .mini-switch.on, .spec .choice.checked { background: var(--strong); }
+.spec .mini-switch.on i { margin-left: auto; background: var(--on-strong); }
+.spec .choice-list { gap: 8px; }
+.spec .choice-list span, .spec .sample-question span { display: flex; align-items: center; gap: 6px; }
+.spec .choice { display: inline-grid; place-items: center; width: 13px; height: 13px; background: var(--paper); border: 1px solid var(--edge); border-radius: 3px; }
+.spec .choice.round { border-radius: 100%; }
+.spec .choice.checked { color: var(--on-strong); border-color: var(--strong); }
+.spec .choice.round.checked { box-shadow: inset 0 0 0 3px var(--paper); }
+.spec .choice svg { width: 11px; height: 11px; stroke-width: 2.5; }
+.spec .mini-track { position: relative; width: 118px; height: 6px; background: var(--edge); border-radius: 99px; }
+.spec .mini-track i { width: 62%; height: 100%; display: block; background: var(--strong); border-radius: inherit; }
+.spec .mini-track span { position: absolute; top: 50%; left: 62%; width: 15px; height: 15px; transform: translate(-50%,-50%); border: 1.5px solid var(--strong); border-radius: 50%; background: var(--paper); }
+.spec .text-area { display: grid; align-content: start; gap: 6px; position: relative; width: 124px; height: 52px; padding: 9px; }
+.spec .resize-corner { position: absolute; bottom: 4px; right: 4px; width: 6px; height: 6px; background: repeating-linear-gradient(135deg, transparent 0 2px, var(--rule) 2px 3px); clip-path: polygon(100% 0,100% 100%,0 100%); }
+.spec .mini-segment, .spec .mini-pin, .spec .mini-crumb, .spec .pages { display: flex; align-items: center; }
+.spec .mini-segment { overflow: hidden; }
+.spec .mini-segment span { display: grid; place-items: center; min-width: 27px; padding: 6px 8px; }
+.spec .mini-segment span + span { border-left: 1px solid var(--edge); }
+.spec .sample-field { width: 114px; }
+.spec .sample-field .mini-input { width: 100%; min-height: 20px; }
+.spec .tiny-submit { width: 29px; height: 10px; border-radius: 3px; background: var(--strong); }
+.spec .mini-pin span, .spec .pages i, .spec .pages b { display: grid; place-items: center; width: 25px; height: 29px; border: 1px solid var(--edge); background: var(--paper); }
+.spec .mini-pin span + span { border-left: 0; }
+.spec .mini-pin span:first-child { border-radius: 4px 0 0 4px; }
+.spec .mini-pin span:last-child { border-radius: 0 4px 4px 0; }
+.spec .mini-pin.separated { gap: 4px; }
+.spec .mini-pin.separated span { border: 1px solid var(--edge); border-radius: 4px; }
+.spec .tag { gap: 3px; padding: 3px 7px; background: var(--faint); border-radius: 99px; font-weight: 600; }
+.spec .tag.solid { background: var(--strong); }
+.spec .tag svg { width: 9px; }
+.spec .mini-calendar { width: 106px; padding: 6px; font-size: 9px; }
+.spec .mini-calendar > span { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+.spec .mini-calendar svg { width: 10px; }
+.spec .days { display: grid; grid-template-columns: repeat(7,1fr); text-align: center; }
+.spec .days i { padding-block: 2px; }
+.spec .today, .spec .pages b { background: var(--strong); color: var(--on-strong); border-radius: 3px; }
+.spec .between { background: var(--faint); }
+.spec .bars { width: 105px; height: 48px; display: flex; align-items: flex-end; gap: 5px; border-bottom: 1px solid var(--edge); }
+.spec .bars i { flex: 1; background: var(--strong); border-radius: 2px 2px 0 0; }
+.spec .bars i:nth-child(even) { opacity: .5; }
+.spec .mini-table { width: 138px; overflow: hidden; }
+.spec .mini-table > div { display: flex; align-items: center; justify-content: space-between; padding: 4px 7px; height: 16px; }
+.spec .mini-table > div + div { border-top: 1px solid var(--edge); }
+.spec .mini-table > div:first-child { background: var(--faint); }
+.spec .mini-table .line { width: 24%; height: 3px; }
+.spec .table-check { width: 6px; height: 6px; border: 1px solid var(--rule); border-radius: 1px; }
+.spec .mini-crumb, .spec .pages { gap: 6px; }
+.spec .mini-crumb svg:not(:first-child) { width: 9px; }
+.spec .mini-menu { width: 103px; padding: 3px; }
+.spec .mini-menu div, .spec .horizontal-menu { display: flex; align-items: center; gap: 7px; padding: 5px 7px; border-radius: 3px; }
+.spec .horizontal-menu { gap: 10px; }
+.spec .horizontal-menu b { background: var(--faint); padding: 2px 4px; }
+.spec .pages b, .spec .pages i { width: 21px; height: 22px; border-radius: 4px; }
+.spec .mini-window { display: flex; width: 112px; height: 57px; overflow: hidden; }
+.spec .mini-window > div { display: grid; gap: 4px; align-content: center; width: 43%; padding: 6px; background: var(--faint); border-right: 1px solid var(--edge); }
+.spec .mini-window .line { width: 100%; height: 3px; }
+.spec .mini-window .short { width: 55%; }
+.spec .mini-window.resizable div { width: 60%; border-right: 3px double var(--rule); }
+.spec .mini-window.sheet { flex-direction: row-reverse; background: var(--edge); }
+.spec .mini-window.drawer { flex-direction: column-reverse; background: var(--edge); }
+.spec .mini-window.sheet div, .spec .mini-window.drawer div { background: var(--paper); }
+.spec .mini-window.drawer div { width: 100%; height: 55%; }
+.spec .mini-steps { display: flex; align-items: center; }
+.spec .mini-steps i { display: grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; border: 1px solid var(--edge); background: var(--paper); }
+.spec .mini-steps i:first-child { background: var(--strong); color: var(--on-strong); }
+.spec .mini-steps b { width: 21px; height: 1px; background: var(--edge); }
+.spec .mini-steps.vertical { transform: rotate(-28deg); }
+.spec .mini-segment.tab { background: var(--faint); padding: 2px; }
+.spec .mini-segment.tab span { border: 0; padding: 3px 7px; }
+.spec .mini-segment.tab .selected { background: var(--paper); border-radius: 3px; }
+.spec .mini-alert, .spec .content-card, .spec .mini-attachment { display: flex; gap: 8px; align-items: center; padding: 11px; }
+.spec .mini-alert span, .spec .content-card span, .spec .type-lines, .spec .placeholder-lines { display: grid; gap: 6px; }
+.spec .stacked { box-shadow: 0 4px 0 -2px var(--paper), 0 4px 0 -1px var(--edge), 0 8px 0 -3px var(--edge); }
+.spec .mini-dialog { width: 117px; display: grid; gap: 7px; padding: 8px; box-shadow: 0 5px 12px #0002; }
+.spec .mini-dialog > span, .spec .mini-dialog > div { display: flex; justify-content: space-between; align-items: center; }
+.spec .mini-dialog > div { justify-content: flex-end; gap: 4px; }
+.spec .mini-dialog div i { width: 19px; height: 8px; border: 1px solid var(--edge); border-radius: 2px; }
+.spec .mini-dialog div i:last-child { background: var(--strong); }
+.spec .mini-pop { justify-items: center; gap: 8px; }
+.spec .pop-label { position: relative; padding: 6px 10px; border-radius: 5px; background: var(--paper); border: 1px solid var(--edge); }
+.spec .pop-label.solid { background: var(--strong); }
+.spec .pop-anchor { width: 27px; height: 8px; border-radius: 5px; background: var(--rule); }
+.spec .mini-accordion, .spec .mini-separator { display: grid; gap: 6px; width: 100px; }
+.spec .mini-accordion div { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--edge); padding-bottom: 2px; }
+.spec .ratio-panel { display: grid; place-items: center; width: 92px; aspect-ratio: 16/9; border: 1px dashed var(--rule); border-radius: 4px; font-family: var(--vp-font-family-mono); }
+.spec .mini-avatars { display: flex; padding-left: 5px; }
+.spec .mini-avatars i { display: grid; place-items: center; border: 2px solid var(--paper); margin-left: -5px; width: 33px; height: 33px; border-radius: 50%; color: var(--on-strong); background: var(--strong); font-size: 10px; }
+.spec .mini-avatars i:nth-child(2) { background: var(--edge); color: var(--ink); }
+.spec .mini-avatars i:nth-child(3) { background: var(--faint); color: var(--ink); }
+.spec .content-card.card, .spec .content-card.empty { flex-direction: column; align-items: flex-start; padding: 9px; min-width: 94px; }
+.spec .content-card.empty { border-style: dashed; align-items: center; }
+.spec .mini-carousel { display: flex; gap: 4px; width: 132px; justify-content: center; overflow: hidden; }
+.spec .mini-carousel i { flex: none; width: 52px; height: 42px; border: 1px solid var(--edge); border-radius: 4px; background: var(--faint); }
+.spec .mini-carousel i:nth-child(2) { background: var(--paper); border-color: var(--rule); }
+.spec .keycap { width: 28px; height: 29px; border-bottom-width: 3px; font-family: var(--vp-font-family-mono); }
+.spec .scroll-area { padding: 8px 14px 8px 6px; border-right: 3px solid var(--rule); }
+.spec .skeleton .line { width: 85px; height: 7px; opacity: .65; }
+.spec .skeleton .short { width: 50px; }
+.spec .mini-separator b { height: 1px; width: 90px; background: var(--edge); margin-block: 4px; }
+.spec svg.mini-spinner { height: 28px; width: 28px; }
+.spec .type-sample { font: 600 37px/1 Georgia, serif; }
+.spec .mini-chat { display: flex; gap: 5px; flex-wrap: wrap; align-items: flex-start; max-width: 102px; }
+.spec .mini-chat > i { width: 15px; height: 15px; background: var(--rule); border-radius: 50%; }
+.spec .mini-chat span, .spec .mini-chat b { background: var(--faint); border: 1px solid var(--edge); border-radius: 9px 9px 9px 2px; padding: 8px; }
+.spec .mini-chat b { margin-left: auto; background: var(--strong); }
+.spec .mini-chat b .line { background: var(--on-strong); }
+.spec .mini-code { display: grid; gap: 2px; background: var(--ink); color: var(--paper); border-radius: 5px; padding: 7px 13px; font: 9px/1.25 var(--vp-font-family-mono); }
+.spec .mini-code b { padding-left: 8px; }
+.spec .mini-marker { display: flex; align-items: center; gap: 6px; }
+.spec .mini-marker i { width: 32px; height: 1px; background: var(--rule); }
+.spec .sample-question { padding: 8px; display: grid; gap: 5px; }

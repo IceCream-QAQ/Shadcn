@@ -1,0 +1,35 @@
+[data-sv-custom-font] {
+  --sv-font-sans: var(--sv-custom-font);
+  --sv-default-font-family: var(--sv-custom-font);
+  --sv-font-heading: var(--sv-custom-font);
+}
+[data-sv-style] :where([data-sv-ui]):not(:where([data-sv-ui] *, [class~="sv:font-mono"], [class~="sv:font-serif"])) {
+  font-family: var(--sv-font-sans);
+}
+[data-sv-custom-size] {
+  --sv-spacing: var(--sv-custom-spacing);
+}
+[data-sv-custom-radius] {
+  --sv-radius: var(--sv-custom-radius);
+}
+[data-sv-custom-type] {
+  --sv-text-xs: calc(.75rem * var(--sv-custom-type-scale));
+  --sv-text-sm: calc(.875rem * var(--sv-custom-type-scale));
+  --sv-text-base: calc(1rem * var(--sv-custom-type-scale));
+  --sv-text-lg: calc(1.125rem * var(--sv-custom-type-scale));
+  --sv-text-xl: calc(1.25rem * var(--sv-custom-type-scale));
+  --sv-text-2xl: calc(1.5rem * var(--sv-custom-type-scale));
+  --sv-text-3xl: calc(1.875rem * var(--sv-custom-type-scale));
+  --sv-text-4xl: calc(2.25rem * var(--sv-custom-type-scale));
+}
+/* Keep the focus ring when the user changes the elevation of a surface. */
+[data-sv-style][data-sv-custom-shadow] [data-sv-ui]:is(
+  [data-sv-part="button"], [data-sv-part="input"], [data-sv-part="textarea"], [data-sv-part="select-trigger"],
+  [data-slot="button"], [data-slot="card"], [data-slot="input"], [data-slot="textarea"],
+  [data-slot="select-trigger"], [data-slot="dialog-content"], [data-slot="alert-dialog-content"],
+  [data-slot="popover-content"], [data-slot="dropdown-menu-content"], [data-slot="sheet-content"]
+) {
+  --sv-tw-shadow: var(--sv-custom-shadow);
+  box-shadow: var(--sv-tw-inset-shadow, 0 0 #0000), var(--sv-tw-inset-ring-shadow, 0 0 #0000),
+    var(--sv-tw-ring-offset-shadow, 0 0 #0000), var(--sv-tw-ring-shadow, 0 0 #0000), var(--sv-tw-shadow);
+}

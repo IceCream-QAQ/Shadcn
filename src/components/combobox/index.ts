@@ -1,0 +1,13 @@
+export { default as SCombobox, default as Combobox } from "./Combobox.vue"
+export { default as SComboboxAnchor, default as ComboboxAnchor } from "./ComboboxAnchor.vue"
+export { default as SComboboxEmpty, default as ComboboxEmpty } from "./ComboboxEmpty.vue"
+export { default as SComboboxGroup, default as ComboboxGroup } from "./ComboboxGroup.vue"
+export { default as SComboboxInput, default as ComboboxInput } from "./ComboboxInput.vue"
+export { default as SComboboxItem, default as ComboboxItem } from "./ComboboxItem.vue"
+export { default as SComboboxItemIndicator, default as ComboboxItemIndicator } from "./ComboboxItemIndicator.vue"
+export { default as SComboboxList, default as ComboboxList } from "./ComboboxList.vue"
+export { default as SComboboxSeparator, default as ComboboxSeparator } from "./ComboboxSeparator.vue"
+export { default as SComboboxTrigger, default as ComboboxTrigger } from "./ComboboxTrigger.vue"
+export { default as SComboboxViewport, default as ComboboxViewport } from "./ComboboxViewport.vue"
+
+export { ComboboxCancel as SComboboxCancel, ComboboxCancel } from "reka-ui"

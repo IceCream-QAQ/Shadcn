@@ -1,0 +1,136 @@
+# @icecreamqaq/shadcn
+
+Vue 3 组件库，默认采用 shadcn-vue 的 Nova 风格、Inter 字体和 Neutral 配色。发布包包含编译后的 ESM、Vue 和 TypeScript 类型声明，以及使用 `sv:` 前缀的独立 CSS。项目使用 Bun 安装依赖、运行示例和构建。
+
+## 中文组件文档
+
+在仓库中运行 `bun run docs:dev` 打开文档站，可按名称或用途检索 73 个组件组，并查阅从发布声明生成的 API。在侧栏「组件目录」下方可以切换选项式和组合式 API，选择会自动保存。每组都提供相应的实时预览和完整源码，模板使用小写短横线标签，区块依次为 `template`、`script` 和可选的 `style`。安装和主题配置见[快速开始](docs/guide/getting-started.md)与[样式与主题](docs/guide/theming.md)。
+
+`bun run docs:build` 会检查全部示例并生成 `docs/.vitepress/dist/`。`bun run docs:preview` 可预览构建产物。
+
+## 安装到其他 Vue 项目
+
+在组件库目录生成安装包。
+
+```sh
+bun install --frozen-lockfile
+bun pm pack
+```
+
+在使用 Vue 3.5.40 或更高 3.x 版本的项目中安装生成的文件。以下命令假设两个项目位于同一父目录。
+
+```sh
+bun add ../Shadcn-VUE/icecreamqaq-shadcn-0.1.0.tgz
+```
+
+在应用入口引入一次样式。这个 CSS 已包含组件所需的工具类、主题、动画和 Sonner 样式，应用可以直接使用。
+
+```ts
+// main.ts
+import "@icecreamqaq/shadcn/style.css"
+```
+
+根入口支持命名导入，每个组件组也提供单独的入口。Vue 由宿主应用提供。
+
+组件统一使用 `S` 前缀。导入 `SInput` 后，在 Vue 模板中使用 `<s-input v-model="email" />`。
+
+```ts
+import { SInput } from "@icecreamqaq/shadcn/input"
+```
+
+如需在整个应用中使用这些标签，可在应用入口注册插件。`/plugin` 同时提供全局组件的 TypeScript 类型。
+
+```ts
+import { createApp } from "vue"
+import ShadcnVue from "@icecreamqaq/shadcn/plugin"
+import "@icecreamqaq/shadcn/style.css"
+import App from "./App.vue"
+
+createApp(App).use(ShadcnVue).mount("#app")
+```
+
+```vue
+<template>
+  <s-dialog v-model:open="open">
+    <s-dialog-trigger as-child><s-button :variant="variant">查看详情</s-button></s-dialog-trigger>
+    <s-dialog-content>
+      <s-dialog-title>订单详情</s-dialog-title>
+      <s-dialog-description>订单已确认，正在准备发货。</s-dialog-description>
+    </s-dialog-content>
+  </s-dialog>
+</template>
+
+<script setup lang="ts">
+import { ref } from "vue"
+import { SButton, type ButtonVariants } from "@icecreamqaq/shadcn/button"
+import { SDialog, SDialogContent, SDialogDescription, SDialogTitle, SDialogTrigger } from "@icecreamqaq/shadcn"
+
+const open = ref(false)
+const variant: ButtonVariants["variant"] = "outline"
+</script>
+```
+
+## 样式与主题
+
+文档底部可以切换 9 种组件风格和 27 套配色。点击刷子可以调色、修改字体、圆角、阴影和尺寸，并下载自定义 JSON。应用中在基础 CSS 之后导入 `@icecreamqaq/shadcn/themes.css`，通过 `@icecreamqaq/shadcn/themes` 的 `applyThemePreset` 应用预设或下载的文件。[使用示例](docs/guide/theming.md)
+
+- 工具类使用 Tailwind CSS v4 的前缀语法，例如 `sv:inline-flex`、`sv:hover:bg-accent` 和 `sv:md:flex`。基础样式通过组件上的 `data-sv-ui` 作用于对应元素，弹层通过 Vue Teleport 挂载时也会带上标记。
+- 主题变量使用 `--sv-*`。在组件库 CSS 之后覆盖变量即可定制颜色和圆角。给 `<html>` 添加 `sv-dark` 可同步切换页面中的组件和挂载在 `body` 的弹层。局部使用 `sv-dark` 时，其作用域是该元素的 DOM 子树。
+- 组件的 `class` 支持字符串、数组和对象。内置的前缀工具类可以覆盖同组默认值，例如 `<s-button class="sv:h-10">`。预编译 CSS 包含本库源代码实际用到的工具类。新增的自定义样式可以使用宿主 CSS 类。
+
+```css
+:root {
+  --sv-primary: #244bb3;
+  --sv-primary-foreground: white;
+  --sv-radius: 0.75rem;
+}
+
+.sv-dark {
+  --sv-primary: #a7bdff;
+  --sv-primary-foreground: #142657;
+}
+```
+
+## 组件范围
+
+以下为官方注册表的全部 68 个 UI 组件组。每个名称均可用作 `@icecreamqaq/shadcn/<名称>` 的导入路径。组内公开的子组件、变体和组合函数与该版本的注册表对应。[上游组件源码](https://github.com/unovue/shadcn-vue/tree/eba11c3b87259a46826c6372bb794ef7fcc98127/apps/v4/registry/new-york-v4/ui)
+
+| 类别 | 组件组 |
+| --- | --- |
+| 输入与表单 | button、button-group、checkbox、combobox、field、form、input、input-group、input-otp、label、native-select、number-field、pin-input、radio-group、select、slider、switch、tags-input、textarea、toggle、toggle-group |
+| 日期与数据 | calendar、range-calendar、chart、progress、table |
+| 导航与菜单 | breadcrumb、command、context-menu、dropdown-menu、menubar、navigation-menu、pagination、sidebar、stepper、tabs |
+| 弹层与反馈 | alert、alert-dialog、dialog、drawer、hover-card、popover、sheet、sonner、tooltip |
+| 内容与布局 | accordion、aspect-ratio、avatar、badge、card、carousel、collapsible、empty、item、kbd、resizable、scroll-area、separator、skeleton、spinner |
+| 消息与交互 | attachment、bubble、code-block、marker、message、message-scroller、questionnaire、trace |
+
+另外提供五个组件组。
+
+| 入口 | 用法 |
+| --- | --- |
+| `menu` | 通过 `options` 或 `s-menu-item` 与 `s-sub-menu` 声明导航，选中值和展开项可分别受控。 |
+| `date-picker` | `SDatePicker` 组合 SCalendar 与 SPopover，接受 `DateValue` 类型的 `v-model`、`locale`、`min-value` 和 `max-value`。 |
+| `data-table` | `<s-data-table :table="table" />` 渲染 TanStack Vue Table v9 的 `useTable()` 实例。也可传入 `data` 和 `columns`，或使用 `s-table-column` 声明列。 |
+| `typography` | `<s-typography variant="h2">` 提供标题、正文、引用、列表、表格和行内代码等排版。 |
+| `toast` | 保留旧版 SToast 组件与 `useToast()`。根入口的 `SToaster`、`toast` 使用 Sonner，旧版对应名称为 `SToastToaster`、`legacyToast`。 |
+
+状态默认值、数组与子组件注册、VNode 和插槽的使用示例见[状态与渲染](docs/guide/component-api.md)。
+
+## 本地运行
+
+```sh
+bun install --frozen-lockfile
+bun run dev           # 打开终端显示的地址，体验示例里的弹窗、表单和主题
+bun run build         # 输出 dist/ 中的 JavaScript、声明和 CSS
+bun run typecheck
+bun run test          # 检查公开入口、SSR、类名合并和 CSS 隔离
+bun run test:package  # 在临时 Vue 项目中安装实际 tarball，构建并运行浏览器验证
+```
+
+浏览器测试会使用本机的 Chrome 或已安装的 Playwright Chromium，也可通过 `CHROME_PATH` 指定浏览器可执行文件。
+
+## 许可证
+
+本项目的原创代码和文档采用 Apache License 2.0（`Apache-2.0`）。[许可证全文](./LICENSE)
+
+来自 `shadcn-vue` 的组件代码和预设样式采用 MIT 许可证，上游版本固定为 `eba11c3b87259a46826c6372bb794ef7fcc98127`。随包字体采用 SIL Open Font License 1.1，各字体的版权声明与许可全文位于 `dist/theme-fonts/`。[第三方许可声明](./THIRD-PARTY-NOTICES)

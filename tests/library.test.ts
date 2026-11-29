@@ -1,0 +1,129 @@
+import { expect, test } from "bun:test"
+import { readFileSync, readdirSync } from "node:fs"
+import { CalendarDate } from "@internationalized/date"
+import { tableFeatures, useTable } from "@tanstack/vue-table"
+import postcss from "postcss"
+import { createSSRApp, defineComponent, h, resolveComponent } from "vue"
+import { renderToString } from "vue/server-renderer"
+import * as ui from "@icecreamqaq/shadcn"
+import ShadcnVue from "@icecreamqaq/shadcn/plugin"
+
+// All registry:ui entries at the revision recorded in the README.
+const registry = `accordion alert alert-dialog aspect-ratio attachment avatar badge breadcrumb bubble
+button button-group calendar card carousel chart checkbox code-block collapsible combobox command
+context-menu dialog drawer dropdown-menu empty field form hover-card input input-group input-otp item
+kbd label marker menubar message message-scroller native-select navigation-menu number-field pagination
+pin-input popover progress questionnaire radio-group range-calendar resizable scroll-area select separator
+sheet sidebar skeleton slider sonner spinner stepper switch table tabs tags-input textarea toggle
+toggle-group tooltip trace`.split(/\s+/)
+
+test("all component groups ship with working JavaScript and type entries", async () => {
+  const toastRootNames = new Map([
+    ["Toaster", "ToastToaster"], ["SToaster", "SToastToaster"], ["toast", "legacyToast"],
+  ])
+  const groups = [...registry, "menu", "data-table", "date-picker", "toast", "typography"].sort()
+  expect(readdirSync("dist/components").sort()).toEqual(groups.map(name => name + ".js").sort())
+  for (const group of groups) {
+    const entry = await import(`@icecreamqaq/shadcn/${group}`)
+    expect(Object.keys(entry).length).toBeGreaterThan(0)
+    expect(readFileSync(`dist/types/components/${group}/index.d.ts`, "utf8")).toContain("export")
+    for (const [name, value] of Object.entries(entry)) {
+      const rootName = group === "toast" ? toastRootNames.get(name) ?? name : name
+      expect(ui[rootName as keyof typeof ui]).toBe(value)
+    }
+  }
+})
+
+test("the plugin registers every public component under S names in a single app", async () => {
+  const hostInput = defineComponent({ render: () => h("input") })
+  const originals = Object.entries(ui).filter(([name]) => /^[A-Z][a-z]/.test(name))
+  const app = createSSRApp({
+    setup() {
+      for (const [name, component] of originals) {
+        const canonical = "S" + name.replace("OTP", "Otp")
+        const kebab = canonical.replace(/\B([A-Z])/g, "-$1").toLowerCase()
+        expect(resolveComponent(kebab)).toBe(component)
+      }
+      return () => null
+    },
+  })
+  app.component("Input", hostInput)
+  app.use(ShadcnVue)
+  expect(ShadcnVue).toBe(ui.default)
+  expect(app.component("Input")).toBe(hostInput)
+  expect(createSSRApp({}).component("SInput")).toBeUndefined()
+  expect(originals).toHaveLength(408)
+  for (const [name, component] of originals) {
+    expect(app.component("S" + name)).toBe(component)
+    expect(app.component("S" + name.replace("OTP", "Otp"))).toBe(component)
+  }
+  expect(Object.keys(app._context.components).every(name => name === "Input" || /^S[A-Z]/.test(name))).toBe(true)
+  expect(ui.SInput.name).toBe("SInput")
+  expect(ui.SInputOtp.name).toBe("SInputOtp")
+  await renderToString(app)
+})
+
+test("local and global registrations resolve PascalCase and kebab-case in Vue templates", async () => {
+  const template = '<div><SInput model-value="first" /><s-input model-value="second" /></div>'
+  const local = createSSRApp({ components: { SInput: ui.SInput }, template })
+  const global = createSSRApp({ template }).use(ShadcnVue)
+  for (const app of [local, global]) {
+    const html = await renderToString(app)
+    expect(html.match(/data-slot="input"/g)).toHaveLength(2)
+    expect(html).toContain('value="first"')
+    expect(html).toContain('value="second"')
+  }
+})
+
+test("class merging recognises prefixed variants and preserves host classes", async () => {
+  expect(ui.cn("sv:px-2 sv:hover:px-2 host px-2", ["sv:px-4", { "sv:hover:px-4": true }]))
+    .toBe("host px-2 sv:px-4 sv:hover:px-4")
+  const html = await renderToString(createSSRApp(() => h(ui.Button, { size: "sm", class: "sv:h-10 example" }, () => "Save")))
+  expect(html).toContain("data-sv-ui")
+  expect(html).toContain("sv:h-10 example")
+  expect(html).not.toContain("sv:h-8")
+})
+
+test("the stylesheet scopes base rules, properties, keyframes and third-party selectors", () => {
+  const css = readFileSync("dist/style.css", "utf8")
+  const root = postcss.parse(css)
+  root.walkAtRules("keyframes", frame => { expect(frame.params).toStartWith("sv-") })
+  root.walkAtRules("property", prop => { expect(prop.params).toStartWith("--sv-") })
+  expect(css).not.toContain("--tw-")
+  expect(css).toContain("--sv-primary")
+  root.walkRules(rule => {
+    if (rule.parent?.type === "atrule" && rule.parent.name === "keyframes") return
+    for (const selector of rule.selectors) {
+      if (selector === ":root" || selector === ":host") {
+        rule.walkDecls(decl => { expect(decl.prop).toStartWith("--sv-") })
+      } else {
+        expect(selector).toMatch(/data-sv-ui|\.sv(?:-|\\:)/)
+      }
+    }
+  })
+})
+
+test("documented compositions render real values during SSR", async () => {
+  const app = defineComponent({
+    setup() {
+      const table = useTable({
+        features: tableFeatures({}),
+        data: [{ name: "Ada" }],
+        columns: [{ accessorKey: "name", header: "Name" }],
+      })
+      return () => h("main", [
+        h(ui.DatePicker, { modelValue: new CalendarDate(2026, 2, 3), locale: "en-US" }),
+        h(ui.DataTable, { table }),
+        h(ui.Typography, { variant: "h2" }, () => "Schedule"),
+      ])
+    },
+  })
+  const html = await renderToString(createSSRApp(app))
+  for (const value of ["February 3, 2026", "Name", "Ada", "<h2", "Schedule"]) expect(html).toContain(value)
+})
+
+test("the attachment preview trigger renders a native button", async () => {
+  const html = await renderToString(createSSRApp(() => h(ui.AttachmentTrigger, { "aria-label": "预览附件" })))
+  expect(html).toStartWith("<button")
+  expect(html).toContain('data-slot="attachment-trigger"')
+})

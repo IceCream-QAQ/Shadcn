@@ -1,0 +1,10 @@
+node_modules/
+dist/
+*.tgz
+.idea/
+.DS_Store
+/docs/components/*.md
+/docs/.vitepress/cache/
+/docs/.vitepress/generated/
+/docs/public/component-presets.css
+/docs/public/theme-fonts/

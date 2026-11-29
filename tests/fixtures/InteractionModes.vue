@@ -1,0 +1,95 @@
+<template>
+  <section aria-label="Interaction fixture">
+    <s-input aria-label="Draft" default-value="start" />
+    <s-input aria-label="Protected" :model-value="locked" @update:model-value="attempts++" />
+    <output id="attempts">{{ attempts }}</output>
+    <button @click="locked = 'parent'">Set from parent</button>
+    <s-native-select aria-label="Native" :model-value="0" :options="choices" />
+    <s-select aria-label="Configured select" :model-value="0" :options="choices">
+      <template #option="{ option }"><b>{{ option.label }}</b></template>
+    </s-select>
+    <s-select aria-label="Declared select" :default-value="0">
+      <s-select-item v-for="item in choices" :key="item.value" :value="item.value">{{ item.label }}</s-select-item>
+    </s-select>
+    <s-combobox aria-label="Search choices" placeholder="Find an entry" default-search="Ze" :options="grouped" />
+    <s-command class="commands" default-search="On" :options="grouped" placeholder="Command query" />
+    <s-menu aria-label="Navigation" v-model="active" :options="menu" :default-expanded-keys="['root']">
+      <template #label="{ option }"><span>{{ option.label }}</span></template>
+    </s-menu>
+    <output id="active">{{ active }}</output>
+    <s-menu aria-label="Fixed navigation" :expanded-keys="[]" @update:expanded-keys="requested = $event.join(',')">
+      <s-sub-menu value="fixed" label="Fixed branch"><s-menu-item value="nested">Nested</s-menu-item></s-sub-menu>
+    </s-menu>
+    <output id="requested">{{ requested }}</output>
+    <s-data-table :data="rows" :columns="columns" row-key="id">
+      <s-table-column v-if="extra" prop="name" label="Person" sortable>
+        <template #default="{ row }"><em>{{ row.name }}</em></template>
+      </s-table-column>
+    </s-data-table>
+    <button @click="extra = !extra">Toggle column</button>
+    <s-alert title="Fallback" :description="notice"><template #title><strong>Slot title</strong></template></s-alert>
+    <s-dialog title="Review" :description="notice">
+      <template #trigger><button>Open review</button></template>
+      <template #footer="{ close }"><button @click="close">Finish review</button></template>
+    </s-dialog>
+    <s-dropdown-menu>
+      <s-dropdown-menu-trigger>Flags</s-dropdown-menu-trigger>
+      <s-dropdown-menu-content><s-dropdown-menu-checkbox-item :default-value="true" @select.prevent>Flag</s-dropdown-menu-checkbox-item></s-dropdown-menu-content>
+    </s-dropdown-menu>
+    <s-dropdown-menu :options="actions" @select="option => chosen = String(option.key)">
+      <template #trigger><button>Record actions</button></template>
+    </s-dropdown-menu>
+    <output id="chosen-action">{{ chosen }}</output>
+    <s-form v-model="form">
+      <s-form-field name="email" v-slot="{ componentField }"><s-input aria-label="Form email" v-bind="componentField" /></s-form-field>
+    </s-form>
+    <output id="email">{{ form.email }}</output>
+    <button @click="form = { email: 'external' }">Reset email</button>
+    <s-form :model-value="fixedForm">
+      <s-form-field name="email" v-slot="{ componentField }"><s-input aria-label="Fixed email" v-bind="componentField" /></s-form-field>
+    </s-form>
+    <s-form-field name="fixedField" model-value="origin" v-slot="{ componentField }">
+      <s-input aria-label="Standalone field" v-bind="componentField" />
+    </s-form-field>
+    <s-resizable-panel-group data-testid="split" direction="horizontal" :layout="layout" @update:layout="layoutRequests++" style="width: 400px; height: 64px">
+      <s-resizable-panel>Left</s-resizable-panel><s-resizable-handle aria-label="Resize region" /><s-resizable-panel>Right</s-resizable-panel>
+    </s-resizable-panel-group>
+    <output id="layout-requests">{{ layoutRequests }}</output>
+    <button @click="layout = [65, 35]">Set layout</button>
+    <s-carousel aria-label="Slides" :index="slide" :items="slides" style="width: 280px"
+      @update:index="slideRequests++" />
+    <output id="slide-requests">{{ slideRequests }}</output>
+    <button @click="slide = 1">Set slide</button>
+    <button @click="notify">Show notification</button><s-toast-toaster />
+    <button @click="notifyDefault">Show default notice</button>
+  </section>
+</template>
+
+<script setup lang="ts">
+import { h, ref } from 'vue'
+import { toast as sonner, useToast, type MenuOption, type TableColumnOptions } from '@icecreamqaq/shadcn'
+
+const locked = ref('fixed')
+const attempts = ref(0)
+const active = ref<string | number | null>(0)
+const requested = ref('')
+const choices = [{ value: 0, label: 'Zero' }, { value: 1, label: 'One' }]
+const grouped = [{ label: 'Count', options: choices }]
+const menu: MenuOption[] = [{ key: 'root', label: 'Team', children: [{ key: 0, label: 'Overview' }, { key: 1, label: 'Members' }, { key: 2, label: 'Inactive', disabled: true }] }]
+const rows = [{ id: 2, name: 'Zoe' }, { id: 1, name: 'Ada' }]
+const columns: TableColumnOptions<typeof rows[number]>[] = [{ prop: 'id', label: 'ID', renderCell: ({ value }) => h('code', String(value)) }]
+const extra = ref(true)
+const notice = h('i', 'VNode description')
+const form = ref({ email: 'initial' })
+const fixedForm = { email: 'fixed' }
+const actions: MenuOption[] = [{ key: 'records', label: 'Records', children: [{ key: 'archive', label: 'Archive record' }] }]
+const chosen = ref('')
+const layout = ref([30, 70])
+const layoutRequests = ref(0)
+const slide = ref(0)
+const slideRequests = ref(0)
+const slides = [{ value: 'one', label: 'Slide one' }, { value: 'two', label: 'Slide two' }]
+const { toast } = useToast()
+const notify = () => toast({ title: h('b', 'Saved record'), description: () => h('i', 'Feedback body') })
+const notifyDefault = () => sonner.success(h('b', 'Default notice'))
+</script>

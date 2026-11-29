@@ -1,0 +1,24 @@
+<script setup lang="ts">
+import type { HTMLAttributes } from "vue"
+import type { AttachmentMediaVariants } from "./index.js"
+import { cn } from "../../lib/cn.js"
+import { attachmentMediaVariants } from "./index.js"
+
+defineOptions({ name: "SAttachmentMedia" })
+
+const props = defineProps<{
+  class?: HTMLAttributes["class"]
+  variant?: AttachmentMediaVariants["variant"]
+}>()
+</script>
+
+<template>
+  <div
+    data-sv-ui
+    data-slot="attachment-media"
+    :data-variant="variant"
+    :class="cn(attachmentMediaVariants({ variant }), props.class)"
+  >
+    <slot />
+  </div>
+</template>

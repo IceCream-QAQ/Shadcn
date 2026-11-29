@@ -1,0 +1,83 @@
+<template>
+  <div class="spec" :class="'spec-' + slug">
+    <template v-if="slug === 'button'">
+      <span class="mini-button solid">Button</span><span class="mini-button">Button</span><mouse-pointer-2 class="sample-cursor" />
+    </template>
+    <template v-else-if="slug === 'input' || slug === 'input-group'">
+      <span class="mini-input"><search-icon v-if="slug === 'input-group'" /><i class="text-caret" />{{ slug === 'input-group' ? 'Search' : 'Placeholder' }}</span>
+    </template>
+    <template v-else-if="['select', 'native-select', 'combobox', 'date-picker'].includes(slug)">
+      <div class="mini-column pick-field">
+        <span class="mini-input"><calendar-days v-if="slug === 'date-picker'" /><search-icon v-if="slug === 'combobox'" />{{ slug === 'date-picker' ? '2026 / 04 / 16' : 'Option A' }}<chevron-down class="push" /></span>
+        <div v-if="slug === 'select' || slug === 'combobox'" class="mini-surface pick-list"><span>Option A <check /></span><span>Option B</span></div>
+      </div>
+    </template>
+    <template v-else-if="slug === 'switch'"><span class="mini-switch on"><i /></span><span class="mini-switch"><i /></span></template>
+    <template v-else-if="slug === 'checkbox' || slug === 'radio-group'">
+      <div class="mini-column choice-list"><span v-for="(label, i) in ['Option A', 'Option B']" :key="label"><i class="choice" :class="{ round: slug === 'radio-group', checked: !i }"><check v-if="!i && slug === 'checkbox'" /></i>{{ label }}</span></div>
+    </template>
+    <template v-else-if="slug === 'slider' || slug === 'progress'"><div class="mini-track"><i /><span v-if="slug === 'slider'" /></div></template>
+    <template v-else-if="slug === 'textarea'"><div class="mini-surface text-area"><i class="line long" /><i class="line short" /><i class="resize-corner" /></div></template>
+    <template v-else-if="slug === 'button-group' || slug === 'toggle-group'">
+      <div class="mini-segment"><span v-for="(icon, index) in (slug === 'button-group' ? [AlignLeft, AlignCenter, AlignRight] : [Bold, Italic, Underline])" :key="index" :class="{ selected: index === 0 }"><component :is="icon" /></span></div>
+    </template>
+    <template v-else-if="slug === 'form' || slug === 'field' || slug === 'label'">
+      <div class="mini-column sample-field"><b>{{ slug === 'form' ? 'Email' : 'Label' }}</b><span class="mini-input"><i class="line short" /></span><span v-if="slug === 'form'" class="tiny-submit" /></div>
+    </template>
+    <template v-else-if="slug === 'input-otp' || slug === 'pin-input'">
+      <div class="mini-pin" :class="{ separated: slug === 'pin-input' }"><span v-for="(n, i) in ['2', '8', '4', '']" :key="i">{{ n }}<i v-if="!n" class="text-caret" /></span></div>
+    </template>
+    <template v-else-if="slug === 'number-field'"><div class="mini-segment number-field"><span><minus /></span><span>12</span><span><plus /></span></div></template>
+    <template v-else-if="slug === 'tags-input'"><div class="mini-input"><b class="tag">Vue <x-icon /></b><b class="tag">UI <x-icon /></b><i class="text-caret" /></div></template>
+    <template v-else-if="slug === 'toggle'"><span class="mini-button selected"><bold /></span><span class="mini-button"><italic /></span></template>
+    <template v-else-if="slug === 'calendar' || slug === 'range-calendar'">
+      <div class="mini-surface mini-calendar"><span><chevron-left /><b>April</b><chevron-right /></span><div class="days"><i v-for="n in 14" :key="n" :class="{ today: n === 7 || slug === 'range-calendar' && n === 4, between: slug === 'range-calendar' && n > 4 && n < 7 }">{{ n }}</i></div></div>
+    </template>
+    <template v-else-if="slug === 'chart'"><div class="bars"><i v-for="(height, index) in [32, 59, 47, 87, 66, 100, 80]" :key="index" :style="{ height: height + '%' }" /></div></template>
+    <template v-else-if="slug === 'table' || slug === 'data-table'"><div class="mini-surface mini-table"><div v-for="n in 3" :key="n"><b v-if="slug === 'data-table'" class="table-check" /><i class="line" /><i class="line" /><i class="line" /></div></div></template>
+    <template v-else-if="slug === 'breadcrumb'"><div class="mini-crumb"><house /><chevron-right />Docs<chevron-right /><b>UI</b></div></template>
+    <template v-else-if="['menu', 'context-menu', 'dropdown-menu', 'command', 'menubar', 'navigation-menu'].includes(slug)">
+      <div v-if="slug === 'menubar' || slug === 'navigation-menu'" class="mini-surface horizontal-menu"><b>File</b><span>Edit</span><span>View</span><chevron-down v-if="slug === 'navigation-menu'" /></div>
+      <div v-else class="mini-surface mini-menu"><div v-if="slug === 'command'"><search-icon /><span>Search…</span></div><div :class="{ selected: slug !== 'command' }"><files /><i class="line" /><chevron-right v-if="slug === 'menu'" /></div><div><settings-2 /><i class="line short" /></div></div>
+      <mouse-pointer-2 v-if="slug === 'context-menu'" class="sample-cursor" />
+    </template>
+    <template v-else-if="slug === 'pagination'"><div class="pages"><chevron-left /><b>1</b><i>2</i><i>3</i><chevron-right /></div></template>
+    <template v-else-if="slug === 'sidebar' || slug === 'resizable' || slug === 'sheet' || slug === 'drawer'">
+      <div class="mini-surface mini-window" :class="slug"><div><i class="line" /><i class="line" /><i class="line short" /></div><span /></div>
+    </template>
+    <template v-else-if="slug === 'stepper' || slug === 'trace'"><div class="mini-steps" :class="{ vertical: slug === 'trace' }"><i><check /></i><b /><i /><b /><i /></div></template>
+    <template v-else-if="slug === 'tabs'"><div class="mini-column"><div class="mini-segment tab"><span class="selected">Tab A</span><span>Tab B</span></div><i class="line long" /></div></template>
+    <template v-else-if="['alert', 'sonner', 'toast'].includes(slug)">
+      <div class="mini-surface mini-alert" :class="{ stacked: slug === 'toast' }"><component :is="slug === 'alert' ? Info : CircleCheck" /><span><i class="line long" /><i class="line short" /></span></div>
+    </template>
+    <template v-else-if="slug === 'dialog' || slug === 'alert-dialog'"><div class="mini-surface mini-dialog"><span><b>{{ slug === 'dialog' ? 'Dialog' : 'Confirm' }}</b><x-icon /></span><i class="line long" /><div><i /><i /></div></div></template>
+    <template v-else-if="['popover', 'hover-card', 'tooltip'].includes(slug)">
+      <div class="mini-column mini-pop"><span class="pop-label" :class="{ solid: slug === 'tooltip' }">{{ slug === 'tooltip' ? 'Tooltip' : slug === 'popover' ? 'Popover' : 'Preview' }}</span><span class="pop-anchor" /></div>
+    </template>
+    <template v-else-if="slug === 'accordion' || slug === 'collapsible'"><div class="mini-accordion"><div><i class="line long" /><chevron-up /></div><i class="line short" /><div v-if="slug === 'accordion'"><i class="line" /><chevron-down /></div></div></template>
+    <template v-else-if="slug === 'aspect-ratio'"><div class="ratio-panel">16:9</div></template>
+    <template v-else-if="slug === 'avatar'"><div class="mini-avatars"><i>JD</i><i>AL</i><i>MK</i></div></template>
+    <template v-else-if="slug === 'badge'"><span class="tag solid">Badge</span><span class="tag">Label</span></template>
+    <template v-else-if="slug === 'card' || slug === 'item' || slug === 'empty'">
+      <div class="mini-surface content-card" :class="slug"><component :is="slug === 'empty' ? Inbox : slug === 'item' ? FileText : PanelsTopLeft" /><span><i class="line long" /><i class="line short" /></span></div>
+    </template>
+    <template v-else-if="slug === 'carousel'"><div class="mini-carousel"><i /><i /><i /></div></template>
+    <template v-else-if="slug === 'kbd'"><kbd class="keycap"><command-icon /></kbd><kbd class="keycap">K</kbd></template>
+    <template v-else-if="slug === 'scroll-area' || slug === 'skeleton'"><div class="placeholder-lines" :class="slug"><i v-for="n in 4" :key="n" class="line" :class="{ short: n === 4 }" /></div></template>
+    <template v-else-if="slug === 'separator'"><div class="mini-separator"><i class="line" /><b /><i class="line short" /></div></template>
+    <template v-else-if="slug === 'spinner'"><loader-circle class="mini-spinner" /></template>
+    <template v-else-if="slug === 'typography'"><strong class="type-sample">Aa</strong><span class="type-lines"><i class="line" /><i class="line short" /></span></template>
+    <template v-else-if="slug === 'attachment'"><div class="mini-surface mini-attachment"><paperclip /><span>design.pdf</span></div></template>
+    <template v-else-if="['bubble', 'message', 'message-scroller'].includes(slug)"><div class="mini-chat"><i v-if="slug !== 'bubble'" /><span><i class="line" /></span><b v-if="slug === 'message-scroller'"><i class="line" /></b></div></template>
+    <template v-else-if="slug === 'code-block'"><div class="mini-code"><span>&lt;template&gt;</span><b>&lt;s-button /&gt;</b><span>&lt;/template&gt;</span></div></template>
+    <template v-else-if="slug === 'marker'"><div class="mini-marker"><i />今天<i /></div></template>
+    <template v-else-if="slug === 'questionnaire'"><div class="mini-surface sample-question"><i class="line long" /><span><i class="choice round checked" /><i class="line" /></span><span><i class="choice round" /><i class="line short" /></span></div></template>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { AlignCenter, AlignLeft, AlignRight, Bold, CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, CircleCheck, Command as CommandIcon, Files, FileText, House, Inbox, Info, Italic, LoaderCircle, Minus, MousePointer2, PanelsTopLeft, Paperclip, Plus, Search as SearchIcon, Settings2, Underline, X as XIcon } from '@lucide/vue'
+defineProps<{ slug: string }>()
+</script>
+
+<style src="./specimen.css"></style>

@@ -1,0 +1,14 @@
+@layer sv-theme, sv-base, sv-sonner, sv-utilities;
+@import "tailwindcss/theme.css" layer(sv-theme) prefix(sv);
+@import "tailwindcss/preflight.css" layer(sv-base);
+@import "vue-sonner/style.css" layer(sv-sonner);
+@import "tailwindcss/utilities.css" layer(sv-utilities) source(none);
+@import "tw-animate-css";
+@import "./registry.css";
+@import "./theme.css";
+
+@source "../components";
+@custom-variant dark (&:where(.sv-dark, .sv-dark *));
+@custom-variant with-border-b (&[class~="sv:border-b"]);
+@custom-variant with-border-t (&[class~="sv:border-t"]);
+@custom-variant sr-only-child (& > [class~="sv:sr-only"]);

@@ -1,0 +1,8 @@
+export { default as SSheet, default as Sheet } from "./Sheet.vue"
+export { default as SSheetClose, default as SheetClose } from "./SheetClose.vue"
+export { default as SSheetContent, default as SheetContent } from "./SheetContent.vue"
+export { default as SSheetDescription, default as SheetDescription } from "./SheetDescription.vue"
+export { default as SSheetFooter, default as SheetFooter } from "./SheetFooter.vue"
+export { default as SSheetHeader, default as SheetHeader } from "./SheetHeader.vue"
+export { default as SSheetTitle, default as SheetTitle } from "./SheetTitle.vue"
+export { default as SSheetTrigger, default as SheetTrigger } from "./SheetTrigger.vue"

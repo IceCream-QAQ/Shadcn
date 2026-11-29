@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "style": "lyra",
+  "palette": "blue",
+  "colors": {
+    "light": {
+      "primary": "#12785c"
+    },
+    "dark": {
+      "primary": "#88ccff"
+    }
+  },
+  "parameters": {
+    "radius": 17,
+    "fontSize": 125,
+    "density": 115,
+    "font": "serif",
+    "shadow": "strong"
+  }
+}
