@@ -1,0 +1,119 @@
+name: Publish to npm
+
+on:
+  push:
+    branches:
+      - master
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  verify:
+    name: Build and verify tarball
+    if: ${{ !github.event.deleted }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.release.outputs.version }}
+      tarball: ${{ steps.release.outputs.tarball }}
+      artifact-id: ${{ steps.upload.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+
+      - name: Resolve package version
+        id: release
+        shell: bash
+        run: |
+          stable='^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$'
+          version=$(node -p 'require("./package.json").version')
+          if [[ "$GITHUB_REF_TYPE" == branch && "$GITHUB_REF_NAME" =~ $stable ]]; then
+            version="${GITHUB_REF_NAME#v}"
+            npm version "$version" --no-git-tag-version --allow-same-version --ignore-scripts
+          elif [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF_NAME" != master ]]; then
+            echo "::error::Expected a stable version branch such as v0.1.0."
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tarball=icecreamqaq-shadcn-$version.tgz" >> "$GITHUB_OUTPUT"
+
+      - run: bun install --frozen-lockfile
+      - name: Build, pack and test an independent Vue app
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+        run: bun run test:package
+      - run: bun test tests
+      - run: bun run docs:check
+      - name: Rehearse npm publication
+        env:
+          TARBALL: ${{ steps.release.outputs.tarball }}
+        run: npm publish "./$TARBALL" --dry-run --offline --ignore-scripts --access public --registry=https://registry.npmjs.org/
+      - name: Save tested tarball
+        id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: npm-${{ steps.release.outputs.version }}-attempt-${{ github.run_attempt }}
+          path: ${{ steps.release.outputs.tarball }}
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+
+  publish:
+    name: Publish tested tarball
+    needs: verify
+    if: ${{ github.event_name == 'push' && !github.event.deleted && startsWith(github.ref, 'refs/heads/v') }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      id-token: write
+    concurrency:
+      group: npm-publish-${{ github.ref_name }}
+      cancel-in-progress: false
+    env:
+      VERSION: ${{ needs.verify.outputs.version }}
+      TARBALL: ${{ needs.verify.outputs.tarball }}
+    steps:
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+          registry-url: https://registry.npmjs.org/
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.verify.outputs.artifact-id }}
+          merge-multiple: true
+          digest-mismatch: error
+      - name: Check whether the version is already published
+        id: registry
+        run: |
+          node --input-type=module <<'NODE'
+          import { createHash } from 'node:crypto'
+          import { appendFile, readFile } from 'node:fs/promises'
+          const { VERSION, TARBALL, GITHUB_OUTPUT } = process.env
+          const response = await fetch(`https://registry.npmjs.org/@icecreamqaq%2fshadcn/${VERSION}`, { signal: AbortSignal.timeout(20000) })
+          if (response.status === 404) {
+            await appendFile(GITHUB_OUTPUT, 'publish=true\n')
+          } else {
+            if (!response.ok) throw new Error(`npm registry returned HTTP ${response.status}`)
+            const { dist } = await response.json()
+            const integrity = 'sha512-' + createHash('sha512').update(await readFile(TARBALL)).digest('base64')
+            if (dist?.integrity !== integrity) throw new Error(`Version ${VERSION} already has a different tarball. Use a new version branch.`)
+            console.log(`Version ${VERSION} is already published with the same integrity.`)
+          }
+          NODE
+      - name: Publish to npmjs
+        if: steps.registry.outputs.publish == 'true'
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: npm publish "./$TARBALL" --access public --provenance --ignore-scripts --registry=https://registry.npmjs.org/

@@ -4,6 +4,10 @@
   "description": "A Vue 3 shadcn-vue component library with Nova styling and standalone namespaced Tailwind CSS.",
   "type": "module",
   "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/IceCream-QAQ/Shadcn.git"
+  },
   "packageManager": "bun@1.3.6",
   "files": ["dist", "LICENSE", "THIRD-PARTY-NOTICES", "README.md"],
   "main": "./dist/index.js",

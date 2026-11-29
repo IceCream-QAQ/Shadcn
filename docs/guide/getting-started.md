@@ -4,7 +4,7 @@
 
 ## 生成安装包
 
-在组件库仓库执行以下命令。`bun pm pack` 会自动构建源码，并在仓库根目录生成 `icecreamqaq-shadcn-0.1.0.tgz`。
+在组件库仓库执行以下命令。`bun pm pack` 会自动构建源码，并在仓库根目录生成以版本号命名的安装包，例如 `icecreamqaq-shadcn-0.1.0.tgz`。
 
 ```sh
 bun install --frozen-lockfile
@@ -13,7 +13,7 @@ bun pm pack
 
 ## 安装到应用
 
-进入使用该组件库的 Vue 项目，按实际位置填写安装包路径。以下示例假设应用与组件库仓库位于同一父目录。
+首个公开版本发布后，可通过 `bun add @icecreamqaq/shadcn` 安装。使用本地压缩包时，进入 Vue 项目并填写实际文件路径。以下以 `0.1.0` 为例，假设应用与组件库仓库位于同一父目录。
 
 ```sh
 bun add ../Shadcn-VUE/icecreamqaq-shadcn-0.1.0.tgz
