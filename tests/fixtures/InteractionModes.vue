@@ -1,5 +1,15 @@
 <template>
   <section aria-label="Interaction fixture">
+    <form aria-label="File preview" @submit.prevent="fileSubmits++">
+      <s-attachment title="Fallback file" previewable
+        :preview-props="{ 'aria-expanded': fileOpen, 'aria-controls': 'file-preview' }" @preview="fileOpen = !fileOpen">
+        <template #title>Review.txt</template>
+        <template v-if="fileActions" #actions><a href="data:text/plain,Review" download="Review.txt">Download review</a></template>
+      </s-attachment>
+      <p id="file-preview" v-show="fileOpen">Review contents</p>
+      <button type="button" @click="fileActions = !fileActions">Toggle file actions</button>
+      <output id="file-submits">{{ fileSubmits }}</output>
+    </form>
     <s-input aria-label="Draft" default-value="start" />
     <s-input aria-label="Protected" :model-value="locked" @update:model-value="attempts++" />
     <output id="attempts">{{ attempts }}</output>
@@ -70,6 +80,9 @@ import { h, ref } from 'vue'
 import { toast as sonner, useToast, type MenuOption, type TableColumnOptions } from '@icecreamqaq/shadcn'
 
 const locked = ref('fixed')
+const fileOpen = ref(false)
+const fileActions = ref(true)
+const fileSubmits = ref(0)
 const attempts = ref(0)
 const active = ref<string | number | null>(0)
 const requested = ref('')

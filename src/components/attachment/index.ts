@@ -30,6 +30,10 @@ export const attachmentVariants = cva(
 
 export type AttachmentVariants = VariantProps<typeof attachmentVariants>
 
+export interface AttachmentSlotProps {
+  state: "idle" | "uploading" | "processing" | "error" | "done"
+}
+
 export const attachmentMediaVariants = cva(
   "sv:bg-muted sv:text-foreground sv:w-10 sv:rounded-lg sv:group-data-[size=sm]/attachment:w-8 sv:group-data-[size=xs]/attachment:w-7 sv:group-data-[size=xs]/attachment:rounded-md sv:[&_svg:not([class*='size-'])]:size-4 sv:group-data-[size=xs]/attachment:[&_svg:not([class*='size-'])]:size-3.5 sv:group-data-[orientation=vertical]/attachment:w-full sv:group-data-[orientation=vertical]/attachment:[&_svg:not([class*='size-'])]:size-6 sv:group-data-[orientation=vertical]/attachment:*:data-[slot=spinner]:size-6! sv:relative sv:flex sv:aspect-square sv:shrink-0 sv:items-center sv:justify-center sv:overflow-hidden sv:group-data-[state=error]/attachment:bg-destructive/10 sv:group-data-[state=error]/attachment:text-destructive sv:[&_svg]:pointer-events-none",
   {

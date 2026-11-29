@@ -70,6 +70,18 @@ Select 的 `#option` 与 `render-option` 收到相同的 `{ option }`。Menu 的
 
 插槽可以覆盖相应的配置。表格先使用列自己的插槽或渲染器，然后使用表格级别的 `#cell`、`#header`。Alert 和 Empty 的标题、描述、图标，Dialog 和 AlertDialog 的标题、描述、页脚，以及旧版 Toaster 的标题、描述、操作区，都提供插槽。弹窗页脚的作用域含有 `close()`。默认通知支持 `toast.success(h('strong', '已保存'))`。
 
+### 用一个组件安排展示内容
+
+| 组件 | 常用属性 | 插槽 |
+| --- | --- | --- |
+| Attachment | `title`、`description`、`state`、`media-variant` | `#media`、`#title`、`#description`、`#actions` |
+| Card | `title`、`description`、`content` | `#header`、`#title`、`#description`、`#actions`、`#content`、`#footer` |
+| Item | `title`、`description`、`variant`、`media-variant` | `#header`、`#media`、`#title`、`#description`、`#content`、`#actions`、`#footer` |
+
+表中具名插槽都可写成同名渲染属性。例如用 `title="评审摘要.txt"` 显示文件名，用 `#title` 定制标题。附件的插槽和渲染函数可以读取 `{ state }`。开启 `previewable` 后，组件通过原生按钮发出 `preview` 事件，`#actions` 可单独放置下载链接。预览的展开状态和目标 ID 可通过 `preview-props` 传给按钮。
+
+Card 和 Item 使用快捷布局时，正文依次取 `#content`、默认插槽或 `content` 属性。仅使用默认插槽时，仍可自行组装完整布局。Attachment 的默认插槽也支持原有子组件。参见[附件示例](/components/attachment)、[卡片示例](/components/card)与[列表项示例](/components/item)。
+
 <script setup>
 import DemoFrame from '../.vitepress/theme/DemoFrame.vue'
 import CompositionDemo from './examples/collections.vue'

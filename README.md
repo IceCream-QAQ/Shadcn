@@ -114,7 +114,7 @@ const variant: ButtonVariants["variant"] = "outline"
 | `typography` | `<s-typography variant="h2">` 提供标题、正文、引用、列表、表格和行内代码等排版。 |
 | `toast` | 保留旧版 SToast 组件与 `useToast()`。根入口的 `SToaster`、`toast` 使用 Sonner，旧版对应名称为 `SToastToaster`、`legacyToast`。 |
 
-状态默认值、数组与子组件注册、VNode 和插槽的使用示例见[状态与渲染](docs/guide/component-api.md)。
+Attachment、Card 和 Item 可通过根组件的标题、说明和具名插槽组织内容。例如 `<s-attachment title="评审摘要.txt" previewable @preview="openPreview" />` 会生成可用键盘激活的预览按钮。状态默认值、数组与子组件注册、VNode 和插槽的使用示例见[状态与渲染](docs/guide/component-api.md)。
 
 ## 本地运行
 

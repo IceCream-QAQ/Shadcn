@@ -2,7 +2,7 @@
 import { ref } from "vue"
 import { SButton } from "@icecreamqaq/shadcn/button"
 import {
-  SCard, SCardContent, SCardFooter, SCardHeader, SCardTitle,
+  SCard,
   SDialog, SDialogClose, SDialogContent, SDialogDescription, SDialogFooter, SDialogHeader,
   SDialogTitle, SDialogTrigger, SLabel, SSwitch, SToaster, toast,
 } from "@icecreamqaq/shadcn"
@@ -26,11 +26,8 @@ function save() {
 
 <template>
   <main class="settings">
-    <SCard>
-      <SCardHeader>
-        <SCardTitle>通知设置</SCardTitle>
-      </SCardHeader>
-      <SCardContent class="settings-content">
+    <SCard title="通知设置">
+      <div class="settings-content">
         <div class="setting-row">
           <span>邮件通知</span>
           <output>{{ enabled ? "已开启" : "已关闭" }}</output>
@@ -39,8 +36,8 @@ function save() {
           <SLabel for="dark-theme">深色外观</SLabel>
           <SSwitch id="dark-theme" :model-value="dark" @update:model-value="setTheme" />
         </div>
-      </SCardContent>
-      <SCardFooter>
+      </div>
+      <template #footer>
         <SDialog v-model:open="open">
           <SDialogTrigger as-child>
             <SButton @click="draft = enabled">编辑通知</SButton>
@@ -60,7 +57,7 @@ function save() {
             </SDialogFooter>
           </SDialogContent>
         </SDialog>
-      </SCardFooter>
+      </template>
     </SCard>
     <SToaster :theme="dark ? 'dark' : 'light'" />
   </main>

@@ -1,4 +1,4 @@
-import { cloneVNode, h, isVNode, resolveComponent, toRaw, type Component, type ComponentOptions, type FunctionalComponent, type VNode, type VNodeChild } from "vue"
+import { cloneVNode, h, isVNode, resolveComponent, toRaw, useSlots, type Component, type ComponentOptions, type FunctionalComponent, type VNode, type VNodeChild } from "vue"
 
 export interface ContentComponent { component: Component | string; props?: Record<string, unknown> }
 
@@ -8,6 +8,12 @@ export type RenderContent<Scope extends object = Record<string, never>> =
   | ComponentOptions
   | ContentComponent
   | ((scope: Scope) => VNodeChild)
+
+/** Called during render so adding or removing a conditional slot also updates its wrapper. */
+export function useHasContent<P extends object>(props: P) {
+  const slots = useSlots()
+  return (...names: (keyof P & string)[]) => names.some(name => slots[name] || props[name] != null)
+}
 
 export function renderContent<Scope extends object>(content: RenderContent<Scope>, scope: Scope): VNodeChild {
   if (typeof content === "function") return h(content as FunctionalComponent<Scope>, { ...scope })

@@ -52,6 +52,61 @@ test("registered components, VNodes, functions and slots render as Vue nodes", a
   expect(await renderToString(registered)).toContain("<i>Global registration</i>")
 })
 
+test("Attachment slots and content renderers use the same state and keep preview optional", async () => {
+  const html = await render(() => h(ui.SAttachment, {
+    title: "unused title", state: "processing", mediaVariant: "image",
+    description: ({ state }: ui.AttachmentSlotProps) => h("small", state),
+    media: h("img", { alt: "Cover" }), actions: h("a", { href: "/file" }, "Download"),
+    previewable: true, previewProps: { "aria-label": "Open report", "aria-controls": "report" },
+  }, { title: ({ state }: ui.AttachmentSlotProps) => h("b", "Report " + state) }))
+  for (const part of ['data-slot="attachment-media"', 'data-variant="image"', '<img alt="Cover"',
+    "<b>Report processing</b>", "<small>processing</small>", '<a href="/file">Download</a>']) expect(html).toContain(part)
+  expect(html).not.toContain("unused title")
+  const trigger = html.match(/<button[^>]*>/)?.[0] ?? ""
+  for (const attribute of ['type="button"', 'aria-label="Open report"', 'aria-controls="report"']) expect(trigger).toContain(attribute)
+  expect(trigger).not.toContain("aria-labelledby")
+
+  const plain = await render(() => h(ui.SAttachment, { title: "notes.txt" }))
+  expect(plain).toContain("notes.txt")
+  for (const region of ["media", "description", "trigger", "actions"]) expect(plain).not.toContain(`data-slot="attachment-${region}"`)
+})
+
+test("Card and Item render their requested regions and honor slot precedence", async () => {
+  const card = await render(() => h(ui.SCard, {
+    title: "Book", description: "Reading list", content: "unused content", footer: "unused footer", actions: h("b", "Edit"),
+  }, { default: () => h("p", "Chapter 3"), footer: () => h("i", "Saved") }))
+  for (const region of ["header", "title", "description", "action", "content", "footer"]) expect(card).toContain(`data-slot="card-${region}"`)
+  for (const part of ["Book", "Reading list", "<b>Edit</b>", "<p>Chapter 3</p>", "<i>Saved</i>"]) expect(card).toContain(part)
+  expect(card).not.toContain("unused")
+  const customHeader = await render(() => h(ui.SCard, { title: "unused", content: 0, actions: "Pin" }, { header: () => h("header", "Custom") }))
+  expect(customHeader).toContain("<header>Custom</header>")
+  expect(customHeader).toContain('data-slot="card-content"')
+  expect(customHeader).toContain("Pin")
+  expect(customHeader).not.toContain('data-slot="card-title"')
+  expect(customHeader).not.toContain('data-slot="card-footer"')
+
+  const item = await render(() => h(ui.SItem, {
+    as: "li", mediaVariant: "icon", title: "Notes", description: "Draft", header: "Files", actions: "unused", footer: "Yesterday",
+  }, { media: () => h("i", "File"), content: () => h("b", "Body"), default: () => "unused", actions: () => h("button", "Star") }))
+  expect(item).toStartWith("<li")
+  for (const region of ["header", "media", "title", "description", "content", "actions", "footer"]) expect(item).toContain(`data-slot="item-${region}"`)
+  for (const part of ['data-variant="icon"', "<i>File</i>", "<b>Body</b>", "<button>Star</button>", "Yesterday"]) expect(item).toContain(part)
+  expect(item).not.toContain("unused")
+})
+
+test("manual presentation layouts and an as-child Item retain their original structure", async () => {
+  const html = await render(() => h("main", [
+    h(ui.SAttachment, null, () => [h(ui.SAttachmentContent, null, () => h(ui.SAttachmentTitle, null, () => "Manual file")), h(ui.SAttachmentTrigger)]),
+    h(ui.SCard, null, () => [h(ui.SCardHeader, null, () => "Manual header"), h(ui.SCardContent, null, () => "Manual body")]),
+    h(ui.SItem, { asChild: true, title: "File index" }, () => h("a", { href: "/files" }, [h(ui.SItemContent, null, () => "Manual item")])),
+  ]))
+  for (const region of ["attachment-content", "attachment-trigger", "card-header", "card-content", "item-content"]) {
+    expect(html.split(`data-slot="${region}"`).length - 1).toBe(1)
+  }
+  expect(html).toMatch(/<a\b(?=[^>]*href="\/files")(?=[^>]*data-slot="item")(?=[^>]*title="File index")[^>]*>/)
+  for (const text of ["Manual file", "Manual header", "Manual body", "Manual item"]) expect(html).toContain(text)
+})
+
 test("grouped selects and nested table columns support both registration styles", async () => {
   const options: ui.SelectEntry[] = [{ label: "Regions", options: [{ value: 0, label: "North" }] }]
   const columns: ui.TableColumnOptions<{ id: number; name: string }>[] = [

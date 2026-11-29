@@ -122,10 +122,10 @@ export default {
     description: '在页面中就地呈现需要留意的状态和说明，例如编辑权限或归档结果。',
     api: [
       ['SAlert.variant', '"default" | "destructive"', '默认用于普通提示，destructive 用于强调风险或错误。'],
-      ['SAlertTitle', '默认插槽', '提供简明的提示标题。'],
-      ['SAlertDescription', '默认插槽', '填写状态详情、原因或下一步操作说明。'],
+      ['title / description', 'RenderContent', '提供提示标题与说明，可以用 #title、#description 覆盖。'],
+      ['#icon', 'slot', '提供提示图标，也可以传入 icon 属性。'],
     ],
-    note: 'SAlert 根元素带有 role="alert"。需要用户显式确认的操作可使用 SAlert SDialog。',
+    note: 'SAlert 根元素带有 role="alert"。需要用户确认的操作可使用 AlertDialog。',
   },
   'alert-dialog': {
     exportName: 'SAlertDialog', label: '确认对话框',

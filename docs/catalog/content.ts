@@ -72,9 +72,10 @@ export default {
     exportName: 'SCard', label: '卡片',
     description: '将标题、说明、正文和操作组成一个内容单元，适合资料摘要或阅读清单。',
     api: [
-      ['SCardHeader.default', 'slot', '容纳 SCardTitle、SCardDescription 和可选的 SCardAction。'],
-      ['SCardTitle.default', 'slot', '渲染为 h3，使用紧凑行高和半粗体字重。'],
-      ['SCardFooter.default', 'slot', '放置与卡片内容相关的操作。'],
+      ['title / description', 'RenderContent', '设置标题与说明，也可使用 #title 和 #description。标题渲染为 h3。'],
+      ['#actions / #footer', 'slot', '分别放置标题旁的操作和卡片底部内容，也可传入同名渲染属性。'],
+      ['#header', 'slot', '自定义头部标题和说明，右侧仍可放置 #actions。也接受 header 属性。'],
+      ['#content', 'slot', '设置正文。使用标题或页脚等快捷区域时，默认插槽也会作为正文。'],
     ],
   },
   carousel: {
@@ -92,9 +93,9 @@ export default {
     exportName: 'SEmpty', label: '空状态',
     description: '没有记录时，用图标和文字说明当前状态，并给用户一个可执行的操作。',
     api: [
-      ['SEmptyMedia.variant', '"default" | "icon"', 'icon 为图标提供统一尺寸和背景，默认值为 default。'],
-      ['SEmptyHeader.default', 'slot', '组合 SEmptyMedia、SEmptyTitle 和 SEmptyDescription。'],
-      ['SEmptyContent.default', 'slot', '放置创建、重试等能改变当前状态的操作。'],
+      ['title / description', 'RenderContent', '提供空状态标题与说明，分别支持 #title 和 #description。'],
+      ['#icon', 'slot', '放置提示图标，也可以直接传入 icon 属性。'],
+      ['#action', 'slot', '放置创建、重试等操作，也接受 action 渲染属性。'],
     ],
   },
   item: {
@@ -103,9 +104,11 @@ export default {
     api: [
       ['SItem.variant', '"default" | "outline" | "muted"', '决定行背景与边框，默认值为 default。'],
       ['SItem.size', '"default" | "sm"', '控制内边距和子元素间隔。'],
-      ['SItemMedia.variant', '"default" | "icon" | "image"', '为普通内容、图标或图片设置不同的尺寸和裁剪方式。'],
-      ['SItemActions.default', 'slot', '放置与当前条目相关的按钮。'],
+      ['title / description', 'RenderContent', '设置条目标题与说明，同名插槽可以定制渲染。'],
+      ['mediaVariant', '"default" | "icon" | "image"', '设置 #media 区域的尺寸和图片裁剪方式。'],
+      ['#header / #media / #content / #actions / #footer', 'slot', '定制上下区域、媒体、正文和操作。每个区域也接受同名渲染属性。'],
     ],
+    note: '用 as="a" 和 href 可将带插槽的条目渲染成链接。as-child 会将条目属性交给默认插槽里的单个根元素，由该元素安排完整内容。',
   },
   kbd: {
     exportName: 'SKbd', label: '按键',
@@ -147,7 +150,10 @@ export default {
       ['SAttachment.state', '"idle" | "uploading" | "processing" | "error" | "done"', '根据业务状态改变边框和标题样式，默认为 done。'],
       ['SAttachment.size', '"default" | "sm" | "xs"', '控制附件行和预览媒体的尺寸。'],
       ['SAttachment.orientation', '"horizontal" | "vertical"', '默认为横向，纵向适用于缩略图。'],
-      ['SAttachmentTrigger.as', 'PrimitiveProps["as"]', '默认渲染覆盖附件区域的 button。用可访问名称说明打开的内容。'],
+      ['title / description / media / actions', 'RenderContent<AttachmentSlotProps>', '支持文本、VNode、组件和渲染函数。同名插槽优先，插槽与渲染函数都能读取 { state }。'],
+      ['mediaVariant', '"icon" | "image"', '控制 #media 的图标或缩略图样式。'],
+      ['previewable / @preview', 'boolean / (event: MouseEvent) => void', '启用整条预览按钮，点击或用键盘激活时触发 preview。操作区的按钮独立响应。'],
+      ['previewProps', '原生按钮属性', '把 aria-label、aria-expanded、aria-controls 或 disabled 等属性交给预览按钮。'],
     ],
   },
   bubble: {
