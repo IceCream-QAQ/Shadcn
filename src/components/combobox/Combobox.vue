@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { ComboboxRootEmits, ComboboxRootProps } from "reka-ui"
 import { ComboboxRoot, useFilter, useForwardPropsEmits } from "reka-ui"
-import { computed, h, useSlots } from "vue"
+import { computed, h, type VNode } from "vue"
 import { reactiveOmit } from "@vueuse/core"
 import { optionNodes, selectionLabel, type SelectEntry, type SelectOption } from "../select/options.js"
 import { renderContent, type RenderContent } from "../../lib/render-content.js"
@@ -26,7 +26,11 @@ const props = defineProps<ComboboxRootProps & {
 }>()
 const emits = defineEmits<ComboboxRootEmits & { "update:search": [value: string] }>()
 const searchText = useControllableState(() => props.search, () => props.defaultSearch ?? "", value => emits("update:search", value))
-const slots = useSlots()
+const slots = defineSlots<{
+  default?(scope: { open: boolean; modelValue: Exclude<ComboboxRootProps["modelValue"], undefined> }): VNode[]
+  option?(scope: { option: SelectOption }): VNode[]
+  empty?(): VNode[]
+}>()
 const { contains } = useFilter({ sensitivity: "base" })
 const visible = computed(() => {
   const entries = props.options ?? []

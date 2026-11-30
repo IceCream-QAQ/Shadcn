@@ -7,6 +7,9 @@
         <vis-axis type="x" :tick-values="visits.map(x)" :tick-format="formatDay" :grid-line="false" />
         <vis-axis type="y" :tick-values="[0, 40, 80]" />
       </vis-xy-container>
+      <s-chart-legend-content>
+        <template #item="{ config: series }"><span :style="{ color: series.color }">●</span> {{ series.label }}</template>
+      </s-chart-legend-content>
     </s-chart-container>
   </figure>
 </template>
@@ -15,7 +18,7 @@
 import VisAxis from '@unovis/vue/components/axis'
 import VisGroupedBar from '@unovis/vue/components/grouped-bar'
 import VisXyContainer from '@unovis/vue/containers/xy-container'
-import { SChartContainer, type ChartConfig } from '@icecreamqaq/shadcn/chart'
+import { SChartContainer, SChartLegendContent, type ChartConfig } from '@icecreamqaq/shadcn/chart'
 
 const visits = [38, 52, 46, 67, 58].map((count, day) => ({ day, count }))
 const weekdays = ['周一', '周二', '周三', '周四', '周五']

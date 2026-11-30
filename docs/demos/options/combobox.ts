@@ -1,16 +1,9 @@
 import { defineComponent } from "vue"
-import { SButton } from "@icecreamqaq/shadcn/button"
-import {
-  SCombobox, SComboboxAnchor, SComboboxEmpty, SComboboxGroup, SComboboxInput,
-  SComboboxItem, SComboboxItemIndicator, SComboboxList, SComboboxTrigger,
-} from "@icecreamqaq/shadcn/combobox"
+import { SCombobox } from "@icecreamqaq/shadcn/combobox"
 
 export default defineComponent({
-  components: {
-    SButton, SCombobox, SComboboxAnchor, SComboboxEmpty, SComboboxGroup, SComboboxInput,
-    SComboboxItem, SComboboxItemIndicator, SComboboxList, SComboboxTrigger,
-  },
+  components: { SCombobox },
   data() {
-    return { cities: ["上海", "杭州", "成都", "厦门"], city: "" }
+    return { cities: ["上海", "杭州", "成都", "厦门"].map(label => ({ value: label, label })), city: "" }
   },
 })

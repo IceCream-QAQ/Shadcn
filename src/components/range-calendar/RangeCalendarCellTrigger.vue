@@ -37,8 +37,9 @@ const forwardedProps = useForwardProps(delegatedProps)
       'sv:data-[unavailable]:text-destructive-foreground sv:data-[unavailable]:line-through',
       props.class,
     )"
+    v-slot="scope"
     v-bind="forwardedProps"
   >
-    <slot />
+    <slot v-bind="scope">{{ scope.dayValue }}</slot>
   </RangeCalendarCellTrigger>
 </template>

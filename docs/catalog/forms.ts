@@ -36,6 +36,7 @@ export default {
     exportName: "SCombobox", label: "可搜索选择框",
     description: "在弹层里输入关键字筛选候选项，然后用鼠标或键盘选择一个值。",
     api: [
+      ["SCombobox.#option / renderOption", "{ option }", "数据模式下定制选项内容，option.label 用于筛选。"],
       ["SCombobox.v-model", "AcceptableValue | AcceptableValue[]", "绑定当前选择。启用 multiple 后以数组保存多个值。"],
       ["SCombobox.by", "string | 比较函数", "当选项是对象时，可按稳定属性或比较函数判断两个选项是否相同。"],
       ["SCombobox.v-model:open", "boolean", "读取或控制候选列表的开关。"],
@@ -47,6 +48,7 @@ export default {
     exportName: "SField", label: "表单字段",
     description: "将标签、控件、说明和错误提示排为一个字段，适合自己维护输入值与校验逻辑。",
     api: [
+      ["SField.label / description / error", "内容属性或同名插槽", "默认插槽放一个控件。组件会关联标签、说明与错误信息，可用 control-id 指定控件 ID。"],
       ["SField.orientation", '"vertical" | "horizontal" | "responsive"', "默认纵向排列。responsive 会根据 SFieldGroup 的容器宽度切换布局。"],
       ["SField.data-invalid", "boolean", "标记字段的错误状态，控件可同时设置 aria-invalid。"],
       ["SFieldLabel.for", "string", "关联控件的 id，使点击标签能够聚焦或切换对应控件。"],
@@ -57,6 +59,7 @@ export default {
     exportName: "SForm", label: "校验表单",
     description: "将字段值、校验规则、错误提示和提交流程交给 VeeValidate 管理。",
     api: [
+      ["SFormField.#label / #description / #error", "字段作用域插槽", "默认插槽接收 componentField。#error 在校验失败时接收 message。"],
       ['SForm.modelValue / defaultValue', 'Record<string, unknown>', '可绑定整份表单。initialValues 与字段自身的默认值也可用于初始化。'],
       ["SForm.initialValues", "Record<string, unknown>", "按字段名提供初始值。"],
       ["SForm.@submit", "SubmissionHandler", "通过校验后接收表单值，适合在此保存数据。"],
@@ -79,6 +82,7 @@ export default {
     exportName: "SInputGroup", label: "组合输入框",
     description: "将文本框与前缀、后缀或清除按钮组合到同一输入边框中。",
     api: [
+      ["SInputGroup.#prefix / #suffix / #top / #bottom", "slot", "默认生成输入框，直接在根上绑定 v-model，input-props 透传给输入框。默认插槽可以替换控件。"],
       ["SInputGroupInput / SInputGroupTextarea", "组件", "分别渲染单行和多行控件，可在具体控件上使用 v-model。"],
       ["SInputGroupAddon.align", '"inline-start" | "inline-end" | "block-start" | "block-end"', "默认 inline-start。使用 block-start 或 block-end 可把附件置于控件上方或下方。"],
       ["SInputGroupButton.size", '"xs" | "sm" | "icon-xs" | "icon-sm"', "按钮默认大小为 xs，默认外观为 ghost。"],
@@ -89,6 +93,7 @@ export default {
     exportName: "SInputOtp", label: "验证码输入框",
     description: "用一个输入框接收整串验证码，并用独立格子呈现每一位字符。",
     api: [
+      ["SInputOtp.#cell", "{ index, char, isActive, … }", "按 maxlength 生成字符格。插槽定制格内字符，保留光标与完整验证码输入。"],
       ["SInputOtp.maxlength", "number", "必填。限制验证码的总字符数，示例中渲染六个格子。"],
       ["SInputOtp.pattern", "string", "设置允许的格式。与 numeric 输入模式配合时，可用 ^[0-9]*$ 限制为数字。"],
       ["SInputOtpSlot.index", "number", "当前格在整串验证码中的索引，从 0 开始。分组后仍连续编号。"],
@@ -119,6 +124,7 @@ export default {
     exportName: "SNumberField", label: "数值输入框",
     description: "通过直接输入、键盘方向键或加减按钮调整数值，适合数量、步长和限额设置。",
     api: [
+      ["SNumberField.#decrement / #increment", "slot", "默认生成输入框与加减按钮。插槽可更换按钮图标，input-props 可设置输入框的可访问名称。"],
       ["SNumberField.v-model", "number | null | undefined", "正常输入为数值，清空控件时会发出 undefined。"],
       ["SNumberField.min / max", "number", "限定两个端点，加减按钮到达相应边界时会禁用。"],
       ["SNumberField.step", "number", "每次增减的步长，默认为 1。"],
@@ -129,6 +135,7 @@ export default {
     exportName: "SPinInput", label: "分格 PIN 输入",
     description: "将短代码拆为多个独立输入格，逐格移动焦点并支持遮挡字符。",
     api: [
+      ["SPinInput.length / #cell", "number、{ index, char }", "默认生成四位输入框。#cell 装饰每位字符，mask 开启时 char 返回掩码。"],
       ["SPinInput.type", '"text" | "number"', "默认 text。文本模式绑定 string[]，数字模式绑定 (number | undefined)[]。"],
       ["SPinInput.mask", "boolean", "隐藏输入格中字符的可读内容，适合填写 PIN。"],
       ["SPinInput.otp", "boolean", "默认 true，允许浏览器识别一次性验证码。"],
@@ -183,6 +190,7 @@ export default {
     exportName: "STagsInput", label: "标签输入框",
     description: "输入多个标签，按回车提交新标签，也可逐个删除已有标签。",
     api: [
+      ["STagsInput.#tag / inputProps", "{ value, index }、输入属性", "按当前值生成标签、删除按钮和输入框。#tag 定制文字，input-props 设置输入提示。"],
       ["STagsInput.v-model", "标签值数组", "默认存储字符串数组，新增和删除都会更新模型。"],
       ["STagsInput.max", "number", "限制最多可添加的标签数，0 表示无限制。"],
       ["STagsInput.delimiter", "string | RegExp", "定义拆分多个值的分隔符，默认为英文逗号。add-on-paste 可启用粘贴拆分。"],
@@ -222,6 +230,7 @@ export default {
     exportName: "SCalendar", label: "日历",
     description: "在月视图中选择日期，可直接翻月或通过年月菜单快速跳转。",
     api: [
+      ["SCalendar.#day", "{ day, month, dayValue, selected, … }", "在原有日期按钮内定制内容，dayValue 是本地化的日期数字。"],
       ["SCalendar.v-model", "DateValue | DateValue[] | null", "单选时绑定一个日期，开启 multiple 可选择多个日期。清空选中值时会发出 undefined。"],
       ["SCalendar.layout", '"month-and-year" | "month-only" | "year-only"', "选择标题中的月份和年份下拉控件。省略时显示普通月份标题。"],
       ["SCalendar.minValue / maxValue", "DateValue", "限制可选的最早与最晚日期。"],
@@ -233,6 +242,7 @@ export default {
     exportName: "SRangeCalendar", label: "区间日历",
     description: "在日历上依次选择开始和结束日期，适合行程或报表周期。",
     api: [
+      ["SRangeCalendar.#day", "{ day, dayValue, selectionStart, selectionEnd, … }", "可标记起止日期。#calendar-heading 和前后翻月图标插槽可定制表头。"],
       ["SRangeCalendar.v-model", "DateRange | null", "绑定含 start、end 的区间对象，每个端点为 DateValue 或 undefined。"],
       ["SRangeCalendar.numberOfMonths", "number", "控制同时显示多少个月，默认显示一个月。"],
       ["SRangeCalendar.minValue / maxValue", "DateValue", "限制区间端点的可选日期。"],

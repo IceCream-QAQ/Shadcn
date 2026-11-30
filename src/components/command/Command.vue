@@ -4,7 +4,7 @@ import type { HTMLAttributes } from "vue"
 import { reactiveOmit } from "@vueuse/core"
 import { cn } from "../../lib/cn.js"
 import { ListboxRoot, useFilter, useForwardPropsEmits } from "reka-ui"
-import { computed, h, reactive, ref, shallowRef, useSlots, watch } from "vue"
+import { computed, h, reactive, ref, shallowRef, type VNode, watch } from "vue"
 import { optionNodes, type SelectEntry, type SelectOption } from "../select/options.js"
 import { renderContent, type RenderContent } from "../../lib/render-content.js"
 import CommandInput from "./CommandInput.vue"
@@ -31,7 +31,11 @@ const props = withDefaults(defineProps<ListboxRootProps & {
 const emits = defineEmits<ListboxRootEmits & { "update:search": [value: string] }>()
 
 const delegatedProps = reactiveOmit(props, "class", "search", "defaultSearch", "options", "placeholder", "renderOption")
-const slots = useSlots()
+const slots = defineSlots<{
+  default?(): VNode[]
+  option?(scope: { option: SelectOption }): VNode[]
+  empty?(): VNode[]
+}>()
 const Options = () => optionNodes(props.options ?? [], (option, key, disabled) => h(CommandItem, {
   key, value: option.value, disabled: disabled || option.disabled, textValue: option.label,
 }, () => slots.option?.({ option }) ?? renderContent(option.renderLabel ?? props.renderOption ?? option.label, { option })),

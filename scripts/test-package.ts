@@ -33,6 +33,7 @@ async function installConsumer() {
   assert(!existsSync(join(consumer, "node_modules/tailwindcss")), "standalone consumers need no Tailwind compiler")
   await copyFile("tests/fixtures/GlobalInputs.vue", join(consumer, "GlobalInputs.vue"))
   await copyFile("tests/fixtures/InteractionModes.vue", join(consumer, "InteractionModes.vue"))
+  await copyFile("tests/fixtures/SlotLayouts.vue", join(consumer, "SlotLayouts.vue"))
   await copyFile("tests/fixtures/downloaded-theme.json", join(consumer, "saved-theme.json"))
   await writeFile(join(consumer, "optional-theme.ts"), [
     'import "@icecreamqaq/shadcn/themes.css"',

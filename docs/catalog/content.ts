@@ -5,6 +5,7 @@ export default {
     exportName: 'SChartContainer', label: '图表',
     description: '为图表系列提供颜色、图例和提示信息。示例把一组工作日访问量绘制成柱状图。',
     api: [
+      ['SChartLegendContent.#item / SChartTooltipContent.#item', '作用域插槽', '图例项接收 seriesKey、config。提示项还接收 value、color。也可传 render-item。'],
       ['SChartContainer.config', 'ChartConfig', '必填。以系列标识为键，配置标签以及固定颜色 color 或分主题颜色 theme。'],
       ['SChartContainer.cursor', 'boolean', '启用后，将十字指示线的线宽设为 1px。'],
       ['SChartContainer.default', '{ id, config }', '默认插槽提供当前容器的标识和系列配置，可放入 Unovis 图表。'],
@@ -54,6 +55,7 @@ export default {
     exportName: 'SAvatar', label: '头像',
     description: '通过图片或姓名首字标识用户。图片资源尚未加载时，可以显示回退内容。',
     api: [
+      ['SAvatar.src / alt / #fallback', '图片属性、插槽', '设置头像链接和替代文本。加载中或加载失败时显示 fallback 属性或插槽。'],
       ['SAvatarImage.src', 'string', '必填的头像地址。用 alt 描述需要朗读的图片内容。'],
       ['SAvatarFallback.delayMs', 'number', '延迟显示回退内容的毫秒数，可减少快速加载图片时的闪动。'],
       ['SAvatarFallback.default', 'slot', '放置用户姓名首字、缩写或图标。'],
@@ -160,6 +162,7 @@ export default {
     exportName: 'SBubble', label: '消息气泡',
     description: '按照发送方区分气泡的对齐方式和外观，连续气泡可放入一个 SBubbleGroup。',
     api: [
+      ['SBubble.default / #reactions', 'slot', '直接写入气泡正文。用 reactions-side 和 reactions-align 调整回应区。'],
       ['SBubble.align', '"start" | "end"', '默认为 start。end 可以在纵向布局中将气泡靠末端排列。'],
       ['SBubble.variant', 'BubbleVariants["variant"]', '支持 default、secondary、muted、tinted、outline、ghost 和 destructive。'],
       ['SBubbleContent.as', 'PrimitiveProps["as"]', '默认使用 div。需要可点击气泡时可以改用 button。'],
@@ -170,6 +173,7 @@ export default {
     exportName: 'SCodeBlock', label: '代码块',
     description: '并排展示文件名和复制按钮，支持行号、换行以及逐行渲染。',
     api: [
+      ['SCodeBlock.#header / #title / #actions / #footer', 'slot', '可用 title 设置文件名，#actions 放复制按钮，#header 可自定义整个标题栏。'],
       ['SCodeBlockContent.lineNumbers', 'boolean', '默认为 false。开启后，纯文本插槽会自动按行拆分。'],
       ['SCodeBlockContent.startLine', 'number', '首行行号，默认为 1。'],
       ['SCodeBlockContent.wrap', 'boolean', '允许长行折行，默认为 false。'],
@@ -180,6 +184,7 @@ export default {
     exportName: 'SMarker', label: '内容标记',
     description: '为时间线或消息流插入日期、阶段或其他分组说明。',
     api: [
+      ['SMarker.default / #icon', 'slot', '默认插槽显示分组说明，装饰图标放入 #icon。'],
       ['SMarker.variant', '"default" | "separator" | "border"', 'separator 在文字两侧添加分隔线，border 为整行添加下边框。'],
       ['SMarkerContent.default', 'slot', '显示分组的文字标签，可放置链接。'],
       ['SMarkerIcon.default', 'slot', '放置装饰图标，图标容器对辅助技术隐藏。'],
@@ -189,6 +194,7 @@ export default {
     exportName: 'SMessage', label: '消息',
     description: '把发件人、头像、内容和时间组成一条消息，正文中可嵌入气泡或附件。',
     api: [
+      ['SMessage.#avatar / #header / #footer', 'slot', '分别放置头像、发送者信息与时间。默认插槽中的正文使用消息内容布局。'],
       ['SMessage.align', '"start" | "end"', '控制消息对齐，默认为 start。'],
       ['SMessageContent.default', 'slot', '纵向放置 SMessageHeader、正文和 SMessageFooter。'],
       ['SMessageAvatar.default', 'slot', '容纳头像内容，可以组合 SAvatar 和 SAvatarFallback。'],
@@ -220,6 +226,7 @@ export default {
     exportName: 'STrace', label: '执行记录',
     description: '显示任务步骤及其执行状态，可将详细输出放进折叠区域。',
     api: [
+      ['STraceLine.#icon / #title / #description', 'slot', '按行定制图标、标题和附注，可用同名属性传文本或渲染函数。'],
       ['STraceLine.status', '"running" | "error" | "pending"', '为进行中、失败或等待中的步骤设置外观，普通完成行可省略。'],
       ['STraceCollapsible.v-model:open', 'boolean', '双向绑定详细记录的展开状态。'],
       ['STraceCollapsibleTrigger.default', 'slot', '通常承载 STraceLine，点击后切换同组的折叠内容。'],

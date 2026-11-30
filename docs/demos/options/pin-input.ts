@@ -1,8 +1,8 @@
 import { defineComponent } from "vue"
-import { SPinInput, SPinInputGroup, SPinInputSlot } from "@icecreamqaq/shadcn/pin-input"
+import { SPinInput } from "@icecreamqaq/shadcn/pin-input"
 
 export default defineComponent({
-  components: { SPinInput, SPinInputGroup, SPinInputSlot },
+  components: { SPinInput },
   data(): { digits: (number | undefined)[] } {
     return { digits: [] }
   },

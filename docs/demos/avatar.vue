@@ -1,13 +1,13 @@
 <template>
   <div class="members" aria-label="项目成员">
     <s-avatar v-for="name in members" :key="name" role="img" :aria-label="name">
-      <s-avatar-fallback>{{ name.slice(0, 1) }}</s-avatar-fallback>
+      <template #fallback>{{ name.slice(0, 1) }}</template>
     </s-avatar>
   </div>
 </template>
 
 <script setup lang="ts">
-import { SAvatar, SAvatarFallback } from '@icecreamqaq/shadcn/avatar'
+import { SAvatar } from '@icecreamqaq/shadcn/avatar'
 
 const members = ['林舟', '孟雨', '陈夏']
 </script>

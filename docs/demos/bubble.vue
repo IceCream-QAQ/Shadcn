@@ -1,12 +1,15 @@
 <template>
   <s-bubble-group class="conversation">
-    <s-bubble variant="muted"><s-bubble-content>周三几点开始评审？</s-bubble-content></s-bubble>
-    <s-bubble align="end"><s-bubble-content>下午两点，会议室已经订好。</s-bubble-content></s-bubble>
+    <s-bubble variant="muted">周三几点开始评审？</s-bubble>
+    <s-bubble align="end">
+      下午两点，会议室已经订好。
+      <template #reactions><span aria-label="1 人赞同">👍 1</span></template>
+    </s-bubble>
   </s-bubble-group>
 </template>
 
 <script setup lang="ts">
-import { SBubble, SBubbleContent, SBubbleGroup } from '@icecreamqaq/shadcn/bubble'
+import { SBubble, SBubbleGroup } from '@icecreamqaq/shadcn/bubble'
 </script>
 
 <style scoped>

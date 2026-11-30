@@ -51,24 +51,23 @@ createApp(App).use(ShadcnVue).mount("#app")
 
 ```vue
 <template>
-  <s-dialog v-model:open="open">
-    <s-dialog-trigger as-child><s-button :variant="variant">查看详情</s-button></s-dialog-trigger>
-    <s-dialog-content>
-      <s-dialog-title>订单详情</s-dialog-title>
-      <s-dialog-description>订单已确认，正在准备发货。</s-dialog-description>
-    </s-dialog-content>
+  <s-dialog v-model:open="open" title="订单详情" description="订单已确认，正在准备发货。">
+    <template #trigger><s-button :variant="variant">查看详情</s-button></template>
+    <template #footer="{ close }"><s-button @click="close()">完成</s-button></template>
   </s-dialog>
 </template>
 
 <script setup lang="ts">
 import { ref } from "vue"
 import { SButton, type ButtonVariants } from "@icecreamqaq/shadcn/button"
-import { SDialog, SDialogContent, SDialogDescription, SDialogTitle, SDialogTrigger } from "@icecreamqaq/shadcn"
+import { SDialog } from "@icecreamqaq/shadcn/dialog"
 
 const open = ref(false)
 const variant: ButtonVariants["variant"] = "outline"
 </script>
 ```
+
+消息正文可以直接写成 `<s-bubble>已保存</s-bubble>`。字段、弹层等组件用具名插槽定制布局。Select、Menu 和 Table 同时支持数据配置、声明式子组件和作用域插槽。[组件 API 指南](docs/guide/component-api.md)
 
 ## 样式与主题
 

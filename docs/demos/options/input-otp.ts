@@ -1,8 +1,8 @@
 import { defineComponent } from "vue"
-import { SInputOtp, SInputOtpGroup, SInputOtpSeparator, SInputOtpSlot } from "@icecreamqaq/shadcn/input-otp"
+import { SInputOtp } from "@icecreamqaq/shadcn/input-otp"
 
 export default defineComponent({
-  components: { SInputOtp, SInputOtpGroup, SInputOtpSeparator, SInputOtpSlot },
+  components: { SInputOtp },
   data() {
     return { length: 0 }
   },

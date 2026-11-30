@@ -2,8 +2,8 @@
   <div class="activity">
     <span>设计稿已归档</span>
     <s-marker variant="separator">
-      <s-marker-icon><clock-icon /></s-marker-icon>
-      <s-marker-content>今天</s-marker-content>
+      <template #icon><clock-icon /></template>
+      今天
     </s-marker>
     <span>新评审已开始</span>
   </div>
@@ -11,7 +11,7 @@
 
 <script setup lang="ts">
 import { Clock as ClockIcon } from '@lucide/vue'
-import { SMarker, SMarkerContent, SMarkerIcon } from '@icecreamqaq/shadcn/marker'
+import { SMarker } from '@icecreamqaq/shadcn/marker'
 </script>
 
 <style scoped>

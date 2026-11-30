@@ -35,8 +35,9 @@ const forwardedProps = useForwardProps(delegatedProps)
       'sv:data-[outside-view]:text-muted-foreground',
       props.class,
     )"
+    v-slot="scope"
     v-bind="forwardedProps"
   >
-    <slot />
+    <slot v-bind="scope">{{ scope.dayValue }}</slot>
   </CalendarCellTrigger>
 </template>

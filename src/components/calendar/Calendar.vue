@@ -155,8 +155,11 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits)
             >
               <CalendarCellTrigger
                 :day="weekDate"
+                v-slot="dayScope"
                 :month="month.value"
-              />
+              >
+                <slot name="day" :day="weekDate" :month="month.value" v-bind="dayScope">{{ dayScope.dayValue }}</slot>
+              </CalendarCellTrigger>
             </CalendarCell>
           </CalendarGridRow>
         </CalendarGridBody>

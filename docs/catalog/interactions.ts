@@ -25,6 +25,7 @@ export default {
     exportName: 'SCommand', label: '命令面板',
     description: '让用户输入名称筛选命令，并用鼠标或键盘执行匹配项。',
     api: [
+      ['SCommand.#option / renderOption', '{ option }', '传入 options 时定制每一项的显示。#empty 显示没有匹配项时的提示。'],
       ['SCommandDialog.open', 'boolean', '通过 v-model:open 控制面板的打开状态。'],
       ['SCommandDialog.title / description', 'string', '为对话框提供读屏名称和使用说明。'],
       ['SCommandItem.value', 'AcceptableValue', '为选项提供稳定的值，显示文本用于搜索匹配。'],
@@ -78,6 +79,7 @@ export default {
     exportName: 'SPagination', label: '分页',
     description: '根据总条数和每页数量计算页码，用前后翻页按钮或页码定位结果。',
     api: [
+      ['SPagination.#page / #prev / #next', 'slot', '自动生成页码和翻页按钮。#page 接收 page 与 active，翻页插槽接收当前页和总页数。'],
       ['SPagination.total', 'number', '列表的数据总条数。'],
       ['SPagination.itemsPerPage', 'number', '每页的数据条数，由调用方提供。'],
       ['SPagination.page', 'number', '支持 v-model:page，页码从 1 开始。'],
@@ -90,6 +92,7 @@ export default {
     exportName: 'SSidebar', label: '侧边栏',
     description: '用分组和菜单组织工作区导航，可配置桌面端的展开形式和活动项目。',
     api: [
+      ['SSidebar.#header / #content / #footer', 'slot', '在固定、桌面和移动端使用同一套布局。分组支持 #label、#action，菜单项支持 #badge、#action。'],
       ['SSidebarProvider.open', 'boolean', '通过 v-model:open 同步桌面侧栏的展开状态。'],
       ['SSidebar.collapsible', '"offcanvas" | "icon" | "none"', '依次对应移出屏幕、收缩为图标、保持展开。默认 offcanvas。'],
       ['SSidebar.side', '"left" | "right"', '指定侧栏所在边缘，默认 left。'],
@@ -152,6 +155,7 @@ export default {
     exportName: 'SDrawer', label: '抽屉',
     description: '从屏幕边缘展开操作面板，可通过拖动或关闭按钮收起。',
     api: [
+      ['SDrawer.#trigger / #title / #description / #footer', '{ open, close }', '触发器插槽接收一个按钮或链接，默认插槽放正文。可通过 content-props 定制面板，并在页脚调用 close()。'],
       ['SDrawer.open', 'boolean', '使用 v-model:open 读取或设置抽屉状态。'],
       ['SDrawer.swipeDirection', '"up" | "down" | "left" | "right"', '关闭时的滑动方向。默认 down，对应从底边展开。'],
       ['SDrawer.snapPoints', '(number | string)[]', '定义可停留的位置，支持比例、像素值或 CSS 长度字符串。'],
@@ -162,6 +166,7 @@ export default {
     exportName: 'SHoverCard', label: '悬停卡片',
     description: '在悬停或聚焦成员名、引用等元素时显示相关资料。',
     api: [
+      ['SHoverCard.#trigger / #content', '作用域插槽', '用 #trigger 放单个可交互元素，正文可以用默认插槽、#content 或 content 属性。content-props 传给内容部件。'],
       ['SHoverCard.openDelay', 'number', '指针进入后打开卡片的延迟，默认 700 毫秒。'],
       ['SHoverCard.closeDelay', 'number', '指针离开后关闭卡片的延迟，默认 300 毫秒。'],
       ['SHoverCard.enableTouch', 'boolean', '启用触摸点按后展开卡片，默认关闭。'],
@@ -172,6 +177,7 @@ export default {
     exportName: 'SPopover', label: '弹出面板',
     description: '在触发器旁展示轻量设置或额外信息，用户可以在浮层内完成操作。',
     api: [
+      ['SPopover.#trigger / #content', '作用域插槽', '用 #trigger 放单个可交互元素，正文可以用默认插槽、#content 或 content 属性。content-props 传给内容部件。'],
       ['SPopover.open', 'boolean', '使用 v-model:open 控制显示和关闭。'],
       ['SPopoverTrigger.asChild', 'boolean', '让插槽内的单个元素充当触发器。'],
       ['SPopoverContent.align', '"start" | "center" | "end"', '沿触发器对齐，默认 center。'],
@@ -182,6 +188,7 @@ export default {
     exportName: 'SSheet', label: '侧滑面板',
     description: '从页面边缘打开一块工作区，适合查看详情、勾选清单或编辑较长表单。',
     api: [
+      ['SSheet.#trigger / #title / #description / #footer', '{ open, close }', '触发器插槽接收一个按钮或链接，默认插槽放正文。可通过 content-props 定制面板，并在页脚调用 close()。'],
       ['SSheet.open', 'boolean', '使用 v-model:open 控制面板状态。'],
       ['SSheetContent.side', '"top" | "right" | "bottom" | "left"', '设置展开边缘，默认 right。'],
       ['SSheetTitle / SSheetDescription', '默认插槽', '给面板提供可访问名称与说明。'],
@@ -204,6 +211,7 @@ export default {
     exportName: 'STooltip', label: '工具提示',
     description: '在用户悬停或用键盘聚焦控件时补充一条简短的操作说明。',
     api: [
+      ['STooltip.#trigger / #content', '作用域插槽', '用 #trigger 放单个可交互元素，正文可以用默认插槽、#content 或 content 属性。content-props 传给内容部件。'],
       ['STooltipProvider.delayDuration', 'number', '同一提供者下打开提示的延迟，本组件库默认为 0 毫秒。'],
       ['STooltipTrigger.asChild', 'boolean', '让已有的按钮或链接作为提示的触发器。'],
       ['STooltipContent.side', '"top" | "right" | "bottom" | "left"', '指定提示相对触发器的首选方向。'],
@@ -236,6 +244,7 @@ export default {
     exportName: 'SCollapsible', label: '折叠面板',
     description: '用一个触发器控制单个内容区域的展开与收起。',
     api: [
+      ['SCollapsible.#trigger / #content', '作用域插槽', '用 #trigger 放单个可交互元素，正文可以用默认插槽、#content 或 content 属性。content-props 传给内容部件。'],
       ['SCollapsible.open', 'boolean', '使用 v-model:open 同步折叠状态。'],
       ['SCollapsible.defaultOpen', 'boolean', '设置非受控初始状态，默认收起。'],
       ['SCollapsible.disabled', 'boolean', '启用后禁止通过触发器改变状态。'],

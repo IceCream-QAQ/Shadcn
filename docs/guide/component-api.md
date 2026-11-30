@@ -66,7 +66,7 @@ Select、NativeSelect、Combobox 和 Command 的选项可以用 `{ label, option
 
 ## 自定义内容
 
-Select 的 `#option` 与 `render-option` 收到相同的 `{ option }`。Menu 的标签收到 `{ option }`，表格单元格收到 `{ row, rowIndex, column, value }`。配置可以传文本、`h()` 创建的 VNode、返回 VNode 的函数，或 `{ component: MyComponent, props: { ... } }`。其中 `component` 可以是导入的组件对象，也可以是应用全局注册的组件名。组件会收到相同的作用域参数。
+Select、Combobox 和 Command 的 `#option` 与 `render-option` 收到相同的 `{ option }`。Menu 的标签收到 `{ option }`，表格单元格收到 `{ row, rowIndex, column, value }`。配置可以传文本、`h()` 创建的 VNode、返回 VNode 的函数，或 `{ component: MyComponent, props: { ... } }`。其中 `component` 可以是导入的组件对象，也可以是应用全局注册的组件名。组件会收到相同的作用域参数。
 
 插槽可以覆盖相应的配置。表格先使用列自己的插槽或渲染器，然后使用表格级别的 `#cell`、`#header`。Alert 和 Empty 的标题、描述、图标，Dialog 和 AlertDialog 的标题、描述、页脚，以及旧版 Toaster 的标题、描述、操作区，都提供插槽。弹窗页脚的作用域含有 `close()`。默认通知支持 `toast.success(h('strong', '已保存'))`。
 
@@ -77,10 +77,27 @@ Select 的 `#option` 与 `render-option` 收到相同的 `{ option }`。Menu 的
 | Attachment | `title`、`description`、`state`、`media-variant` | `#media`、`#title`、`#description`、`#actions` |
 | Card | `title`、`description`、`content` | `#header`、`#title`、`#description`、`#actions`、`#content`、`#footer` |
 | Item | `title`、`description`、`variant`、`media-variant` | `#header`、`#media`、`#title`、`#description`、`#content`、`#actions`、`#footer` |
+| Message | `avatar`、`header`、`footer` | 默认插槽放正文，`#avatar`、`#header`、`#footer` 放对应内容 |
+| Bubble | `variant`、`align`、`reactions-side`、`reactions-align` | 默认插槽放气泡正文，`#reactions` 放回应 |
+| Marker | `variant`、`icon` | 默认插槽放标记文字，`#icon` 放装饰图标 |
+| CodeBlock | `title`、`line-numbers`、`wrap`、`start-line` | 默认插槽放代码，`#header`、`#title`、`#actions`、`#footer` 定制标题栏和页脚 |
+| TraceLine | `status`、`title`、`description` | `#icon`、`#title`、`#description` 定制单行记录 |
 
 表中具名插槽都可写成同名渲染属性。例如用 `title="评审摘要.txt"` 显示文件名，用 `#title` 定制标题。附件的插槽和渲染函数可以读取 `{ state }`。开启 `previewable` 后，组件通过原生按钮发出 `preview` 事件，`#actions` 可单独放置下载链接。预览的展开状态和目标 ID 可通过 `preview-props` 传给按钮。
 
 Card 和 Item 使用快捷布局时，正文依次取 `#content`、默认插槽或 `content` 属性。仅使用默认插槽时，仍可自行组装完整布局。Attachment 的默认插槽也支持原有子组件。参见[附件示例](/components/attachment)、[卡片示例](/components/card)与[列表项示例](/components/item)。
+
+### 触发器与弹层
+
+Drawer、Sheet、Popover、HoverCard、Tooltip 和 Collapsible 都可以用 `#trigger` 放一个按钮或链接，用默认插槽或 `#content` 放正文。插槽接收 `open`。Drawer、Sheet 和 Popover 还提供 `close()`。Drawer 和 Sheet 的 `title`、`description`、`footer` 支持文本、VNode、组件、渲染函数及同名插槽。面板方向、对齐或无障碍属性可通过 `content-props` 传给内容部件。多个工具提示可以置于同一个 TooltipProvider 下，共享延迟设置。
+
+### 字段、输入与日期
+
+Field 的默认插槽放一个输入控件，`label`、`description`、`error` 可以写成属性或同名插槽。组件会复用控件的 ID 或生成一个 ID，将说明、错误与控件关联。校验表单可直接在 FormField 上使用相同区域，从默认插槽取 `componentField` 绑定控件。`#error` 仅在校验失败时渲染，并提供 `message`。
+
+InputGroup、NumberField 和 TagsInput 都能自动生成可编辑的输入框。`input-props` 可传入 `placeholder`、`aria-label` 等原生属性。InputGroup 用 `#prefix`、`#suffix`、`#top`、`#bottom` 放附加内容。NumberField 用 `#decrement`、`#increment` 定制按钮，TagsInput 用 `#tag="{ value, index }"` 定制标签。
+
+InputOtp 根据 `maxlength` 生成字符格，PinInput 根据 `length` 生成独立输入框。两者的 `#cell` 都提供从零开始的 `index` 和显示字符 `char`。Calendar 和 RangeCalendar 的 `#day` 接收日期对象 `day`、本地化数字 `dayValue` 和选中、禁用等状态。Pagination 的 `#page` 接收页码和当前页标志，`#prev`、`#next` 可更换翻页文字。
 
 <script setup>
 import DemoFrame from '../.vitepress/theme/DemoFrame.vue'

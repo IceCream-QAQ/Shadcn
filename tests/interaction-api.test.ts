@@ -131,3 +131,60 @@ test("Select and Menu show initial data during SSR and preserve numeric zero", a
   ]))
   for (const fragment of ["Zero", "Leaf", "Declared", 'aria-expanded="true"', 'aria-current="page"']) expect(html).toContain(fragment)
 })
+
+test("message layouts style plain content and keep explicit parts single, including fragments", async () => {
+  const html = await render(() => h("main", [
+    h(ui.SMessage, { header: "Unused" }, {
+      header: () => "Lin", avatar: () => h(ui.SAvatar, { fallback: "L" }),
+      default: () => h(ui.SBubble, { reactionsSide: "top" }, { default: () => "Hello", reactions: () => "+1" }),
+      footer: () => h("time", "09:30"),
+    }),
+    h(ui.SMarker, null, { default: () => "Today", icon: () => h("i", "Clock") }),
+    h(ui.SCodeBlock, { title: "main.ts", lineNumbers: true }, () => "first\nsecond"),
+  ]))
+  for (const part of ["message-avatar", "message-header", "message-content", "message-footer", "bubble-content", "bubble-reactions", "marker-icon", "marker-content", "code-block-content"]) {
+    expect(html.match(new RegExp('data-slot="' + part + '"', "g"))).toHaveLength(1)
+  }
+  expect(html).toContain('data-side="top"')
+  expect(html).toContain("Hello")
+  expect(html).not.toContain("Unused")
+  expect(html.match(/data-slot="code-block-line"/g)).toHaveLength(2)
+
+  const manual = await render(() => h("main", [
+    h(ui.SMessage, null, () => h(Fragment, null, [h(ui.SMessageAvatar), h(ui.SMessageContent)])),
+    h(ui.SBubble, null, () => h(Fragment, null, [h(ui.SBubbleContent, { as: "button" }, () => "Reply")])),
+    h(ui.SMarker, null, () => [h(ui.SMarkerIcon), h(ui.SMarkerContent)]),
+    h(ui.SCodeBlock, null, () => [h(ui.SCodeBlockHeader), h(ui.SCodeBlockContent)]),
+    h(ui.SBubble, { asChild: true }, () => h("a", { href: "#reply" }, "Link")),
+  ]))
+  for (const name of ["message-content", "bubble-content", "marker-content", "code-block-content"])
+    expect(manual.match(new RegExp('data-slot="' + name + '"', "g"))).toHaveLength(1)
+  expect(manual).toMatch(/<a[^>]*data-slot="bubble"[^>]*>/)
+})
+
+test("field shortcuts connect the authored input ID to descriptions and conditional errors during SSR", async () => {
+  const html = await render(() => h(ui.SField, { label: "Name", description: "Team name", error: "Required" }, {
+    default: () => h(Fragment, null, [h(ui.SInput, { id: "team", "aria-describedby": "external" })]),
+  }))
+  for (const attr of ['for="team"', 'id="team-description"', 'id="team-error"', 'aria-describedby="external team-description team-error"', 'aria-invalid="true"'])
+    expect(html).toContain(attr)
+})
+
+test("calendar day, chart items and generated pagination expose render scopes", async () => {
+  const calendar = await render(() => h(ui.SCalendar, { locale: "en-US" }, {
+    day: ({ dayValue, day }: { dayValue: string; day: { day: number } }) => h("i", { "data-day": day.day }, dayValue),
+  }))
+  expect(calendar).toMatch(/<i data-day="10">10<\/i>/)
+  const chart = await render(() => h(ui.SChartTooltipContent, { config: { visits: { label: "Visits", color: "red" } }, payload: { visits: 0 } }, {
+    item: ({ seriesKey, value }: { seriesKey: string; value: number }) => h("b", seriesKey + " " + value),
+  }))
+  expect(chart).toContain("<b>visits 0</b>")
+  const legend = await render(() => h(ui.SChartContainer, { config: { visits: { color: "red" }, saves: { color: "blue" } } }, () =>
+    h(ui.SChartLegendContent, { nameKey: "series" }, { item: ({ seriesKey }: { seriesKey: string }) => h("i", seriesKey) })))
+  for (const key of ["visits", "saves"]) expect(legend).toContain("<i>" + key + "</i>")
+  const pages = await render(() => h(ui.SPagination, { total: 30, itemsPerPage: 10, defaultPage: 2 }, {
+    page: ({ page, active }: { page: number; active: boolean }) => h("b", (active ? "*" : "") + page),
+  }))
+  expect(pages).toContain("<b>*2</b>")
+  expect(pages).toContain('data-slot="pagination-previous"')
+})

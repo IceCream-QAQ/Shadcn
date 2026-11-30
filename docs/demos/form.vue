@@ -1,12 +1,8 @@
 <template>
   <s-form class="sv:grid sv:gap-4" @submit="values => saved = String(values.name)">
-    <s-form-field v-slot="{ componentField }" name="name" :rules="validateName">
-      <s-form-item>
-        <s-form-label>显示名称</s-form-label>
-        <s-form-control><s-input v-bind="componentField" autocomplete="nickname" /></s-form-control>
-        <s-form-description>成员会在评论旁看到这个名称。</s-form-description>
-        <s-form-message />
-      </s-form-item>
+    <s-form-field name="name" label="显示名称" description="成员会在评论旁看到这个名称。" :rules="validateName">
+      <template #default="{ componentField }"><s-input v-bind="componentField" autocomplete="nickname" /></template>
+      <template #error="{ message }">{{ message }}</template>
     </s-form-field>
     <s-button type="submit">保存名称</s-button>
     <output v-if="saved">已保存「{{ saved }}」</output>
@@ -16,7 +12,7 @@
 <script setup lang="ts">
 import { ref } from "vue"
 import { SButton } from "@icecreamqaq/shadcn/button"
-import { SForm, SFormControl, SFormDescription, SFormField, SFormItem, SFormLabel, SFormMessage } from "@icecreamqaq/shadcn/form"
+import { SForm, SFormField } from "@icecreamqaq/shadcn/form"
 import { SInput } from "@icecreamqaq/shadcn/input"
 
 const saved = ref("")

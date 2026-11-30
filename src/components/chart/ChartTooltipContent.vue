@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import type { HTMLAttributes } from "vue"
 import type { ChartConfig } from "./index.js"
+import { ContentOutlet, type RenderContent } from "../../lib/render-content.js"
 import { cn } from "../../lib/cn.js"
 import { computed } from "vue"
 
 defineOptions({ name: "SChartTooltipContent" })
 
 const props = withDefaults(defineProps<{
+  renderItem?: RenderContent<{ seriesKey: string; value: unknown; config: ChartConfig[string]; color?: string }>
   hideLabel?: boolean
   hideIndicator?: boolean
   indicator?: "line" | "dot" | "dashed"
@@ -56,7 +58,7 @@ const tooltipLabel = computed(() => {
       props.class,
     )"
   >
-    <slot>
+    <slot :items="payload" :label="tooltipLabel">
       <div data-sv-ui v-if="!nestLabel && tooltipLabel" class="sv:font-medium">
         {{ tooltipLabel }}
       </div>
@@ -69,40 +71,45 @@ const tooltipLabel = computed(() => {
             cn('sv:[&>svg]:text-muted-foreground sv:flex sv:w-full sv:flex-wrap sv:items-stretch sv:gap-2 sv:[&>svg]:h-2.5 sv:[&>svg]:w-2.5',
                indicator === 'dot' && 'sv:items-center')"
         >
-          <component :is="itemConfig.icon" v-if="itemConfig?.icon" />
-          <template v-else-if="!hideIndicator">
-            <div
-              data-sv-ui
-              :class="cn(
-                'sv:shrink-0 sv:rounded-xs sv:border-(--sv-color-border) sv:bg-(--sv-color-bg)',
-                {
-                  'sv:h-2.5 sv:w-2.5': indicator === 'dot',
-                  'sv:w-1': indicator === 'line',
-                  'sv:w-0 sv:border-[1.5px] sv:border-dashed sv:bg-transparent':
-                    indicator === 'dashed',
-                  'sv:my-0.5': nestLabel && indicator === 'dashed',
-                },
-              )"
-              :style="{
-                '--sv-color-bg': indicatorColor,
-                '--sv-color-border': indicatorColor,
-              }"
-            />
-          </template>
+          <slot name="item" :series-key="key" :value="value" :config="itemConfig" :color="indicatorColor">
+            <ContentOutlet v-if="renderItem != null" :content="renderItem" :scope="{ seriesKey: key, value, config: itemConfig, color: indicatorColor }" />
+            <template v-else>
+              <component :is="itemConfig.icon" v-if="itemConfig?.icon" />
+              <template v-else-if="!hideIndicator">
+                <div
+                  data-sv-ui
+                  :class="cn(
+                    'sv:shrink-0 sv:rounded-xs sv:border-(--sv-color-border) sv:bg-(--sv-color-bg)',
+                    {
+                      'sv:h-2.5 sv:w-2.5': indicator === 'dot',
+                      'sv:w-1': indicator === 'line',
+                      'sv:w-0 sv:border-[1.5px] sv:border-dashed sv:bg-transparent':
+                        indicator === 'dashed',
+                      'sv:my-0.5': nestLabel && indicator === 'dashed',
+                    },
+                  )"
+                  :style="{
+                    '--sv-color-bg': indicatorColor,
+                    '--sv-color-border': indicatorColor,
+                  }"
+                />
+              </template>
 
-          <div data-sv-ui :class="cn('sv:flex sv:flex-1 sv:justify-between sv:leading-none', nestLabel ? 'sv:items-end' : 'sv:items-center')">
-            <div data-sv-ui class="sv:grid sv:gap-1.5">
-              <div data-sv-ui v-if="nestLabel" class="sv:font-medium">
-                {{ tooltipLabel }}
+              <div data-sv-ui :class="cn('sv:flex sv:flex-1 sv:justify-between sv:leading-none', nestLabel ? 'sv:items-end' : 'sv:items-center')">
+                <div data-sv-ui class="sv:grid sv:gap-1.5">
+                  <div data-sv-ui v-if="nestLabel" class="sv:font-medium">
+                    {{ tooltipLabel }}
+                  </div>
+                  <span data-sv-ui class="sv:text-muted-foreground">
+                    {{ itemConfig?.label || value }}
+                  </span>
+                </div>
+                <span data-sv-ui v-if="value != null" class="sv:text-foreground sv:font-mono sv:font-medium sv:tabular-nums">
+                  {{ value.toLocaleString() }}
+                </span>
               </div>
-              <span data-sv-ui class="sv:text-muted-foreground">
-                {{ itemConfig?.label || value }}
-              </span>
-            </div>
-            <span data-sv-ui v-if="value" class="sv:text-foreground sv:font-mono sv:font-medium sv:tabular-nums">
-              {{ value.toLocaleString() }}
-            </span>
-          </div>
+            </template>
+          </slot>
         </div>
       </div>
     </slot>

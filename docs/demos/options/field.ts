@@ -1,12 +1,9 @@
-import { defineComponent, useId } from "vue"
-import { SField, SFieldDescription, SFieldError, SFieldLabel } from "@icecreamqaq/shadcn/field"
+import { defineComponent } from "vue"
+import { SField } from "@icecreamqaq/shadcn/field"
 import { SInput } from "@icecreamqaq/shadcn/input"
 
 export default defineComponent({
-  components: { SField, SFieldDescription, SFieldError, SFieldLabel, SInput },
-  setup() {
-    return { id: useId() }
-  },
+  components: { SField, SInput },
   data() {
     return { name: "", touched: false }
   },

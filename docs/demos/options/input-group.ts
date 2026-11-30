@@ -1,8 +1,8 @@
 import { defineComponent } from "vue"
-import { SInputGroup, SInputGroupAddon, SInputGroupButton, SInputGroupInput, SInputGroupText } from "@icecreamqaq/shadcn/input-group"
+import { SInputGroup, SInputGroupButton } from "@icecreamqaq/shadcn/input-group"
 
 export default defineComponent({
-  components: { SInputGroup, SInputGroupAddon, SInputGroupButton, SInputGroupInput, SInputGroupText },
+  components: { SInputGroup, SInputGroupButton },
   data() {
     return { domain: "example.com" }
   },

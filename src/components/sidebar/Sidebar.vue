@@ -1,5 +1,9 @@
 <script setup lang="ts">
 import type { SidebarProps } from "./index.js"
+import { createReusableTemplate } from "@vueuse/core"
+import SidebarHeader from "./SidebarHeader.vue"
+import SidebarContent from "./SidebarContent.vue"
+import SidebarFooter from "./SidebarFooter.vue"
 import { cn } from "../../lib/cn.js"
 import { Sheet, SheetContent } from "../sheet/index.js"
 import SheetDescription from "../sheet/SheetDescription.vue"
@@ -19,9 +23,18 @@ const props = withDefaults(defineProps<SidebarProps>(), {
 })
 
 const { isMobile, state, openMobile, setOpenMobile } = useSidebar()
+const [DefineLayout, SidebarLayout] = createReusableTemplate()
 </script>
 
 <template>
+  <DefineLayout>
+    <template v-if="$slots.header || $slots.footer || $slots.content">
+      <SidebarHeader v-if="$slots.header"><slot name="header" /></SidebarHeader>
+      <SidebarContent><slot name="content"><slot /></slot></SidebarContent>
+      <SidebarFooter v-if="$slots.footer"><slot name="footer" /></SidebarFooter>
+    </template>
+    <slot v-else />
+  </DefineLayout>
   <div
     data-sv-ui
     v-if="collapsible === 'none'"
@@ -29,7 +42,7 @@ const { isMobile, state, openMobile, setOpenMobile } = useSidebar()
     :class="cn('sv:bg-sidebar sv:text-sidebar-foreground sv:flex sv:w-(--sv-sidebar-width) sv:flex-col', props.class)"
     v-bind="$attrs"
   >
-    <slot />
+    <SidebarLayout />
   </div>
 
   <Sheet v-else-if="isMobile" :open="openMobile" v-bind="$attrs" @update:open="setOpenMobile">
@@ -49,7 +62,7 @@ const { isMobile, state, openMobile, setOpenMobile } = useSidebar()
         <SheetDescription>Displays the mobile sidebar.</SheetDescription>
       </SheetHeader>
       <div data-sv-ui class="sv:flex sv:h-full sv:w-full sv:flex-col">
-        <slot />
+        <SidebarLayout />
       </div>
     </SheetContent>
   </Sheet>
@@ -96,7 +109,7 @@ const { isMobile, state, openMobile, setOpenMobile } = useSidebar()
         data-sidebar="sidebar"
         class="sv:bg-sidebar sv:group-data-[variant=floating]:border-sidebar-border sv:flex sv:h-full sv:w-full sv:flex-col sv:group-data-[variant=floating]:rounded-lg sv:group-data-[variant=floating]:border sv:group-data-[variant=floating]:shadow-sm"
       >
-        <slot />
+        <SidebarLayout />
       </div>
     </div>
   </div>

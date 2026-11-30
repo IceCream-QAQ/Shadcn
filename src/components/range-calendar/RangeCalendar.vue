@@ -20,17 +20,23 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits)
 <template>
   <RangeCalendarRoot
     data-sv-ui
-    v-slot="{ grid, weekDays }"
+    v-slot="{ grid, weekDays, date }"
     data-slot="range-calendar"
     :class="cn('sv:p-3', props.class)"
     v-bind="forwarded"
   >
     <RangeCalendarHeader>
-      <RangeCalendarHeading />
+      <RangeCalendarHeading v-slot="{ headingValue }">
+        <slot name="calendar-heading" :date="date" :heading-value="headingValue">{{ headingValue }}</slot>
+      </RangeCalendarHeading>
 
       <div data-sv-ui class="sv:flex sv:items-center sv:gap-1">
-        <RangeCalendarPrevButton />
-        <RangeCalendarNextButton />
+        <RangeCalendarPrevButton>
+          <template v-if="$slots['calendar-prev-icon']" #default><slot name="calendar-prev-icon" /></template>
+        </RangeCalendarPrevButton>
+        <RangeCalendarNextButton>
+          <template v-if="$slots['calendar-next-icon']" #default><slot name="calendar-next-icon" /></template>
+        </RangeCalendarNextButton>
       </div>
     </RangeCalendarHeader>
 
@@ -54,8 +60,11 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits)
             >
               <RangeCalendarCellTrigger
                 :day="weekDate"
+                v-slot="dayScope"
                 :month="month.value"
-              />
+              >
+                <slot name="day" :day="weekDate" :month="month.value" v-bind="dayScope">{{ dayScope.dayValue }}</slot>
+              </RangeCalendarCellTrigger>
             </RangeCalendarCell>
           </RangeCalendarGridRow>
         </RangeCalendarGridBody>

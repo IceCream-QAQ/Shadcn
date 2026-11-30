@@ -21,8 +21,12 @@
     <s-select aria-label="Declared select" :default-value="0">
       <s-select-item v-for="item in choices" :key="item.value" :value="item.value">{{ item.label }}</s-select-item>
     </s-select>
-    <s-combobox aria-label="Search choices" placeholder="Find an entry" default-search="Ze" :options="grouped" />
-    <s-command class="commands" default-search="On" :options="grouped" placeholder="Command query" />
+    <s-combobox aria-label="Search choices" placeholder="Find an entry" default-search="Ze" :options="grouped">
+      <template #option="{ option }"><span>{{ option.label }}</span></template>
+    </s-combobox>
+    <s-command class="commands" default-search="On" :options="grouped" placeholder="Command query">
+      <template #option="{ option }"><b>{{ option.label }}</b></template>
+    </s-command>
     <s-menu aria-label="Navigation" v-model="active" :options="menu" :default-expanded-keys="['root']">
       <template #label="{ option }"><span>{{ option.label }}</span></template>
     </s-menu>
@@ -72,11 +76,13 @@
     <button @click="slide = 1">Set slide</button>
     <button @click="notify">Show notification</button><s-toast-toaster />
     <button @click="notifyDefault">Show default notice</button>
+    <slot-layouts />
   </section>
 </template>
 
 <script setup lang="ts">
 import { h, ref } from 'vue'
+import SlotLayouts from './SlotLayouts.vue'
 import { toast as sonner, useToast, type MenuOption, type TableColumnOptions } from '@icecreamqaq/shadcn'
 
 const locked = ref('fixed')

@@ -1,13 +1,21 @@
 <script setup lang="ts">
 import type { HTMLAttributes } from "vue"
 import { cn } from "../../lib/cn.js"
+import { ContentOutlet, useHasContent, type RenderContent } from "../../lib/render-content.js"
+import TraceIcon from "./TraceIcon.vue"
+import TraceTitle from "./TraceTitle.vue"
+import TraceDescription from "./TraceDescription.vue"
 
 defineOptions({ name: "STraceLine" })
 
 const props = defineProps<{
+  icon?: RenderContent
+  title?: RenderContent
+  description?: RenderContent
   status?: "running" | "error" | "pending"
   class?: HTMLAttributes["class"]
 }>()
+const has = useHasContent(props)
 </script>
 
 <template>
@@ -20,6 +28,15 @@ const props = defineProps<{
       props.class,
     )"
   >
+    <TraceIcon v-if="has('icon')">
+      <slot name="icon"><ContentOutlet :content="icon" /></slot>
+    </TraceIcon>
+    <TraceTitle v-if="has('title')">
+      <slot name="title"><ContentOutlet :content="title" /></slot>
+    </TraceTitle>
     <slot />
+    <TraceDescription v-if="has('description')">
+      <slot name="description"><ContentOutlet :content="description" /></slot>
+    </TraceDescription>
   </span>
 </template>
