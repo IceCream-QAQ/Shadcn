@@ -4,20 +4,28 @@ Vue 3 组件库，默认采用 shadcn-vue 的 Nova 风格、Inter 字体和 Neut
 
 ## 中文组件文档
 
-在仓库中运行 `bun run docs:dev` 打开文档站，可按名称或用途检索 73 个组件组，并查阅从发布声明生成的 API。在侧栏「组件目录」下方可以切换选项式和组合式 API，选择会自动保存。每组都提供相应的实时预览和完整源码，模板使用小写短横线标签，区块依次为 `template`、`script` 和可选的 `style`。安装和主题配置见[快速开始](docs/guide/getting-started.md)与[样式与主题](docs/guide/theming.md)。
+[在线组件文档](https://shadcn.icecreamqaq.com) · [快速开始](https://shadcn.icecreamqaq.com/guide/getting-started.html) · [样式与主题](https://shadcn.icecreamqaq.com/guide/theming.html)
 
-`bun run docs:build` 会检查全部示例并生成 `docs/.vitepress/dist/`。`bun run docs:preview` 可预览构建产物。
+文档站可按名称或用途检索 73 个组件组，并查阅从发布声明生成的 API。在侧栏「组件目录」下方可以切换选项式和组合式 API，选择会自动保存。每组都提供相应的实时预览和完整源码，模板使用小写短横线标签，区块依次为 `template`、`script` 和可选的 `style`。
+
+在仓库中运行 `bun run docs:dev` 可启动本地文档站。`bun run docs:build` 会检查全部示例并生成 `docs/.vitepress/dist/`，`bun run docs:preview` 可预览构建产物。
 
 ## 安装到其他 Vue 项目
 
-首个公开版本发布后，可以在 Vue 应用中运行 `bun add @icecreamqaq/shadcn`。也可以在组件库目录生成本地安装包。
+在 Vue 3.5.40 或更高的 Vue 3 项目中，从 npm 安装组件库。
+
+```sh
+bun add @icecreamqaq/shadcn
+```
+
+如需验证仓库源码，可在组件库目录生成本地安装包。
 
 ```sh
 bun install --frozen-lockfile
 bun pm pack
 ```
 
-在使用 Vue 3.5.40 或更高 3.x 版本的项目中安装生成的文件。以下以 `0.1.0` 为例，假设两个项目位于同一父目录。
+在 Vue 应用中安装生成的文件。以下以 `0.1.0` 为例，假设两个项目位于同一父目录。
 
 ```sh
 bun add ../Shadcn-VUE/icecreamqaq-shadcn-0.1.0.tgz
@@ -67,11 +75,11 @@ const variant: ButtonVariants["variant"] = "outline"
 </script>
 ```
 
-消息正文可以直接写成 `<s-bubble>已保存</s-bubble>`。字段、弹层等组件用具名插槽定制布局。Select、Menu 和 Table 同时支持数据配置、声明式子组件和作用域插槽。[组件 API 指南](docs/guide/component-api.md)
+消息正文可以直接写成 `<s-bubble>已保存</s-bubble>`。字段、弹层等组件用具名插槽定制布局。Select、Menu 和 Table 同时支持数据配置、声明式子组件和作用域插槽。[组件 API 指南](https://shadcn.icecreamqaq.com/guide/component-api.html)
 
 ## 样式与主题
 
-文档底部可以切换 9 种组件风格和 27 套配色。点击刷子可以调色、修改字体、圆角、阴影和尺寸，并下载自定义 JSON。应用中在基础 CSS 之后导入 `@icecreamqaq/shadcn/themes.css`，通过 `@icecreamqaq/shadcn/themes` 的 `applyThemePreset` 应用预设或下载的文件。[使用示例](docs/guide/theming.md)
+文档底部可以切换 9 种组件风格和 27 套配色。点击刷子可以调色、修改字体、圆角、阴影和尺寸，并下载自定义 JSON。应用中在基础 CSS 之后导入 `@icecreamqaq/shadcn/themes.css`，通过 `@icecreamqaq/shadcn/themes` 的 `applyThemePreset` 应用预设或下载的文件。[使用示例](https://shadcn.icecreamqaq.com/guide/theming.html)
 
 - 工具类使用 Tailwind CSS v4 的前缀语法，例如 `sv:inline-flex`、`sv:hover:bg-accent` 和 `sv:md:flex`。基础样式通过组件上的 `data-sv-ui` 作用于对应元素，弹层通过 Vue Teleport 挂载时也会带上标记。
 - 主题变量使用 `--sv-*`。在组件库 CSS 之后覆盖变量即可定制颜色和圆角。给 `<html>` 添加 `sv-dark` 可同步切换页面中的组件和挂载在 `body` 的弹层。局部使用 `sv-dark` 时，其作用域是该元素的 DOM 子树。
@@ -113,7 +121,7 @@ const variant: ButtonVariants["variant"] = "outline"
 | `typography` | `<s-typography variant="h2">` 提供标题、正文、引用、列表、表格和行内代码等排版。 |
 | `toast` | 保留旧版 SToast 组件与 `useToast()`。根入口的 `SToaster`、`toast` 使用 Sonner，旧版对应名称为 `SToastToaster`、`legacyToast`。 |
 
-Attachment、Card 和 Item 可通过根组件的标题、说明和具名插槽组织内容。例如 `<s-attachment title="评审摘要.txt" previewable @preview="openPreview" />` 会生成可用键盘激活的预览按钮。状态默认值、数组与子组件注册、VNode 和插槽的使用示例见[状态与渲染](docs/guide/component-api.md)。
+Attachment、Card 和 Item 可通过根组件的标题、说明和具名插槽组织内容。例如 `<s-attachment title="评审摘要.txt" previewable @preview="openPreview" />` 会生成可用键盘激活的预览按钮。状态默认值、数组与子组件注册、VNode 和插槽的使用示例见文档。[状态与渲染](https://shadcn.icecreamqaq.com/guide/component-api.html)
 
 ## 本地运行
 

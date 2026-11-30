@@ -2,21 +2,12 @@
 
 `@icecreamqaq/shadcn` 是供 Vue 3 应用直接导入的 ESM 组件包，包含编译后的组件、类型声明和独立样式表。宿主应用提供 Vue，兼容范围为 `^3.5.40`。
 
-## 生成安装包
-
-在组件库仓库执行以下命令。`bun pm pack` 会自动构建源码，并在仓库根目录生成以版本号命名的安装包，例如 `icecreamqaq-shadcn-0.1.0.tgz`。
-
-```sh
-bun install --frozen-lockfile
-bun pm pack
-```
-
 ## 安装到应用
 
-首个公开版本发布后，可通过 `bun add @icecreamqaq/shadcn` 安装。使用本地压缩包时，进入 Vue 项目并填写实际文件路径。以下以 `0.1.0` 为例，假设应用与组件库仓库位于同一父目录。
+在 Vue 项目中从 npm 安装组件库。
 
 ```sh
-bun add ../Shadcn-VUE/icecreamqaq-shadcn-0.1.0.tgz
+bun add @icecreamqaq/shadcn
 ```
 
 在应用入口引入样式一次即可使用 Nova 和 Neutral 配色。这份 CSS 包含组件使用的工具类、主题变量、动画和通知样式，适用于已有 Tailwind 和仅使用普通 CSS 的应用。
@@ -61,6 +52,21 @@ createApp(App).mount('#app')
 | 图表系列与坐标轴 | `@unovis/vue@1.8.1`、`@unovis/ts@1.8.1` |
 | 数据表格实例 | `@tanstack/vue-table@^9.1.2` |
 | 示例中的 Lucide 图标 | `@lucide/vue@^1.28.0` |
+
+## 生成安装包
+
+如需在应用中验证仓库源码，在组件库目录执行以下命令。`bun pm pack` 会构建源码并生成以版本号命名的安装包。
+
+```sh
+bun install --frozen-lockfile
+bun pm pack
+```
+
+例如，应用和组件库位于同一父目录时，可在应用中安装本地的 `0.1.0`。
+
+```sh
+bun add ../Shadcn-VUE/icecreamqaq-shadcn-0.1.0.tgz
+```
 
 ## 运行本文档
 
