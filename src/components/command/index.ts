@@ -9,13 +9,8 @@ export interface CommandSearchInput {
 
 export { default as SCommand, default as Command } from "./Command.vue"
 export { default as SCommandDialog, default as CommandDialog } from "./CommandDialog.vue"
-export { default as SCommandEmpty, default as CommandEmpty } from "./CommandEmpty.vue"
 export { default as SCommandGroup, default as CommandGroup } from "./CommandGroup.vue"
-export { default as SCommandInput, default as CommandInput } from "./CommandInput.vue"
 export { default as SCommandItem, default as CommandItem } from "./CommandItem.vue"
-export { default as SCommandList, default as CommandList } from "./CommandList.vue"
-export { default as SCommandSeparator, default as CommandSeparator } from "./CommandSeparator.vue"
-export { default as SCommandShortcut, default as CommandShortcut } from "./CommandShortcut.vue"
 
 export const [useCommand, provideCommandContext] = createContext<{
   allItems: Ref<Map<string, string>>
@@ -29,4 +24,6 @@ export const [useCommand, provideCommandContext] = createContext<{
 
 export const [useCommandGroup, provideCommandGroupContext] = createContext<{
   id?: string
+  disabled?: boolean
 }>("CommandGroup")
+export type { CommandOption, CommandEntry, CommandProps } from "./types.js"

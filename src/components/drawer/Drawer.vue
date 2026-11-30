@@ -27,27 +27,24 @@ const has = useHasContent(props)
 
 <template>
   <DrawerRoot v-slot="scope" v-bind="forwarded">
-    <template v-if="$slots.trigger || contentProps || has('content', 'title', 'description', 'footer')">
-      <DrawerTrigger v-if="$slots.trigger" as-child>
-        <slot name="trigger" v-bind="scope" />
-      </DrawerTrigger>
-      <DrawerContent v-bind="contentProps">
-        <DrawerHeader v-if="has('title', 'description')">
-          <DrawerTitle v-if="has('title')">
-            <slot name="title" v-bind="scope"><ContentOutlet :content="title" :scope="scope" /></slot>
-          </DrawerTitle>
-          <DrawerDescription v-if="has('description')">
-            <slot name="description" v-bind="scope"><ContentOutlet :content="description" :scope="scope" /></slot>
-          </DrawerDescription>
-        </DrawerHeader>
-        <slot name="content" v-bind="scope">
-          <slot v-bind="scope"><ContentOutlet :content="content" :scope="scope" /></slot>
-        </slot>
-        <DrawerFooter v-if="has('footer')">
-          <slot name="footer" v-bind="scope"><ContentOutlet :content="footer" :scope="scope" /></slot>
-        </DrawerFooter>
-      </DrawerContent>
-    </template>
-    <slot v-else v-bind="scope" />
+    <DrawerTrigger v-if="$slots.trigger" as-child>
+      <slot name="trigger" v-bind="scope" />
+    </DrawerTrigger>
+    <DrawerContent v-bind="contentProps">
+      <DrawerHeader v-if="has('title', 'description')">
+        <DrawerTitle v-if="has('title')">
+          <slot name="title" v-bind="scope"><ContentOutlet :content="title" :scope="scope" /></slot>
+        </DrawerTitle>
+        <DrawerDescription v-if="has('description')">
+          <slot name="description" v-bind="scope"><ContentOutlet :content="description" :scope="scope" /></slot>
+        </DrawerDescription>
+      </DrawerHeader>
+      <slot name="content" v-bind="scope">
+        <slot v-bind="scope"><ContentOutlet :content="content" :scope="scope" /></slot>
+      </slot>
+      <DrawerFooter v-if="has('footer')">
+        <slot name="footer" v-bind="scope"><ContentOutlet :content="footer" :scope="scope" /></slot>
+      </DrawerFooter>
+    </DrawerContent>
   </DrawerRoot>
 </template>

@@ -1,24 +1,9 @@
 import { defineComponent } from 'vue'
 import { SButton } from '@icecreamqaq/shadcn/button'
-import {
-  SCommandDialog,
-  SCommandEmpty,
-  SCommandGroup,
-  SCommandInput,
-  SCommandItem,
-  SCommandList,
-} from '@icecreamqaq/shadcn/command'
+import { SCommandDialog, SCommandGroup, SCommandItem } from '@icecreamqaq/shadcn/command'
 
 export default defineComponent({
-  components: {
-    SButton,
-    SCommandDialog,
-    SCommandEmpty,
-    SCommandGroup,
-    SCommandInput,
-    SCommandItem,
-    SCommandList,
-  },
+  components: { SButton, SCommandDialog, SCommandGroup, SCommandItem },
   data() {
     return {
       open: false,

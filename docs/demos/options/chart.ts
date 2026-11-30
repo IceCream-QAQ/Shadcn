@@ -2,7 +2,7 @@ import { defineComponent } from 'vue'
 import VisAxis from '@unovis/vue/components/axis'
 import VisGroupedBar from '@unovis/vue/components/grouped-bar'
 import VisXyContainer from '@unovis/vue/containers/xy-container'
-import { SChartContainer, SChartLegendContent, type ChartConfig } from '@icecreamqaq/shadcn/chart'
+import { SChartContainer, type ChartConfig } from '@icecreamqaq/shadcn/chart'
 
 interface Visit {
   day: number
@@ -10,7 +10,7 @@ interface Visit {
 }
 
 export default defineComponent({
-  components: { SChartContainer, SChartLegendContent, VisAxis, VisGroupedBar, VisXyContainer },
+  components: { SChartContainer, VisAxis, VisGroupedBar, VisXyContainer },
   data() {
     return {
       visits: [38, 52, 46, 67, 58].map((count, day) => ({ day, count })),

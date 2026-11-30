@@ -1,9 +1,9 @@
 import { defineComponent } from "vue"
-import { SField } from "@icecreamqaq/shadcn/field"
+import { SField, SFieldSet } from "@icecreamqaq/shadcn/field"
 import { SInput } from "@icecreamqaq/shadcn/input"
 
 export default defineComponent({
-  components: { SField, SInput },
+  components: { SFieldSet, SField, SInput },
   data() {
     return { name: "", touched: false }
   },

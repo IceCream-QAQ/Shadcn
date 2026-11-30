@@ -1,39 +1,58 @@
 <script setup lang="ts">
-import type { AlertDialogEmits, AlertDialogProps } from "reka-ui"
-import { AlertDialogRoot, useForwardPropsEmits } from "reka-ui"
 import { reactiveOmit } from "@vueuse/core"
-import { ContentOutlet, type RenderContent } from "../../lib/render-content.js"
+import type { HTMLAttributes } from "vue"
+import { AlertDialogRoot, useForwardProps, type AlertDialogProps, type AlertDialogEmits, type AlertDialogContentProps } from "reka-ui"
+import { ContentOutlet, useHasContent, type RenderContent } from "../../lib/render-content.js"
+import AlertDialogTrigger from "./AlertDialogTrigger.vue"
 import AlertDialogContent from "./AlertDialogContent.vue"
 import AlertDialogHeader from "./AlertDialogHeader.vue"
 import AlertDialogTitle from "./AlertDialogTitle.vue"
 import AlertDialogDescription from "./AlertDialogDescription.vue"
 import AlertDialogFooter from "./AlertDialogFooter.vue"
-import AlertDialogTrigger from "./AlertDialogTrigger.vue"
+import AlertDialogCancel from "./AlertDialogCancel.vue"
+import AlertDialogAction from "./AlertDialogAction.vue"
 
 defineOptions({ name: "SAlertDialog" })
 type Scope = { open: boolean; close: () => void }
 const props = defineProps<AlertDialogProps & {
+  content?: RenderContent<Scope>
   title?: RenderContent<Scope>
   description?: RenderContent<Scope>
   footer?: RenderContent<Scope>
+  contentProps?: AlertDialogContentProps & HTMLAttributes
+  confirmLabel?: RenderContent<Scope>
+  cancelLabel?: RenderContent<Scope>
 }>()
-const emit = defineEmits<AlertDialogEmits>()
-const forwarded = useForwardPropsEmits(reactiveOmit(props, "title", "description", "footer"), emit)
+const emit = defineEmits<AlertDialogEmits & { confirm: [event: MouseEvent]; cancel: [event: MouseEvent] }>()
+const forwarded = useForwardProps(reactiveOmit(props, "content", "title", "description", "footer", "contentProps", "confirmLabel", "cancelLabel"))
+const has = useHasContent(props)
+
+// Run the cancellable action before the primitive's close handler.
+function action(kind: "confirm" | "cancel", event: MouseEvent) {
+  if (kind === "confirm") emit("confirm", event)
+  else emit("cancel", event)
+  if (event.defaultPrevented) event.stopImmediatePropagation()
+}
 </script>
 
 <template>
-  <AlertDialogRoot v-slot="scope" data-sv-ui data-slot="alert-dialog" v-bind="forwarded">
-    <template v-if="title != null || description != null || footer != null || $slots.title || $slots.description || $slots.footer || $slots.trigger">
-      <AlertDialogTrigger v-if="$slots.trigger" as-child><slot name="trigger" v-bind="scope" /></AlertDialogTrigger>
-      <AlertDialogContent>
-        <AlertDialogHeader v-if="title != null || description != null || $slots.title || $slots.description">
-          <AlertDialogTitle v-if="title != null || $slots.title"><slot name="title" v-bind="scope"><ContentOutlet :content="title" :scope="scope" /></slot></AlertDialogTitle>
-          <AlertDialogDescription v-if="description != null || $slots.description"><slot name="description" v-bind="scope"><ContentOutlet :content="description" :scope="scope" /></slot></AlertDialogDescription>
-        </AlertDialogHeader>
-        <slot v-bind="scope" />
-        <AlertDialogFooter v-if="footer != null || $slots.footer"><slot name="footer" v-bind="scope"><ContentOutlet :content="footer" :scope="scope" /></slot></AlertDialogFooter>
-      </AlertDialogContent>
-    </template>
-    <slot v-else v-bind="scope" />
+  <AlertDialogRoot v-bind="forwarded" v-slot="scope" @update:open="emit('update:open', $event)">
+    <AlertDialogTrigger v-if="$slots.trigger" as-child><slot name="trigger" v-bind="scope" /></AlertDialogTrigger>
+    <AlertDialogContent v-bind="contentProps">
+      <AlertDialogHeader v-if="has('title', 'description')">
+        <AlertDialogTitle v-if="has('title')"><slot name="title" v-bind="scope"><ContentOutlet :content="title" :scope="scope" /></slot></AlertDialogTitle>
+        <AlertDialogDescription v-if="has('description')"><slot name="description" v-bind="scope"><ContentOutlet :content="description" :scope="scope" /></slot></AlertDialogDescription>
+      </AlertDialogHeader>
+      <slot name="content" v-bind="scope"><slot v-bind="scope"><ContentOutlet :content="content" :scope="scope" /></slot></slot>
+      <AlertDialogFooter>
+        <slot name="footer" v-bind="scope">
+          <ContentOutlet v-if="footer != null" :content="footer" :scope="scope" />
+          <template v-else>
+            <AlertDialogCancel @click.capture="action('cancel', $event)"><slot name="cancel-label" v-bind="scope"><ContentOutlet :content="cancelLabel ?? '取消'" :scope="scope" /></slot></AlertDialogCancel>
+            <AlertDialogAction @click.capture="action('confirm', $event)"><slot name="confirm-label" v-bind="scope"><ContentOutlet :content="confirmLabel ?? '确认'" :scope="scope" /></slot></AlertDialogAction>
+          </template>
+        </slot>
+      </AlertDialogFooter>
+    </AlertDialogContent>
   </AlertDialogRoot>
 </template>

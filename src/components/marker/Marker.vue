@@ -6,7 +6,6 @@ import { cn } from "../../lib/cn.js"
 import { Primitive } from "reka-ui"
 import { markerVariants } from "./index.js"
 import { ContentOutlet, useHasContent, type RenderContent } from "../../lib/render-content.js"
-import { LayoutContent } from "../../lib/layout-content.js"
 import MarkerIcon from "./MarkerIcon.vue"
 import MarkerContent from "./MarkerContent.vue"
 
@@ -22,7 +21,6 @@ const props = withDefaults(defineProps<Props>(), {
   as: "div",
 })
 const has = useHasContent(props)
-const layoutParts = [MarkerIcon, MarkerContent]
 </script>
 
 <template>
@@ -39,7 +37,7 @@ const layoutParts = [MarkerIcon, MarkerContent]
       <MarkerIcon v-if="has('icon')">
         <slot name="icon"><ContentOutlet :content="icon" /></slot>
       </MarkerIcon>
-      <LayoutContent :wrapper="MarkerContent" :parts="layoutParts"><slot /></LayoutContent>
+      <MarkerContent><slot /></MarkerContent>
     </template>
   </Primitive>
 </template>

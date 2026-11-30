@@ -1,4 +1,5 @@
-import type { ComputedRef, Ref } from "vue"
+import type { ComputedRef, InputHTMLAttributes, Ref, VNode } from "vue"
+import type { DisplayAble } from "../../lib/display-able.js"
 import { createContext } from "reka-ui"
 
 export type QuestionnaireItemStatus = "unanswered" | "answered" | "skipped"
@@ -18,14 +19,40 @@ export type QuestionnaireInputType
     | "url"
     | "week"
 
+export interface QuestionnaireLayout {
+  items?: readonly QuestionnaireItemDefinition[]
+  declarations?: VNode[]
+}
+export interface QuestionnaireChoiceScope {
+  value: string
+  checked: boolean
+  disabled: boolean
+  shortcut: string | null
+  type: "checkbox" | "radio"
+}
 export interface QuestionnaireChoiceDefinition {
-  label?: string
+  label?: DisplayAble
+  description?: DisplayAble
+  defaultChecked?: boolean
+  checked?: boolean
+  "onUpdate:checked"?: (checked: boolean) => void
   disabled?: boolean
   value: string
 }
 
 export interface QuestionnaireItemDefinition {
-  label?: string
+  label?: DisplayAble
+  title?: DisplayAble
+  description?: DisplayAble
+  error?: DisplayAble
+  invalid?: boolean
+  skipped?: boolean
+  defaultSkipped?: boolean
+  "onUpdate:skipped"?: (skipped: boolean) => void
+  inputProps?: Omit<InputHTMLAttributes, "type" | "disabled"> & {
+    type?: QuestionnaireInputType; disabled?: boolean
+    modelValue?: string | number; defaultValue?: string | number; "onUpdate:modelValue"?: (value: string) => void
+  }
   multiple?: boolean
   choices?: readonly QuestionnaireChoiceDefinition[]
   disabled?: boolean

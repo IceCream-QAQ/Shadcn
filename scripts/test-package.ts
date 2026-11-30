@@ -33,7 +33,11 @@ async function installConsumer() {
   assert(!existsSync(join(consumer, "node_modules/tailwindcss")), "standalone consumers need no Tailwind compiler")
   await copyFile("tests/fixtures/GlobalInputs.vue", join(consumer, "GlobalInputs.vue"))
   await copyFile("tests/fixtures/InteractionModes.vue", join(consumer, "InteractionModes.vue"))
+  await copyFile("tests/fixtures/PresentationControls.vue", join(consumer, "PresentationControls.vue"))
   await copyFile("tests/fixtures/SlotLayouts.vue", join(consumer, "SlotLayouts.vue"))
+  await copyFile("tests/fixtures/SelectOptions.vue", join(consumer, "SelectOptions.vue"))
+  await copyFile("tests/fixtures/CollectionLayouts.vue", join(consumer, "CollectionLayouts.vue"))
+  await copyFile("tests/fixtures/CompactComponents.vue", join(consumer, "CompactComponents.vue"))
   await copyFile("tests/fixtures/downloaded-theme.json", join(consumer, "saved-theme.json"))
   await writeFile(join(consumer, "optional-theme.ts"), [
     'import "@icecreamqaq/shadcn/themes.css"',
@@ -53,10 +57,30 @@ async function installConsumer() {
   ].join("\n"))
   await writeFile(join(consumer, "contract.test.ts"), [
     'import type { GlobalComponents } from "vue"',
+    'import type { Component, VNode } from "vue"',
     'import type {} from "@icecreamqaq/shadcn/plugin"',
-    'import { SButton, SChartContainer, SInput, Button, type ButtonVariants } from "@icecreamqaq/shadcn"',
+    'import { SButton, SChartContainer, SInput, Button, type ButtonVariants, type DisplayAble, type ValueAble } from "@icecreamqaq/shadcn"',
     'import { SButton as SubpathButton } from "@icecreamqaq/shadcn/button"',
+    'import type { OptionLabel, SOption, SOptionGroup } from "@icecreamqaq/shadcn/select"',
     'type Assert<T extends true> = T',
+    'type PrivateLayouts = "SAttachmentTrigger" | "SCardFooter" | "SFormControl" | "SPinInputSlot" | "SMessageScrollerViewport"',
+    'type ClosedGlobalSurface = Assert<Extract<PrivateLayouts, keyof GlobalComponents> extends never ? true : false>',
+    'type ClosedRootSurface = Assert<Extract<PrivateLayouts, keyof typeof import("@icecreamqaq/shadcn")> extends never ? true : false>',
+    'type ClosedFieldSurface = Assert<"SFieldError" extends keyof typeof import("@icecreamqaq/shadcn/field") ? false : true>',
+    'const values: ValueAble<number>[] = [1, () => 2, Promise.resolve(3), async () => 4]',
+    '// @ts-expect-error An async factory must resolve to the requested value type.',
+    'const wrongValue: ValueAble<number> = async () => "four"',
+    'const choice: InstanceType<typeof SOption>["$props"] = { label: async () => "Lazy", value: Symbol() }',
+    'const slottedChoice: InstanceType<typeof SOption>["$props"] = { value: 0 }',
+    'const slottedGroup: InstanceType<typeof SOptionGroup>["$props"] = {}',
+    '// @ts-expect-error The option value is required with either label syntax.',
+    'const missingValue: InstanceType<typeof SOption>["$props"] = {}',
+    'type DisplaySources = Assert<(ValueAble<string> | ValueAble<Component> | ValueAble<VNode> | ValueAble<VNode[]>) extends DisplayAble ? true : false>',
+    'type SelectLabelAlias = Assert<DisplayAble extends OptionLabel ? true : false>',
+    '// @ts-expect-error An array label must contain VNodes.',
+    'const invalidArrayLabel: DisplayAble = Promise.resolve(["text"])',
+    '// @ts-expect-error A promised option group label must resolve to text, a component or a VNode.',
+    'const invalidGroup: InstanceType<typeof SOptionGroup>["$props"] = { label: Promise.resolve(42) }',
     'type Same = Assert<typeof SubpathButton extends typeof SButton ? true : false>',
     'type Legacy = Assert<typeof SButton extends typeof Button ? true : false>',
     'type GlobalInput = Assert<GlobalComponents["SInput"] extends typeof SInput ? true : false>',

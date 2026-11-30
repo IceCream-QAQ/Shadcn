@@ -1,6 +1,11 @@
 <script setup lang="ts" generic="Row = Record<string, any>">
-import type { HTMLAttributes } from "vue"
+import { h, type HTMLAttributes, type VNodeChild } from "vue"
+import { declarationNodes } from "../../lib/declaration-nodes.js"
+import TableColumn from "./TableColumn.vue"
 import { cn } from "../../lib/cn.js"
+import { DisplayContent } from "../../lib/display.js"
+import TableCaption from "./TableCaption.vue"
+import TableFooter from "./TableFooter.vue"
 import { useControllableState } from "../../lib/controllable.js"
 import { tableSections, type TableDataProps, type TableSlots, type TableSort } from "./columns.js"
 
@@ -12,14 +17,18 @@ const props = defineProps<TableDataProps<Row> & {
 const slots = defineSlots<TableSlots<Row>>()
 const emit = defineEmits<{ "update:sort": [sort: TableSort | null] }>()
 const sort = useControllableState(() => props.sort, () => props.defaultSort ?? null, value => emit("update:sort", value))
-const Sections = () => tableSections(props, slots, sort.value, value => { sort.value = value })
+const Sections = ({ nodes }: { nodes?: VNodeChild }) => {
+  if (props.data !== undefined || props.columns !== undefined || declarationNodes(nodes, [TableColumn]).length)
+    return tableSections(props, slots, sort.value, value => { sort.value = value }, nodes)
+  return [nodes, slots.footer ? h(TableFooter, null, () => slots.footer?.({ rows: [], columnCount: 0 })) : null]
+}
 </script>
 
 <template>
   <div data-sv-ui data-slot="table-container" class="sv:relative sv:w-full sv:overflow-auto">
     <table data-sv-ui data-slot="table" :class="cn('sv:w-full sv:caption-bottom sv:text-sm', props.class)">
-      <Sections v-if="data !== undefined || columns !== undefined" />
-      <slot v-else />
+      <TableCaption v-if="slots.caption || caption != null"><slot name="caption"><DisplayContent :value="caption" /></slot></TableCaption>
+      <Sections :nodes="slots.default?.()" />
     </table>
   </div>
 </template>

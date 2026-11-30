@@ -21,17 +21,15 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits)
 </script>
 
 <template>
-  <NumberFieldRoot data-sv-ui v-slot="slotProps" v-bind="{ ...forwarded, ...($slots.default ? $attrs : inputAttributes($attrs, 'group')) }" :class="cn('sv:grid sv:gap-1.5', props.class)">
-    <slot v-bind="slotProps">
-      <NumberFieldContent>
-        <NumberFieldDecrement>
-          <template v-if="$slots.decrement" #default><slot name="decrement" v-bind="slotProps" /></template>
-        </NumberFieldDecrement>
-        <NumberFieldInput v-bind="inputAttributes($attrs, 'control', inputProps)" />
-        <NumberFieldIncrement>
-          <template v-if="$slots.increment" #default><slot name="increment" v-bind="slotProps" /></template>
-        </NumberFieldIncrement>
-      </NumberFieldContent>
-    </slot>
+  <NumberFieldRoot data-sv-ui v-slot="slotProps" v-bind="{ ...forwarded, ...inputAttributes($attrs, 'group') }" :class="cn('sv:grid sv:gap-1.5', props.class)">
+    <NumberFieldContent>
+      <NumberFieldDecrement>
+        <template v-if="$slots.decrement" #default><slot name="decrement" v-bind="slotProps" /></template>
+      </NumberFieldDecrement>
+      <NumberFieldInput v-bind="inputAttributes($attrs, 'control', inputProps)" />
+      <NumberFieldIncrement>
+        <template v-if="$slots.increment" #default><slot name="increment" v-bind="slotProps" /></template>
+      </NumberFieldIncrement>
+    </NumberFieldContent>
   </NumberFieldRoot>
 </template>

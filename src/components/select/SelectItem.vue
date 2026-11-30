@@ -2,20 +2,43 @@
 import type { SelectItemProps } from "reka-ui"
 import type { HTMLAttributes } from "vue"
 import { Check } from "@lucide/vue"
-import { reactiveOmit } from "@vueuse/core"
+import { reactiveOmit, useMutationObserver } from "@vueuse/core"
+import { computed, nextTick, shallowRef, useTemplateRef, watch } from "vue"
 import { cn } from "../../lib/cn.js"
+import { OptionValue } from "./values.js"
+import SelectItemText from "./SelectItemText.vue"
 import {
   SelectItem,
   SelectItemIndicator,
-  SelectItemText,
   useForwardProps,
 } from "reka-ui"
 
 defineOptions({ name: "SSelectItem" })
 
-const props = defineProps<SelectItemProps & { class?: HTMLAttributes["class"] }>()
+const props = defineProps<SelectItemProps<any> & { class?: HTMLAttributes["class"] }>()
 
-const delegatedProps = reactiveOmit(props, "class")
+const delegatedProps = reactiveOmit(props, "class", "value", "textValue")
+const control = useTemplateRef<{ $el: HTMLElement }>("control")
+const label = useTemplateRef<{ $el: HTMLElement }>("label")
+const observedText = shallowRef<string>()
+useMutationObserver(() => props.textValue == null ? label.value?.$el : undefined, () => {
+  observedText.value = label.value?.$el.textContent?.trim()
+}, { characterData: true, childList: true, subtree: true })
+
+// Reka indexes the value and keyboard-search text on mount. Re-register a changed option
+// without moving keyboard focus away from it when a late label replaces its loading text.
+const item = computed(() => {
+  const textValue = props.textValue ?? observedText.value
+  return { value: new OptionValue(props.value), textValue, key: Symbol(textValue) }
+})
+watch(item, async () => {
+  const el = control.value?.$el
+  if (el && el === el.ownerDocument.activeElement) {
+    await nextTick()
+    if (el.ownerDocument.activeElement === el.ownerDocument.body)
+      control.value?.$el.focus({ preventScroll: true })
+  }
+})
 
 const forwardedProps = useForwardProps(delegatedProps)
 </script>
@@ -23,6 +46,10 @@ const forwardedProps = useForwardProps(delegatedProps)
 <template>
   <SelectItem
     data-sv-ui
+    ref="control"
+    :key="item.key"
+    :value="item.value"
+    :text-value="item.textValue"
     data-slot="select-item"
     v-bind="forwardedProps"
     :class="
@@ -40,7 +67,7 @@ const forwardedProps = useForwardProps(delegatedProps)
       </SelectItemIndicator>
     </span>
 
-    <SelectItemText>
+    <SelectItemText ref="label">
       <slot />
     </SelectItemText>
   </SelectItem>

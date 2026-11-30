@@ -5,7 +5,17 @@ import SidebarHeader from "./SidebarHeader.vue"
 import SidebarContent from "./SidebarContent.vue"
 import SidebarFooter from "./SidebarFooter.vue"
 import { cn } from "../../lib/cn.js"
-import { Sheet, SheetContent } from "../sheet/index.js"
+import { DialogRoot as Sheet } from "reka-ui"
+import SheetContent from "../sheet/SheetContent.vue"
+import { h, type VNode } from "vue"
+import { declarationNodes } from "../../lib/declaration-nodes.js"
+import { menuLabel } from "../../lib/menu-entries.js"
+import { provideMenuNavigation, type MenuNavigationProps, type MenuNavigationEmits } from "../menu/navigation.js"
+import type { SidebarItemOption } from "./types.js"
+import SidebarMenuItem from "./SidebarMenuItem.vue"
+import SidebarGroup from "./SidebarGroup.vue"
+import SidebarMenu from "./SidebarMenu.vue"
+import SidebarRail from "./SidebarRail.vue"
 import SheetDescription from "../sheet/SheetDescription.vue"
 import SheetHeader from "../sheet/SheetHeader.vue"
 import SheetTitle from "../sheet/SheetTitle.vue"
@@ -16,7 +26,7 @@ defineOptions({
   inheritAttrs: false,
 })
 
-const props = withDefaults(defineProps<SidebarProps>(), {
+const props = withDefaults(defineProps<SidebarProps & MenuNavigationProps & { items?: readonly SidebarItemOption[]; rail?: boolean }>(), {
   side: "left",
   variant: "sidebar",
   collapsible: "offcanvas",
@@ -24,16 +34,43 @@ const props = withDefaults(defineProps<SidebarProps>(), {
 
 const { isMobile, state, openMobile, setOpenMobile } = useSidebar()
 const [DefineLayout, SidebarLayout] = createReusableTemplate()
+const emit = defineEmits<MenuNavigationEmits>()
+const slots = defineSlots<{
+  default?(): VNode[]; header?(): VNode[]; content?(): VNode[]; footer?(): VNode[]
+  label?(scope: { option: SidebarItemOption }): VNode[]
+}>()
+provideMenuNavigation(props, emit, option => menuLabel(option, slots.label))
+const Entries = () => {
+  const nodes = slots.default ? declarationNodes(slots.default(), [SidebarGroup, SidebarMenuItem]) :
+    (props.items ?? []).map(item => item.type === "group"
+      ? h(SidebarGroup, { key: item.key, label: item.label }, () => (item.children ?? []).map(itemNode))
+      : itemNode(item))
+  const rows: VNode[] = []
+  let items: VNode[] = []
+  function flush() {
+    if (!items.length) return
+    const group = items
+    rows.push(h(SidebarMenu, { key: group[0].key ?? rows.length }, () => group))
+    items = []
+  }
+  for (const node of nodes) {
+    if (node.type === SidebarGroup) { flush(); rows.push(node) }
+    else items.push(node)
+  }
+  flush()
+  return rows
+}
+function itemNode(item: SidebarItemOption) {
+  return h(SidebarMenuItem, { key: item.key, value: item.key, option: item })
+}
 </script>
 
 <template>
   <DefineLayout>
-    <template v-if="$slots.header || $slots.footer || $slots.content">
-      <SidebarHeader v-if="$slots.header"><slot name="header" /></SidebarHeader>
-      <SidebarContent><slot name="content"><slot /></slot></SidebarContent>
-      <SidebarFooter v-if="$slots.footer"><slot name="footer" /></SidebarFooter>
-    </template>
-    <slot v-else />
+    <SidebarHeader v-if="$slots.header"><slot name="header" /></SidebarHeader>
+    <SidebarContent><slot name="content"><Entries /></slot></SidebarContent>
+    <SidebarFooter v-if="$slots.footer"><slot name="footer" /></SidebarFooter>
+    <SidebarRail v-if="rail && collapsible !== 'none' && !isMobile" />
   </DefineLayout>
   <div
     data-sv-ui

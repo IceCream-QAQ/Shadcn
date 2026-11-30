@@ -6,6 +6,8 @@ Vue 3 组件库，默认采用 shadcn-vue 的 Nova 风格、Inter 字体和 Neut
 
 [在线组件文档](https://shadcn.icecreamqaq.com) · [快速开始](https://shadcn.icecreamqaq.com/guide/getting-started.html) · [样式与主题](https://shadcn.icecreamqaq.com/guide/theming.html)
 
+0.2.0 将部分组件的标题、触发器和内容区合并到根组件。使用旧部件的应用需要同步更新导入和模板。[从 0.1.0 升级](https://shadcn.icecreamqaq.com/guide/getting-started.html#migrate-0-2)
+
 文档站可按名称或用途检索 73 个组件组，并查阅从发布声明生成的 API。在侧栏「组件目录」下方可以切换选项式和组合式 API，选择会自动保存。每组都提供相应的实时预览和完整源码，模板使用小写短横线标签，区块依次为 `template`、`script` 和可选的 `style`。
 
 在仓库中运行 `bun run docs:dev` 可启动本地文档站。`bun run docs:build` 会检查全部示例并生成 `docs/.vitepress/dist/`，`bun run docs:preview` 可预览构建产物。
@@ -25,10 +27,10 @@ bun install --frozen-lockfile
 bun pm pack
 ```
 
-在 Vue 应用中安装生成的文件。以下以 `0.1.0` 为例，假设两个项目位于同一父目录。
+在 Vue 应用中安装生成的文件。以下以 `0.2.0` 为例，假设两个项目位于同一父目录。
 
 ```sh
-bun add ../Shadcn-VUE/icecreamqaq-shadcn-0.1.0.tgz
+bun add ../Shadcn-VUE/icecreamqaq-shadcn-0.2.0.tgz
 ```
 
 在应用入口引入一次样式。这个 CSS 已包含组件所需的工具类、主题、动画和 Sonner 样式，应用可以直接使用。
@@ -75,7 +77,7 @@ const variant: ButtonVariants["variant"] = "outline"
 </script>
 ```
 
-消息正文可以直接写成 `<s-bubble>已保存</s-bubble>`。字段、弹层等组件用具名插槽定制布局。Select、Menu 和 Table 同时支持数据配置、声明式子组件和作用域插槽。[组件 API 指南](https://shadcn.icecreamqaq.com/guide/component-api.html)
+消息正文可以直接写成 `<s-bubble>已保存</s-bubble>`。字段、弹层等组件用具名插槽定制布局。Select、Menu、Table 等集合组件支持数据配置和模板声明。Tabs 用一个 `<s-tab-pane>` 关联标签和正文，命令与弹出菜单也能直接声明条目。Calendar、Pagination 和对话框由根组件生成固定结构，通过具名插槽定制。[组件 API 指南](https://shadcn.icecreamqaq.com/guide/component-api.html)
 
 ## 样式与主题
 
@@ -100,7 +102,7 @@ const variant: ButtonVariants["variant"] = "outline"
 
 ## 组件范围
 
-以下为官方注册表的全部 68 个 UI 组件组。每个名称均可用作 `@icecreamqaq/shadcn/<名称>` 的导入路径。组内公开的子组件、变体和组合函数与该版本的注册表对应。[上游组件源码](https://github.com/unovue/shadcn-vue/tree/eba11c3b87259a46826c6372bb794ef7fcc98127/apps/v4/registry/new-york-v4/ui)
+以下为官方注册表的全部 68 个 UI 组件组。每个名称均可用作 `@icecreamqaq/shadcn/<名称>` 的导入路径。各组的公开导出列在组件文档中。例如 Select 提供 `SSelect`、`SOption` 和 `SOptionGroup`，触发器与弹层由组件内部生成。[上游组件源码](https://github.com/unovue/shadcn-vue/tree/eba11c3b87259a46826c6372bb794ef7fcc98127/apps/v4/registry/new-york-v4/ui)
 
 | 类别 | 组件组 |
 | --- | --- |
@@ -121,7 +123,7 @@ const variant: ButtonVariants["variant"] = "outline"
 | `typography` | `<s-typography variant="h2">` 提供标题、正文、引用、列表、表格和行内代码等排版。 |
 | `toast` | 保留旧版 SToast 组件与 `useToast()`。根入口的 `SToaster`、`toast` 使用 Sonner，旧版对应名称为 `SToastToaster`、`legacyToast`。 |
 
-Attachment、Card 和 Item 可通过根组件的标题、说明和具名插槽组织内容。例如 `<s-attachment title="评审摘要.txt" previewable @preview="openPreview" />` 会生成可用键盘激活的预览按钮。状态默认值、数组与子组件注册、VNode 和插槽的使用示例见文档。[状态与渲染](https://shadcn.icecreamqaq.com/guide/component-api.html)
+Attachment、Card 和 Item 可通过根组件的标题、说明和具名插槽组织内容。例如 `<s-attachment title="评审摘要.txt" previewable @preview="openPreview" />` 会生成可用键盘激活的预览按钮。表单字段通过 `#control` 绑定自定义控件。消息滚动区自动创建视口，相邻可调整面板自动生成手柄。数据声明、作用域插槽和状态绑定示例见文档。[状态与渲染](https://shadcn.icecreamqaq.com/guide/component-api.html)
 
 ## 本地运行
 
@@ -142,10 +144,10 @@ bun run test:package  # 在临时 Vue 项目中安装实际 tarball，构建并�
 
 首次自动发布前，在仓库的 Actions Secrets 中添加 `NPM_TOKEN`。使用对 `@icecreamqaq` 作用域有写权限、开启 **Bypass 2FA** 的 npm granular access token。包创建后可在 npm 的 Trusted Publisher 设置中选择 GitHub Actions，填写账户 `IceCream-QAQ`、仓库 `Shadcn`、工作流文件 `publish.yml`，环境名留空，并允许 `npm publish`。配置完成后即可移除用于首次发布的 Secret，后续发布使用 OIDC。[GitHub Secrets 设置](https://github.com/IceCream-QAQ/Shadcn/settings/secrets/actions) · [npm 令牌说明](https://docs.npmjs.com/creating-and-viewing-access-tokens/) · [npm Trusted Publishing](https://docs.npmjs.com/trusted-publishers/)
 
-发布 `0.1.0` 时，在要发布的提交上运行以下命令。
+发布 `0.2.0` 时，在要发布的提交上运行以下命令。
 
 ```sh
-git push origin HEAD:refs/heads/v0.1.0
+git push origin HEAD:refs/heads/v0.2.0
 ```
 
 发布任务使用测试通过的同一份 `.tgz`。重复推送同一版本时，已发布压缩包的 SHA-512 相同就跳过上传，内容不同则报错并提示使用新版本号。

@@ -9,7 +9,8 @@ import {
   SelectViewport,
   useForwardPropsEmits,
 } from "reka-ui"
-import { SelectScrollDownButton, SelectScrollUpButton } from "./index.js"
+import SelectScrollDownButton from "./SelectScrollDownButton.vue"
+import SelectScrollUpButton from "./SelectScrollUpButton.vue"
 
 defineOptions({
   name: "SSelectContent",

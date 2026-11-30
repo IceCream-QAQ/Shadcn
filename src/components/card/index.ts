@@ -1,7 +1,1 @@
 export { default as SCard, default as Card } from "./Card.vue"
-export { default as SCardAction, default as CardAction } from "./CardAction.vue"
-export { default as SCardContent, default as CardContent } from "./CardContent.vue"
-export { default as SCardDescription, default as CardDescription } from "./CardDescription.vue"
-export { default as SCardFooter, default as CardFooter } from "./CardFooter.vue"
-export { default as SCardHeader, default as CardHeader } from "./CardHeader.vue"
-export { default as SCardTitle, default as CardTitle } from "./CardTitle.vue"

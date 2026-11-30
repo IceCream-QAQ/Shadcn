@@ -12,7 +12,7 @@ const props = defineProps<ComboboxGroupProps & {
   heading?: string
 }>()
 
-const delegatedProps = reactiveOmit(props, "class")
+const delegatedProps = reactiveOmit(props, "class", "heading")
 </script>
 
 <template>
@@ -22,8 +22,8 @@ const delegatedProps = reactiveOmit(props, "class")
     v-bind="delegatedProps"
     :class="cn('sv:overflow-hidden sv:p-1 sv:text-foreground', props.class)"
   >
-    <ComboboxLabel data-sv-ui v-if="heading" class="sv:px-2 sv:py-1.5 sv:text-xs sv:font-medium sv:text-muted-foreground">
-      {{ heading }}
+    <ComboboxLabel data-sv-ui v-if="heading || $slots.heading" class="sv:px-2 sv:py-1.5 sv:text-xs sv:font-medium sv:text-muted-foreground">
+      <slot name="heading">{{ heading }}</slot>
     </ComboboxLabel>
     <slot />
   </ComboboxGroup>

@@ -1,11 +1,16 @@
 <script setup lang="ts">
 import type { ComboboxRootEmits, ComboboxRootProps } from "reka-ui"
-import { ComboboxRoot, useFilter, useForwardPropsEmits } from "reka-ui"
-import { computed, h, type VNode } from "vue"
 import { reactiveOmit } from "@vueuse/core"
-import { optionNodes, selectionLabel, type SelectEntry, type SelectOption } from "../select/options.js"
-import { renderContent, type RenderContent } from "../../lib/render-content.js"
+import { Check, ChevronDown } from "@lucide/vue"
+import { ComboboxCancel, ComboboxRoot, useFilter, useForwardProps } from "reka-ui"
+import { h, type FunctionalComponent, type VNode } from "vue"
+import { ContentOutlet, renderContent, type RenderContent } from "../../lib/render-content.js"
 import { useControllableState } from "../../lib/controllable.js"
+import { useOptionCollection } from "../select/collection.js"
+import type { Entry, OptionEntry } from "../select/declarations.js"
+import { labelNode } from "../select/labels.js"
+import type { ResolvedOptionLabel, SelectEntry, SelectOption, SelectOptionGroup } from "../select/options.js"
+import { OptionValue } from "../select/values.js"
 import Button from "../button/Button.vue"
 import ComboboxAnchor from "./ComboboxAnchor.vue"
 import ComboboxTrigger from "./ComboboxTrigger.vue"
@@ -13,59 +18,95 @@ import ComboboxInput from "./ComboboxInput.vue"
 import ComboboxList from "./ComboboxList.vue"
 import ComboboxEmpty from "./ComboboxEmpty.vue"
 import ComboboxItem from "./ComboboxItem.vue"
+import ComboboxItemIndicator from "./ComboboxItemIndicator.vue"
 import ComboboxGroup from "./ComboboxGroup.vue"
+import ComboboxViewport from "./ComboboxViewport.vue"
+import ComboboxFormFields from "./ComboboxFormFields.vue"
 
 defineOptions({ name: "SCombobox", inheritAttrs: false })
-
-const props = defineProps<ComboboxRootProps & {
+type OptionScope = { option: SelectOption; label: ResolvedOptionLabel }
+const props = withDefaults(defineProps<ComboboxRootProps<any> & {
   options?: readonly SelectEntry[]
+  ariaLabel?: string
   placeholder?: string
+  searchPlaceholder?: string
   search?: string
   defaultSearch?: string
-  renderOption?: RenderContent<{ option: SelectOption }>
-}>()
-const emits = defineEmits<ComboboxRootEmits & { "update:search": [value: string] }>()
-const searchText = useControllableState(() => props.search, () => props.defaultSearch ?? "", value => emits("update:search", value))
+  clearable?: boolean
+  renderOption?: RenderContent<OptionScope>
+  renderValue?: RenderContent<{ modelValue: any }>
+}>(), { open: undefined })
+const emits = defineEmits<ComboboxRootEmits<any> & { "update:search": [value: string] }>()
 const slots = defineSlots<{
-  default?(scope: { open: boolean; modelValue: Exclude<ComboboxRootProps["modelValue"], undefined> }): VNode[]
-  option?(scope: { option: SelectOption }): VNode[]
+  default?(scope: { open: boolean; modelValue: any }): VNode[]
+  option?(scope: OptionScope): VNode[]
+  "group-label"?(scope: { group: SelectOptionGroup; label: ResolvedOptionLabel }): VNode[]
+  value?(scope: { modelValue: any }): VNode[]
   empty?(): VNode[]
 }>()
+const query = useControllableState(() => props.search, () => props.defaultSearch ?? "", value => emits("update:search", value))
+const open = useControllableState(() => props.open, () => props.defaultOpen ?? false, value => emits("update:open", value))
+const { publicValue, boxedValue, entriesFrom, Layout, equalBoxes, updateModel, renderLabel, searchText, SelectedLabels } =
+  useOptionCollection(props, value => emits("update:modelValue", value), "s-combobox")
+const forwarded = useForwardProps(reactiveOmit(props, "options", "ariaLabel", "placeholder", "searchPlaceholder",
+  "search", "defaultSearch", "clearable", "renderOption", "renderValue", "name", "modelValue", "defaultValue", "open", "defaultOpen", "by", "ignoreFilter"))
 const { contains } = useFilter({ sensitivity: "base" })
-const visible = computed(() => {
-  const entries = props.options ?? []
-  if (props.ignoreFilter || !searchText.value) return entries
-  const matches = (option: SelectOption) => contains(option.label, searchText.value)
-  return entries.flatMap((entry): SelectEntry[] => {
-    if (!("options" in entry)) return matches(entry) ? [entry] : []
-    const options = entry.options.filter(matches)
-    return options.length ? [{ ...entry, options }] : []
-  })
+const matches = (option: OptionEntry) => !query.value || props.ignoreFilter || contains(searchText(option), query.value)
+function item(option: OptionEntry, key: PropertyKey, disabled?: boolean) {
+  return h(ComboboxItem, { ...option.attrs, key, value: option.value, disabled: disabled || option.disabled, textValue: option.textValue }, () => [
+    renderLabel(option, label => {
+      const scope = { option, label }
+      const custom = option.renderLabel ?? props.renderOption
+      return slots.option?.(scope) ?? (custom == null ? labelNode(label) : renderContent(custom, scope))
+    }, () => option.textValue),
+    h(ComboboxItemIndicator, null, () => h(Check, { "aria-hidden": true, class: "sv:size-4" })),
+  ])
+}
+const Options: FunctionalComponent<{ entries: readonly Entry[] }> = ({ entries }) => entries.map((entry, index) => {
+  if (!("options" in entry)) return matches(entry) ? item(entry, entry.key ?? index) : null
+  const children = entry.options.flatMap((option, i) => matches(option) ? [item(option, option.key ?? i, entry.disabled)] : [])
+  return children.length ? h(ComboboxGroup, { ...entry.attrs, key: entry.key ?? index, "aria-disabled": entry.disabled || undefined }, {
+    heading: () => renderLabel(entry, label => slots["group-label"]?.({ group: entry, label }) ?? labelNode(label)),
+    default: () => children,
+  }) : null
 })
-const Options = () => optionNodes(visible.value, (option, key, disabled) => h(ComboboxItem, {
-  key, value: option.value, disabled: disabled || option.disabled, textValue: option.label,
-}, () => slots.option?.({ option }) ?? renderContent(option.renderLabel ?? props.renderOption ?? option.label, { option })),
-(group, key, children) => h(ComboboxGroup, { key, heading: group.label }, children))
-
-const forwarded = useForwardPropsEmits(reactiveOmit(props, "options", "placeholder", "search", "defaultSearch", "renderOption"), emits)
+function openOnArrow(event: KeyboardEvent) {
+  if (open.value || props.disabled || event.defaultPrevented || event.repeat) return
+  event.preventDefault()
+  const trigger = event.currentTarget as HTMLButtonElement
+  trigger.click()
+}
+function unwrap(value: any) { return value instanceof OptionValue ? value.value : value }
 </script>
 
 <template>
-  <ComboboxRoot
-    v-slot="slotProps"
-    data-sv-ui
-    data-slot="combobox"
-    v-bind="forwarded" :ignore-filter="!$slots.default && options !== undefined || ignoreFilter"
-  >
-    <slot v-bind="slotProps">
-      <ComboboxAnchor as-child><ComboboxTrigger as-child>
-        <Button type="button" variant="outline" v-bind="$attrs">{{ selectionLabel(options ?? [], slotProps.modelValue, by) || placeholder }}</Button>
-      </ComboboxTrigger></ComboboxAnchor>
+  <Layout :entries="entriesFrom(slots.default?.({ open, modelValue: publicValue }))" v-slot="{ entries, selected }">
+    <!-- @vue-generic {any, any} -->
+    <ComboboxRoot data-sv-ui data-slot="combobox" v-bind="forwarded" :model-value="boxedValue"
+      :open="open" :by="equalBoxes" ignore-filter
+      @update:model-value="updateModel($event)" @update:open="open = $event"
+      @invalid="emits('invalid', unwrap($event))" @highlight="emits('highlight', $event && { ...$event, value: unwrap($event.value) })">
+      <ComboboxAnchor as-child>
+        <ComboboxTrigger as-child>
+          <Button type="button" variant="outline" v-bind="$attrs" :aria-label="ariaLabel" @keydown.down.up="openOnArrow">
+            <slot name="value" :model-value="publicValue">
+              <ContentOutlet v-if="renderValue != null" :content="renderValue" :scope="{ modelValue: publicValue }" />
+              <SelectedLabels v-else :selected="selected" />
+            </slot>
+            <ChevronDown aria-hidden="true" class="sv:size-4 sv:opacity-50" />
+          </Button>
+        </ComboboxTrigger>
+      </ComboboxAnchor>
       <ComboboxList>
-        <ComboboxInput v-model="searchText" :placeholder="placeholder" :aria-label="placeholder ?? 'Search'" />
-        <ComboboxEmpty><slot name="empty">No results.</slot></ComboboxEmpty>
-        <Options />
+        <ComboboxInput v-model="query" :display-value="() => ''" :placeholder="searchPlaceholder ?? placeholder"
+          :aria-label="searchPlaceholder ?? placeholder ?? 'Search'" />
+        <ComboboxCancel v-if="clearable && query" type="button" aria-label="Clear search" @click="query = ''">×</ComboboxCancel>
+        <ComboboxViewport class="sv:max-h-72 sv:overflow-y-auto">
+          <Options :entries="entries" />
+          <ComboboxEmpty><slot name="empty">No results.</slot></ComboboxEmpty>
+        </ComboboxViewport>
       </ComboboxList>
-    </slot>
-  </ComboboxRoot>
+      <ComboboxFormFields v-if="name" :name="name" :value="publicValue" :multiple="multiple" :required="required" :disabled="disabled" />
+    </ComboboxRoot>
+  </Layout>
 </template>

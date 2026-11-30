@@ -9,8 +9,18 @@ import { cn } from "../../lib/cn.js"
 import { CalendarRoot, useDateFormatter, useForwardPropsEmits, useLocale } from "reka-ui"
 import { createYear, createYearRange, toDate } from "reka-ui/date"
 import { computed, toRaw, toRef, watch } from "vue"
-import { NativeSelect, NativeSelectOption } from "../native-select/index.js"
-import { CalendarCell, CalendarCellTrigger, CalendarGrid, CalendarGridBody, CalendarGridHead, CalendarGridRow, CalendarHeadCell, CalendarHeader, CalendarHeading, CalendarNextButton, CalendarPrevButton } from "./index.js"
+import { NativeSelect } from "../native-select/index.js"
+import CalendarCell from "./CalendarCell.vue"
+import CalendarCellTrigger from "./CalendarCellTrigger.vue"
+import CalendarGrid from "./CalendarGrid.vue"
+import CalendarGridBody from "./CalendarGridBody.vue"
+import CalendarGridHead from "./CalendarGridHead.vue"
+import CalendarGridRow from "./CalendarGridRow.vue"
+import CalendarHeadCell from "./CalendarHeadCell.vue"
+import CalendarHeader from "./CalendarHeader.vue"
+import CalendarHeading from "./CalendarHeading.vue"
+import CalendarNextButton from "./CalendarNextButton.vue"
+import CalendarPrevButton from "./CalendarPrevButton.vue"
 
 defineOptions({ name: "SCalendar" })
 
@@ -61,9 +71,9 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits)
             })
           }"
         >
-          <NativeSelectOption v-for="(month) in createYear({ dateObj: date })" :key="month.toString()" :value="month.month" :selected="date.month === month.month">
+          <option v-for="(month) in createYear({ dateObj: date })" :key="month.toString()" :value="month.month" :selected="date.month === month.month">
             {{ formatter.custom(toDate(month), { month: 'short', calendar: month.calendar.identifier }) }}
-          </NativeSelectOption>
+          </option>
         </NativeSelect>
       </div>
     </div>
@@ -85,9 +95,9 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits)
             })
           }"
         >
-          <NativeSelectOption v-for="(year) in yearRange" :key="year.toString()" :value="year.year" :selected="date.year === year.year">
+          <option v-for="(year) in yearRange" :key="year.toString()" :value="year.year" :selected="date.year === year.year">
             {{ formatter.custom(toDate(year), { year: 'numeric', calendar: year.calendar.identifier }) }}
-          </NativeSelectOption>
+          </option>
         </NativeSelect>
       </div>
     </div>
@@ -127,10 +137,10 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits)
 
       <nav data-sv-ui class="sv:pointer-events-none sv:flex sv:items-center sv:gap-1 sv:absolute sv:top-0 sv:inset-x-0 sv:justify-between">
         <CalendarPrevButton>
-          <slot name="calendar-prev-icon" />
+          <template v-if="$slots['calendar-prev-icon']" #default><slot name="calendar-prev-icon" /></template>
         </CalendarPrevButton>
         <CalendarNextButton>
-          <slot name="calendar-next-icon" />
+          <template v-if="$slots['calendar-next-icon']" #default><slot name="calendar-next-icon" /></template>
         </CalendarNextButton>
       </nav>
     </CalendarHeader>

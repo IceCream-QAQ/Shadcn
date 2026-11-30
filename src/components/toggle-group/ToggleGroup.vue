@@ -8,6 +8,7 @@ import { cn } from "../../lib/cn.js"
 import { ToggleGroupRoot, useForwardPropsEmits } from "reka-ui"
 import { provide } from "vue"
 
+import type { DisplayAble } from "../../lib/display-able.js"
 import type { CollectionItem } from "../../lib/collection.js"
 import { ContentOutlet, type RenderContent } from "../../lib/render-content.js"
 import ToggleGroupItem from "./ToggleGroupItem.vue"
@@ -17,7 +18,7 @@ defineOptions({ name: "SToggleGroup" })
 type ToggleGroupVariants = VariantProps<typeof toggleVariants>
 
 const props = withDefaults(defineProps<ToggleGroupRootProps & {
-  options?: readonly CollectionItem<string | number>[]; renderLabel?: RenderContent<{ item: CollectionItem<string | number> }>; class?: HTMLAttributes["class"]
+  options?: readonly CollectionItem<string | number, DisplayAble>[]; renderLabel?: RenderContent<{ item: CollectionItem<string | number, DisplayAble> }>; class?: HTMLAttributes["class"]
   variant?: ToggleGroupVariants["variant"]
   size?: ToggleGroupVariants["size"]
   spacing?: number

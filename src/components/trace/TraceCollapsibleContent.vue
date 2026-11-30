@@ -3,7 +3,7 @@ import type { CollapsibleContentProps } from "reka-ui"
 import type { HTMLAttributes } from "vue"
 import { reactiveOmit } from "@vueuse/core"
 import { cn } from "../../lib/cn.js"
-import { CollapsibleContent } from "../collapsible/index.js"
+import CollapsibleContent from "../collapsible/CollapsibleContent.vue"
 
 defineOptions({ name: "STraceCollapsibleContent" })
 

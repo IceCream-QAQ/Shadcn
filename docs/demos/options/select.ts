@@ -1,9 +1,7 @@
 import { defineComponent } from "vue"
-import { SSelect, SSelectContent, SSelectItem, SSelectTrigger, SSelectValue } from "@icecreamqaq/shadcn/select"
+import { SOption, SOptionGroup, SSelect } from "@icecreamqaq/shadcn/select"
 
 export default defineComponent({
-  components: { SSelect, SSelectContent, SSelectItem, SSelectTrigger, SSelectValue },
-  data() {
-    return { visibility: "team" }
-  },
+  components: { SOption, SOptionGroup, SSelect },
+  data() { return { visibility: undefined as string | undefined } },
 })

@@ -1,10 +1,18 @@
 <script setup lang="ts">
 import type { MenubarRootEmits, MenubarRootProps } from "reka-ui"
 import type { HTMLAttributes } from "vue"
-import { useSlots } from "vue"
+import { h, type VNode } from "vue"
 import type { MenuOption } from "../menu/types.js"
-import { ContentOutlet, renderContent, type RenderContent } from "../../lib/render-content.js"
-import { menuEntries } from "../../lib/menu-entries.js"
+import { type RenderContent } from "../../lib/render-content.js"
+import { createMenuEntries, menuLabel } from "../../lib/menu-entries.js"
+import { menuDeclarations } from "../menu/declarations.js"
+import MenubarGroup from "./MenubarGroup.vue"
+import MenubarLabel from "./MenubarLabel.vue"
+import MenubarSeparator from "./MenubarSeparator.vue"
+import MenubarShortcut from "./MenubarShortcut.vue"
+import MenubarCheckboxItem from "./MenubarCheckboxItem.vue"
+import MenubarRadioGroup from "./MenubarRadioGroup.vue"
+import MenubarRadioItem from "./MenubarRadioItem.vue"
 import MenubarMenu from "./MenubarMenu.vue"
 import MenubarTrigger from "./MenubarTrigger.vue"
 import MenubarContent from "./MenubarContent.vue"
@@ -25,19 +33,29 @@ const props = defineProps<MenubarRootProps & { class?: HTMLAttributes["class"]; 
 const emits = defineEmits<MenubarRootEmits & { select: [option: MenuOption, event: Event] }>()
 
 const delegatedProps = reactiveOmit(props, "class", "options", "renderLabel")
-const slots = useSlots()
-const Entries = ({ options }: { options: readonly MenuOption[] }) => menuEntries(options, {
+const slots = defineSlots<{
+  default?(scope: { modelValue?: MenubarRootProps["modelValue"] }): VNode[]
+  label?(scope: { option: MenuOption }): VNode[]
+}>()
+const renderEntries = createMenuEntries({
   item: MenubarItem, sub: MenubarSub, subTrigger: MenubarSubTrigger, subContent: MenubarSubContent,
-}, option => slots.label?.({ option }) ?? renderContent(option.renderLabel ?? props.renderLabel ?? option.label, { option }),
-(option, event) => emits("select", option, event))
+  group: MenubarGroup, label: MenubarLabel, separator: MenubarSeparator, shortcut: MenubarShortcut,
+  checkbox: MenubarCheckboxItem, radioGroup: MenubarRadioGroup, radio: MenubarRadioItem,
+}, option => menuLabel(option, slots.label, props.renderLabel), (option, event) => emits("select", option, event))
+const Menus = ({ scope }: { scope: { modelValue?: MenubarRootProps["modelValue"] } }) => {
+  const menus = slots.default ? menuDeclarations(slots.default(scope)) : props.options ?? []
+  return menus.map(option => h(MenubarMenu, { key: option.key, value: String(option.key) }, () => [
+    h(MenubarTrigger, { disabled: option.disabled }, () => menuLabel(option, slots.label, props.renderLabel)),
+    h(MenubarContent, null, () => renderEntries(option.children ?? [option], [option.key])),
+  ]))
+}
 
 const forwarded = useForwardPropsEmits(delegatedProps, emits)
 </script>
 
 <template>
-  <MenubarRoot
+  <MenubarRoot v-slot="state"
     data-sv-ui
-    v-slot="slotProps"
     data-slot="menubar"
     v-bind="forwarded"
     :class="
@@ -47,11 +65,6 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits)
       )
     "
   >
-    <slot v-bind="slotProps">
-      <MenubarMenu v-for="option in options" :key="option.key" :value="String(option.key)">
-        <MenubarTrigger :disabled="option.disabled"><slot name="label" :option="option"><ContentOutlet :content="option.renderLabel ?? renderLabel ?? option.label" :scope="{ option }" /></slot></MenubarTrigger>
-        <MenubarContent><Entries :options="option.children ?? [option]" /></MenubarContent>
-      </MenubarMenu>
-    </slot>
+    <Menus :scope="state" />
   </MenubarRoot>
 </template>

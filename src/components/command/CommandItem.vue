@@ -1,18 +1,22 @@
 <script setup lang="ts">
 import type { ListboxItemEmits, ListboxItemProps } from "reka-ui"
 import type { HTMLAttributes } from "vue"
-import { reactiveOmit, useCurrentElement } from "@vueuse/core"
+import { reactiveOmit, useCurrentElement, useMutationObserver } from "@vueuse/core"
 import { cn } from "../../lib/cn.js"
 import { ListboxItem, useForwardPropsEmits, useId } from "reka-ui"
-import { computed, onMounted, onUnmounted, ref, watch } from "vue"
+import { computed, onMounted, onUnmounted, ref, useSlots, watchEffect } from "vue"
 import { useCommand, useCommandGroup } from "./index.js"
+
+import { createDisplayRenderer, displayText, DisplayContent } from "../../lib/display.js"
+import type { DisplayAble } from "../../lib/display-able.js"
+import CommandShortcut from "./CommandShortcut.vue"
 
 defineOptions({ name: "SCommandItem" })
 
-const props = defineProps<ListboxItemProps & { class?: HTMLAttributes["class"]; textValue?: string }>()
+const props = defineProps<ListboxItemProps & { class?: HTMLAttributes["class"]; textValue?: string; label?: DisplayAble; shortcut?: DisplayAble }>()
 const emits = defineEmits<ListboxItemEmits>()
 
-const delegatedProps = reactiveOmit(props, "class", "textValue")
+const delegatedProps = reactiveOmit(props, "class", "textValue", "label", "shortcut")
 
 const forwarded = useForwardPropsEmits(delegatedProps, emits)
 
@@ -39,12 +43,21 @@ const isRender = computed(() => {
 
 const itemRef = ref()
 const currentElement = useCurrentElement(itemRef)
+const slots = useSlots()
+const display = createDisplayRenderer()
+const Label = () => display.render(props.label ?? String(props.value ?? ""))
+const domLabel = ref("")
+function readLabel() {
+  const element = currentElement.value
+  if (element instanceof HTMLElement) domLabel.value = element.querySelector("[data-command-label]")?.textContent ?? ""
+}
+useMutationObserver(currentElement, readLabel, { subtree: true, childList: true, characterData: true })
 onMounted(() => {
-  if (!(currentElement.value instanceof HTMLElement))
-    return
-
-  // textValue to perform filter
-  allItems.value.set(id, props.textValue ?? currentElement.value.textContent ?? (props.value?.toString() ?? ""))
+  readLabel()
+  watchEffect(() => {
+    const text = !slots.label && !slots.default && props.label != null ? displayText(display.resolved(props.label)) : ""
+    allItems.value.set(id, props.textValue ?? (text || domLabel.value || String(props.value ?? "")))
+  })
 
   const groupId = groupContext?.id
   if (groupId) {
@@ -58,10 +71,8 @@ onMounted(() => {
 })
 onUnmounted(() => {
   allItems.value.delete(id)
+  filterState.filtered.items.delete(id)
   if (groupContext?.id) allGroups.value.get(groupContext.id)?.delete(id)
-})
-watch(() => props.textValue, label => {
-  if (label !== undefined) allItems.value.set(id, label)
 })
 </script>
 
@@ -71,6 +82,7 @@ watch(() => props.textValue, label => {
     v-if="isRender"
     v-bind="forwarded"
     :id="id"
+    :disabled="disabled || groupContext?.disabled"
     ref="itemRef"
     data-slot="command-item"
     :class="cn(`sv:data-[highlighted]:bg-accent sv:data-[highlighted]:text-accent-foreground sv:[&_svg:not([class*='text-'])]:text-muted-foreground sv:relative sv:flex sv:cursor-default sv:items-center sv:gap-2 sv:rounded-sm sv:px-2 sv:py-1.5 sv:text-sm sv:outline-hidden sv:select-none sv:data-[disabled]:pointer-events-none sv:data-[disabled]:opacity-50 sv:[&_svg]:pointer-events-none sv:[&_svg]:shrink-0 sv:[&_svg:not([class*='size-'])]:size-4`, props.class)"
@@ -78,6 +90,7 @@ watch(() => props.textValue, label => {
       filterState.search = ''
     }"
   >
-    <slot />
+    <span data-command-label><slot name="label"><slot><Label /></slot></slot></span>
+    <CommandShortcut v-if="shortcut != null || $slots.shortcut"><slot name="shortcut"><DisplayContent :value="shortcut" /></slot></CommandShortcut>
   </ListboxItem>
 </template>

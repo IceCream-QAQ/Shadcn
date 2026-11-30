@@ -20,10 +20,25 @@ function signatureTable(kind: string, title: string, members: PublicApi["compone
 
 interface Example { title: string; source: string; generated: string }
 const extraExamples: Record<string, Example> = {
+  "input-group": { title: "多行输入与字数提示", source: "demos/variants/input-group-multiline", generated: "variants/input-group-multiline" },
+  "code-block": { title: "按行展示代码变更", source: "demos/variants/code-block-lines", generated: "variants/code-block-lines" },
+  "tabs": { title: "面板配置", source: "demos/variants/tabs-items", generated: "variants/tabs-items" },
+  "accordion": { title: "用数据组织常见问题", source: "demos/variants/accordion-items", generated: "variants/accordion-items" },
+  "breadcrumb": { title: "从路径数据生成导航", source: "demos/variants/breadcrumb-items", generated: "variants/breadcrumb-items" },
+  "command": { title: "从数据生成命令列表", source: "demos/variants/command-options", generated: "variants/command-options" },
+  "carousel": { title: "从日程数据生成幻灯片", source: "demos/variants/carousel-items", generated: "variants/carousel-items" },
+  "dropdown-menu": { title: "配置勾选项和多级菜单", source: "demos/variants/dropdown-menu-options", generated: "variants/dropdown-menu-options" },
+  "menubar": { title: "用数据声明顶级菜单", source: "demos/variants/menubar-options", generated: "variants/menubar-options" },
+  "navigation-menu": { title: "数据导航与面板插槽", source: "demos/variants/navigation-menu-options", generated: "variants/navigation-menu-options" },
+  "context-menu": { title: "给文件配置操作", source: "demos/variants/context-menu-options", generated: "variants/context-menu-options" },
+  "sidebar": { title: "从数据生成侧栏项目", source: "demos/variants/sidebar-items", generated: "variants/sidebar-items" },
   button: { title: "外观与尺寸", source: "demos/variants/button-variants", generated: "variants/button-variants" },
   select: { title: "分组选项与自定义渲染", source: "demos/variants/select-options", generated: "variants/select-options" },
+  combobox: { title: "从数据生成候选项", source: "demos/variants/combobox-options", generated: "variants/combobox-options" },
+  stepper: { title: "从数据生成步骤", source: "demos/variants/stepper-items", generated: "variants/stepper-items" },
+  questionnaire: { title: "用数据配置问卷", source: "demos/variants/questionnaire-items", generated: "variants/questionnaire-items" },
   menu: { title: "用子组件声明菜单", source: "guide/examples/menu-children", generated: "guides/menu-children" },
-  table: { title: "数据列与声明列", source: "guide/examples/collections", generated: "guides/collections" },
+  table: { title: "列配置与合并单元格", source: "demos/variants/table-columns", generated: "variants/table-columns" },
   "data-table": { title: "从数据数组创建表格", source: "guide/examples/collections", generated: "guides/collections" },
 }
 

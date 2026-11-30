@@ -1,19 +1,22 @@
 <script setup lang="ts">
 import type { HTMLAttributes } from "vue"
-import type { CodeBlockVariants } from "./index.js"
+import type { CodeBlockLineInput, CodeBlockLineData, CodeBlockVariants } from "./index.js"
 import { cn } from "../../lib/cn.js"
 import { codeBlockVariants } from "./index.js"
 import { ContentOutlet, useHasContent, type RenderContent } from "../../lib/render-content.js"
-import { LayoutContent } from "../../lib/layout-content.js"
 import CodeBlockContent from "./CodeBlockContent.vue"
 import CodeBlockHeader from "./CodeBlockHeader.vue"
 import CodeBlockTitle from "./CodeBlockTitle.vue"
 import CodeBlockActions from "./CodeBlockActions.vue"
+import CodeBlockLine from "./CodeBlockLine.vue"
+import CodeBlockToken from "./CodeBlockToken.vue"
 import CodeBlockFooter from "./CodeBlockFooter.vue"
 
 defineOptions({ name: "SCodeBlock" })
 
 const props = withDefaults(defineProps<{
+  code?: string
+  lines?: readonly CodeBlockLineInput[]
   lineNumbers?: boolean
   startLine?: number
   wrap?: boolean
@@ -29,7 +32,10 @@ const props = withDefaults(defineProps<{
   size: "default",
 })
 const has = useHasContent(props)
-const layoutParts = [CodeBlockContent, CodeBlockHeader, CodeBlockFooter]
+function normalizeLine(line: CodeBlockLineInput): CodeBlockLineData {
+  if (typeof line === "string") return { text: line }
+  return Array.isArray(line) ? { tokens: line } : line as CodeBlockLineData
+}
 </script>
 
 <template>
@@ -53,9 +59,21 @@ const layoutParts = [CodeBlockContent, CodeBlockHeader, CodeBlockFooter]
         </template>
       </slot>
     </CodeBlockHeader>
-    <LayoutContent :wrapper="CodeBlockContent" :parts="layoutParts" :wrapper-props="{ wrap, lineNumbers, startLine }">
-      <slot />
-    </LayoutContent>
+    <CodeBlockContent :wrap="wrap" :line-numbers="lineNumbers" :start-line="startLine">
+      <template v-if="lines">
+        <CodeBlockLine v-for="(line, index) in lines.map(normalizeLine)" :key="line.key ?? index" :variant="line.variant">
+          <slot name="line" :line="line" :index="index" :number="(startLine ?? 1) + index">
+            <template v-if="line.tokens">
+              <template v-for="(token, tokenIndex) in line.tokens" :key="tokenIndex">
+                <slot name="token" :token="token" :index="tokenIndex" :line-index="index"><CodeBlockToken :token="token" /></slot>
+              </template>
+            </template>
+            <template v-else>{{ line.text }}</template>
+          </slot>
+        </CodeBlockLine>
+      </template>
+      <slot v-else>{{ code }}</slot>
+    </CodeBlockContent>
     <CodeBlockFooter v-if="has('footer')">
       <slot name="footer"><ContentOutlet :content="footer" /></slot>
     </CodeBlockFooter>

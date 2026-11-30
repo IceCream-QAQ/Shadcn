@@ -1,7 +1,16 @@
 <script setup lang="ts">
 import type { HTMLAttributes } from "vue"
-import type { AnswerControlRegistration, QuestionnaireItemStatus } from "./useQuestionnaire.js"
+import type { AnswerControlRegistration, QuestionnaireChoiceDefinition, QuestionnaireChoiceScope, QuestionnaireItemDefinition, QuestionnaireItemStatus } from "./useQuestionnaire.js"
 import { cn } from "../../lib/cn.js"
+import type { DisplayAble } from "../../lib/display-able.js"
+import { DisplayContent } from "../../lib/display.js"
+import { declarationNodes, RenderNodes } from "../../lib/declaration-nodes.js"
+import QuestionnaireTitle from "./QuestionnaireTitle.vue"
+import QuestionnaireDescription from "./QuestionnaireDescription.vue"
+import QuestionnaireChoices from "./QuestionnaireChoices.vue"
+import QuestionnaireChoice from "./QuestionnaireChoice.vue"
+import QuestionnaireInput from "./QuestionnaireInput.vue"
+import QuestionnaireError from "./QuestionnaireError.vue"
 import { useControllableState } from "../../lib/controllable.js"
 import { computed, onBeforeUnmount, ref, shallowRef, useAttrs, watch } from "vue"
 import {
@@ -23,6 +32,12 @@ defineOptions({
 
 const props = withDefaults(defineProps<{
   class?: HTMLAttributes["class"]
+  title?: DisplayAble
+  label?: DisplayAble
+  description?: DisplayAble
+  error?: DisplayAble
+  choices?: readonly QuestionnaireChoiceDefinition[]
+  inputProps?: QuestionnaireItemDefinition["inputProps"]
   /** Excludes the item from the questionnaire without unmounting it. */
   disabled?: boolean
   /** Marks the item invalid from outside, for example after schema validation. */
@@ -43,6 +58,17 @@ const props = withDefaults(defineProps<{
   required: false,
 })
 
+type ItemScope = { name: string; active: boolean; invalid: boolean; status: QuestionnaireItemStatus }
+type ChoiceScope = QuestionnaireChoiceScope & { choice: QuestionnaireChoiceDefinition }
+defineSlots<{
+  default?(scope: ItemScope): any
+  title?(scope: ItemScope): any
+  label?(scope: ItemScope): any
+  description?(scope: ItemScope): any
+  error?(scope: ItemScope): any
+  input?(scope: ItemScope): any
+  choice?(scope: ChoiceScope): any
+}>()
 const emits = defineEmits<{
   "update:status": [status: QuestionnaireItemStatus]
   "update:skipped": [skipped: boolean]
@@ -91,10 +117,11 @@ const invalid = computed(() =>
   !props.disabled
   && !intentionallySkipped.value
   && (props.invalid || (validationAttempted.value && !valid.value)))
+const scope = computed(() => ({ name: props.name, active: active.value, invalid: invalid.value, status: status.value }))
 const hasInputAnswer = computed(() => answers.value.some(answer => answer.type === "input"))
 const itemDefinition = computed(() => root.itemDefinitionByName.value?.get(props.name))
 const shortcutByChoiceValue = computed(() =>
-  root.itemDefinitionByName.value
+  itemDefinition.value?.choices
     ? getShortcutByChoiceValue(itemDefinition.value, root.shortcuts.value)
     : null)
 const shortcutByAnswerId = computed(() => {
@@ -469,6 +496,27 @@ provideQuestionnaireItemContext({
     tabindex="-1"
     :class="cn('sv:flex sv:flex-col sv:gap-5 sv:min-w-0 sv:border-0 sv:p-0 sv:outline-none', props.class)"
   >
-    <slot :active="active" :invalid="invalid" :status="status" />
+    <QuestionnaireTitle>
+      <slot name="title" v-bind="scope">
+        <slot name="label" v-bind="scope"><DisplayContent :value="title ?? label ?? name" /></slot>
+      </slot>
+    </QuestionnaireTitle>
+    <QuestionnaireDescription v-if="$slots.description || description != null">
+      <slot name="description" v-bind="scope"><DisplayContent :value="description" /></slot>
+    </QuestionnaireDescription>
+    <QuestionnaireChoices v-if="$slots.default || choices">
+      <RenderNodes v-if="$slots.default" :nodes="declarationNodes($slots.default(scope), [QuestionnaireChoice, QuestionnaireInput])" />
+      <QuestionnaireChoice v-else v-for="choice in choices" :key="choice.value" v-bind="choice">
+        <template v-if="$slots.choice" #label="scope"><slot name="choice" :choice="choice" v-bind="scope" /></template>
+      </QuestionnaireChoice>
+    </QuestionnaireChoices>
+    <slot v-if="inputProps || (!$slots.default && !choices)" name="input" v-bind="scope">
+      <QuestionnaireInput :aria-label="typeof title === 'string' ? title : typeof label === 'string' ? label : name" v-bind="inputProps" />
+    </slot>
+    <QuestionnaireError>
+      <template v-if="$slots.error || error != null" #default>
+        <slot name="error" v-bind="scope"><DisplayContent :value="error" /></slot>
+      </template>
+    </QuestionnaireError>
   </fieldset>
 </template>

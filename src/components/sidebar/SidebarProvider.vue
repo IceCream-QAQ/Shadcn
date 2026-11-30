@@ -7,6 +7,8 @@ import { TooltipProvider } from "reka-ui"
 import { computed, watch } from "vue"
 import { provideSidebarContext, SIDEBAR_COOKIE_MAX_AGE, SIDEBAR_COOKIE_NAME, SIDEBAR_KEYBOARD_SHORTCUT, SIDEBAR_MOBILE_BREAKPOINT, SIDEBAR_WIDTH, SIDEBAR_WIDTH_ICON } from "./utils.js"
 
+import SidebarInset from "./SidebarInset.vue"
+
 defineOptions({ name: "SSidebarProvider" })
 
 const props = withDefaults(defineProps<{
@@ -81,6 +83,7 @@ provideSidebarContext({
       v-bind="$attrs"
     >
       <slot />
+      <SidebarInset v-if="$slots.main"><slot name="main" :open="open" :open-mobile="openMobile" :toggle-sidebar="toggleSidebar" /></SidebarInset>
     </div>
   </TooltipProvider>
 </template>

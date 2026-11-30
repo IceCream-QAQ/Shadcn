@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import type { Component } from "vue"
+import type { DisplayAble } from "../../lib/display-able.js"
+import { DisplayContent } from "../../lib/display.js"
 import type { SidebarMenuButtonProps } from "./SidebarMenuButtonChild.vue"
 import { reactiveOmit } from "@vueuse/core"
-import { Tooltip, TooltipContent, TooltipTrigger } from "../tooltip/index.js"
+import { Tooltip } from "../tooltip/index.js"
 import SidebarMenuButtonChild from "./SidebarMenuButtonChild.vue"
 import { useSidebar } from "./utils.js"
 
@@ -12,7 +13,7 @@ defineOptions({
 })
 
 const props = withDefaults(defineProps<SidebarMenuButtonProps & {
-  tooltip?: string | Component
+  tooltip?: DisplayAble
 }>(), {
   as: "button",
   variant: "default",
@@ -25,25 +26,16 @@ const delegatedProps = reactiveOmit(props, "tooltip")
 </script>
 
 <template>
-  <SidebarMenuButtonChild v-if="!tooltip" v-bind="{ ...delegatedProps, ...$attrs }">
+  <SidebarMenuButtonChild v-if="tooltip == null && !$slots.tooltip" v-bind="{ ...delegatedProps, ...$attrs }">
     <slot />
   </SidebarMenuButtonChild>
 
-  <Tooltip v-else>
-    <TooltipTrigger as-child>
+  <Tooltip v-else :content-props="{ side: 'right', align: 'center', hidden: state !== 'collapsed' || isMobile }">
+    <template #trigger>
       <SidebarMenuButtonChild v-bind="{ ...delegatedProps, ...$attrs }">
         <slot />
       </SidebarMenuButtonChild>
-    </TooltipTrigger>
-    <TooltipContent
-      side="right"
-      align="center"
-      :hidden="state !== 'collapsed' || isMobile"
-    >
-      <template v-if="typeof tooltip === 'string'">
-        {{ tooltip }}
-      </template>
-      <component :is="tooltip" v-else />
-    </TooltipContent>
+    </template>
+    <slot name="tooltip"><DisplayContent :value="tooltip" /></slot>
   </Tooltip>
 </template>

@@ -23,7 +23,9 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits)
 
 <template>
   <ComboboxPortal>
+    <!-- Reka preserves live regions when hiding siblings of the trigger. Keep the portalled list accessible on reopen. -->
     <ComboboxContent
+      aria-live="off"
       data-sv-ui
       data-slot="combobox-list"
       v-bind="{ ...$attrs, ...forwarded }"

@@ -6,7 +6,6 @@ import { cn } from "../../lib/cn.js"
 import { Primitive } from "reka-ui"
 import { bubbleVariants } from "./index.js"
 import { ContentOutlet, useHasContent, type RenderContent } from "../../lib/render-content.js"
-import { LayoutContent } from "../../lib/layout-content.js"
 import BubbleContent from "./BubbleContent.vue"
 import BubbleReactions from "./BubbleReactions.vue"
 
@@ -27,7 +26,6 @@ const props = withDefaults(defineProps<Props>(), {
   as: "div",
 })
 const has = useHasContent(props)
-const layoutParts = [BubbleContent, BubbleReactions]
 </script>
 
 <template>
@@ -42,7 +40,7 @@ const layoutParts = [BubbleContent, BubbleReactions]
   >
     <slot v-if="asChild" />
     <template v-else>
-      <LayoutContent :wrapper="BubbleContent" :parts="layoutParts"><slot /></LayoutContent>
+      <BubbleContent><slot /></BubbleContent>
       <BubbleReactions v-if="has('reactions')" :side="reactionsSide" :align="reactionsAlign">
         <slot name="reactions"><ContentOutlet :content="reactions" /></slot>
       </BubbleReactions>

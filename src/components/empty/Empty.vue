@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { HTMLAttributes } from "vue"
 import { ContentOutlet, type RenderContent } from "../../lib/render-content.js"
+import type { EmptyMediaVariants } from "./index.js"
 import EmptyMedia from "./EmptyMedia.vue"
 import EmptyHeader from "./EmptyHeader.vue"
 import EmptyContent from "./EmptyContent.vue"
@@ -13,6 +14,7 @@ defineOptions({ name: "SEmpty" })
 const props = defineProps<{
   title?: RenderContent
   description?: RenderContent
+  mediaVariant?: EmptyMediaVariants["variant"]
   icon?: RenderContent
   action?: RenderContent
   class?: HTMLAttributes["class"]
@@ -28,13 +30,14 @@ const props = defineProps<{
       props.class,
     )"
   >
-    <slot>
-      <EmptyHeader>
-        <EmptyMedia v-if="$slots.icon || icon != null"><slot name="icon"><ContentOutlet :content="icon" /></slot></EmptyMedia>
-        <EmptyTitle v-if="$slots.title || title != null"><slot name="title"><ContentOutlet :content="title" /></slot></EmptyTitle>
+    <EmptyHeader v-if="$slots.icon || $slots.title || $slots.description || icon != null || title != null || description != null">
+      <EmptyMedia v-if="$slots.icon || icon != null" :variant="mediaVariant"><slot name="icon"><ContentOutlet :content="icon" /></slot></EmptyMedia>
+      <EmptyTitle v-if="$slots.title || title != null"><slot name="title"><ContentOutlet :content="title" /></slot></EmptyTitle>
       <EmptyDescription v-if="$slots.description || description != null"><slot name="description"><ContentOutlet :content="description" /></slot></EmptyDescription>
-      </EmptyHeader>
-      <EmptyContent v-if="$slots.action || action != null"><slot name="action"><ContentOutlet :content="action" /></slot></EmptyContent>
-    </slot>
+    </EmptyHeader>
+    <EmptyContent v-if="$slots.default || $slots.action || action != null">
+      <slot />
+      <slot name="action"><ContentOutlet :content="action" /></slot>
+    </EmptyContent>
   </div>
 </template>

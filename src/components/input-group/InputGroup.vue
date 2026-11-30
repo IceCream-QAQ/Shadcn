@@ -1,19 +1,24 @@
 <script setup lang="ts">
-import type { HTMLAttributes, InputHTMLAttributes } from "vue"
+import type { HTMLAttributes, InputHTMLAttributes, TextareaHTMLAttributes } from "vue"
 import { cn } from "../../lib/cn.js"
 import InputGroupAddon from "./InputGroupAddon.vue"
+import { useControllableState } from "../../lib/controllable.js"
+import InputGroupTextarea from "./InputGroupTextarea.vue"
 import InputGroupInput from "./InputGroupInput.vue"
 import { inputAttributes } from "../../lib/input-attributes.js"
 
 defineOptions({ name: "SInputGroup", inheritAttrs: false })
 
 const props = defineProps<{
-  inputProps?: InputHTMLAttributes
+  multiline?: boolean
+  inputProps?: InputHTMLAttributes & Pick<TextareaHTMLAttributes, "rows" | "cols" | "wrap">
   modelValue?: string | number
   defaultValue?: string | number
   class?: HTMLAttributes["class"]
 }>()
 const emit = defineEmits<{ "update:modelValue": [value: string | number] }>()
+const value = useControllableState(() => props.modelValue, () => props.defaultValue ?? "", next => emit("update:modelValue", next))
+function updateValue(next: string | number) { value.value = next }
 </script>
 
 <template>
@@ -21,7 +26,7 @@ const emit = defineEmits<{ "update:modelValue": [value: string | number] }>()
     data-sv-ui
     data-slot="input-group"
     role="group"
-    v-bind="$slots.default ? $attrs : inputAttributes($attrs, 'group')"
+    v-bind="inputAttributes($attrs, 'group')"
     :class="cn(
       'sv:group/input-group sv:border-input sv:dark:bg-input/30 sv:relative sv:flex sv:w-full sv:items-center sv:rounded-md sv:border sv:shadow-xs sv:transition-[color,box-shadow] sv:outline-none',
       'sv:h-9 sv:min-w-0 sv:has-[>textarea]:h-auto',
@@ -43,9 +48,12 @@ const emit = defineEmits<{ "update:modelValue": [value: string | number] }>()
   >
     <InputGroupAddon v-if="$slots.top" align="block-start"><slot name="top" /></InputGroupAddon>
     <InputGroupAddon v-if="$slots.prefix" align="inline-start"><slot name="prefix" /></InputGroupAddon>
-    <slot>
-      <InputGroupInput v-bind="inputAttributes($attrs, 'control', inputProps)" :model-value="modelValue" :default-value="defaultValue"
-        @update:model-value="value => emit('update:modelValue', value)" />
+    <slot name="control" :value="value" :update-value="updateValue"
+      :control-props="{ ...inputAttributes($attrs, 'control', inputProps), modelValue: value, 'onUpdate:modelValue': updateValue, 'data-slot': 'input-group-control' }">
+      <slot>
+        <component :is="multiline ? InputGroupTextarea : InputGroupInput" v-bind="inputAttributes($attrs, 'control', inputProps)"
+          :model-value="value" @update:model-value="updateValue" />
+      </slot>
     </slot>
     <InputGroupAddon v-if="$slots.suffix" align="inline-end"><slot name="suffix" /></InputGroupAddon>
     <InputGroupAddon v-if="$slots.bottom" align="block-end"><slot name="bottom" /></InputGroupAddon>

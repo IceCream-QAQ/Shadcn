@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import type { ListboxRootEmits, ListboxRootProps } from "reka-ui"
-import type { HTMLAttributes } from "vue"
+import type { ListboxRootEmits } from "reka-ui"
 import { reactiveOmit } from "@vueuse/core"
 import { cn } from "../../lib/cn.js"
 import { ListboxRoot, useFilter, useForwardPropsEmits } from "reka-ui"
 import { computed, h, reactive, ref, shallowRef, type VNode, watch } from "vue"
-import { optionNodes, type SelectEntry, type SelectOption } from "../select/options.js"
-import { renderContent, type RenderContent } from "../../lib/render-content.js"
+import type { CommandProps, CommandOption } from "./types.js"
+import { declarationNodes, RenderNodes } from "../../lib/declaration-nodes.js"
+import { ContentOutlet } from "../../lib/render-content.js"
 import CommandInput from "./CommandInput.vue"
 import CommandList from "./CommandList.vue"
 import CommandItem from "./CommandItem.vue"
@@ -16,30 +16,30 @@ import { provideCommandContext, type CommandSearchInput } from "./index.js"
 
 defineOptions({ name: "SCommand" })
 
-const props = withDefaults(defineProps<ListboxRootProps & {
-  class?: HTMLAttributes["class"]
-  search?: string
-  defaultSearch?: string
-  options?: readonly SelectEntry[]
-  placeholder?: string
-  renderOption?: RenderContent<{ option: SelectOption }>
-}>(), {
+const props = withDefaults(defineProps<CommandProps>(), {
   modelValue: undefined,
   highlightOnHover: true,
 })
 
 const emits = defineEmits<ListboxRootEmits & { "update:search": [value: string] }>()
 
-const delegatedProps = reactiveOmit(props, "class", "search", "defaultSearch", "options", "placeholder", "renderOption")
+const delegatedProps = reactiveOmit(props, "class", "search", "defaultSearch", "options", "placeholder", "ariaLabel", "renderOption")
 const slots = defineSlots<{
   default?(): VNode[]
-  option?(scope: { option: SelectOption }): VNode[]
+  option?(scope: { option: CommandOption }): VNode[]
   empty?(): VNode[]
 }>()
-const Options = () => optionNodes(props.options ?? [], (option, key, disabled) => h(CommandItem, {
-  key, value: option.value, disabled: disabled || option.disabled, textValue: option.label,
-}, () => slots.option?.({ option }) ?? renderContent(option.renderLabel ?? props.renderOption ?? option.label, { option })),
-(group, key, children) => h(CommandGroup, { key, heading: group.label }, children))
+function optionNode(option: CommandOption, index: number, disabled = false) {
+  const render = option.renderLabel ?? props.renderOption
+  return h(CommandItem, {
+    key: option.key ?? (typeof option.value === "string" || typeof option.value === "number" ? option.value : index),
+    value: option.value, disabled: disabled || option.disabled, textValue: option.textValue, label: option.label,
+    shortcut: option.shortcut, onSelect: option.onSelect,
+  }, slots.option || render ? { label: () => slots.option?.({ option }) ?? h(ContentOutlet, { content: render, scope: { option, label: option.label } }) } : {})
+}
+const Options = () => (props.options ?? []).map((entry, i) => "options" in entry
+  ? h(CommandGroup, { key: entry.key ?? i, label: entry.label, separator: entry.separator, disabled: entry.disabled }, () => entry.options.map((item, j) => optionNode(item, j, entry.disabled)))
+  : optionNode(entry, i))
 
 const forwarded = useForwardPropsEmits(delegatedProps, emits)
 
@@ -124,9 +124,11 @@ provideCommandContext({
     v-bind="forwarded"
     :class="cn('sv:bg-popover sv:text-popover-foreground sv:flex sv:h-full sv:w-full sv:flex-col sv:overflow-hidden sv:rounded-md', props.class)"
   >
-    <slot>
-      <CommandInput :placeholder="placeholder" :aria-label="placeholder ?? 'Search'" />
-      <CommandList><CommandEmpty><slot name="empty">No results.</slot></CommandEmpty><Options /></CommandList>
-    </slot>
+    <CommandInput :placeholder="placeholder" :aria-label="ariaLabel ?? placeholder ?? 'Search'" />
+    <CommandList>
+      <CommandEmpty><slot name="empty">No results.</slot></CommandEmpty>
+      <RenderNodes v-if="slots.default" :nodes="declarationNodes(slots.default(), [CommandItem, CommandGroup])" />
+      <Options v-else />
+    </CommandList>
   </ListboxRoot>
 </template>

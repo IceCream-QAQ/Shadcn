@@ -3,8 +3,7 @@ import { ref } from "vue"
 import { SButton } from "@icecreamqaq/shadcn/button"
 import {
   SCard,
-  SDialog, SDialogClose, SDialogContent, SDialogDescription, SDialogFooter, SDialogHeader,
-  SDialogTitle, SDialogTrigger, SLabel, SSwitch, SToaster, toast,
+  SDialog, SLabel, SSwitch, SToaster, toast,
 } from "@icecreamqaq/shadcn"
 
 const enabled = ref(true)
@@ -38,24 +37,16 @@ function save() {
         </div>
       </div>
       <template #footer>
-        <SDialog v-model:open="open">
-          <SDialogTrigger as-child>
-            <SButton @click="draft = enabled">编辑通知</SButton>
-          </SDialogTrigger>
-          <SDialogContent>
-            <SDialogHeader>
-              <SDialogTitle>编辑通知</SDialogTitle>
-              <SDialogDescription>选择是否接收邮件通知。</SDialogDescription>
-            </SDialogHeader>
-            <div class="setting-row">
-              <SLabel for="email-notifications">邮件通知</SLabel>
-              <SSwitch id="email-notifications" v-model="draft" />
-            </div>
-            <SDialogFooter>
-              <SDialogClose as-child><SButton variant="outline">取消</SButton></SDialogClose>
-              <SButton @click="save">保存</SButton>
-            </SDialogFooter>
-          </SDialogContent>
+        <SDialog v-model:open="open" title="编辑通知" description="选择是否接收邮件通知。">
+          <template #trigger><SButton @click="draft = enabled">编辑通知</SButton></template>
+          <div class="setting-row">
+            <SLabel for="email-notifications">邮件通知</SLabel>
+            <SSwitch id="email-notifications" v-model="draft" />
+          </div>
+          <template #footer="{ close }">
+            <SButton variant="outline" @click="close()">取消</SButton>
+            <SButton @click="save">保存</SButton>
+          </template>
         </SDialog>
       </template>
     </SCard>

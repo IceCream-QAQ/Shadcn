@@ -52,7 +52,7 @@ test("the plugin registers every public component under S names in a single app"
   expect(ShadcnVue).toBe(ui.default)
   expect(app.component("Input")).toBe(hostInput)
   expect(createSSRApp({}).component("SInput")).toBeUndefined()
-  expect(originals).toHaveLength(408)
+  expect(originals).toHaveLength(116)
   for (const [name, component] of originals) {
     expect(app.component("S" + name)).toBe(component)
     expect(app.component("S" + name.replace("OTP", "Otp"))).toBe(component)
@@ -123,7 +123,7 @@ test("documented compositions render real values during SSR", async () => {
 })
 
 test("the attachment preview trigger renders a native button", async () => {
-  const html = await renderToString(createSSRApp(() => h(ui.AttachmentTrigger, { "aria-label": "预览附件" })))
-  expect(html).toStartWith("<button")
+  const html = await renderToString(createSSRApp(() => h(ui.SAttachment, { previewable: true, previewProps: { "aria-label": "预览附件" } })))
+  expect(html).toMatch(/<button\b[^>]*aria-label="预览附件"[^>]*>/)
   expect(html).toContain('data-slot="attachment-trigger"')
 })

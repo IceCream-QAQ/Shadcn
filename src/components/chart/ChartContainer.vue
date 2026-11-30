@@ -5,23 +5,32 @@ import { cn } from "../../lib/cn.js"
 import { useId } from "reka-ui"
 import { computed, toRefs } from "vue"
 import { provideChartContext } from "./index.js"
+import { createReusableTemplate } from "@vueuse/core"
+import ChartLegendContent from "./ChartLegendContent.vue"
 import ChartStyle from "./ChartStyle.vue"
 </script>
 
 <script setup lang="ts">
-defineOptions({ name: "SChartContainer" })
+defineOptions({ name: "SChartContainer", inheritAttrs: false })
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
+  legend?: boolean | "top" | "bottom"
+  legendProps?: InstanceType<typeof ChartLegendContent>["$props"]
   id?: HTMLAttributes["id"]
   class?: HTMLAttributes["class"]
   config: ChartConfig
   cursor?: boolean
-}>()
+}>(), { legend: undefined })
+const [DefineLegend, Legend] = createReusableTemplate()
 
-defineSlots<{
+const slots = defineSlots<{
+  legend?(props: { config: ChartConfig }): any
+  "legend-item"?(props: { seriesKey: string; config: ChartConfig[string] }): any
   default(props: { id: string, config: ChartConfig }): any
 }>()
 
+const showLegend = () => props.legend ?? !!(slots.legend || slots["legend-item"] || props.legendProps)
+const legendOnTop = () => props.legend === "top" || (props.legend !== "bottom" && props.legendProps?.verticalAlign === "top")
 const { config } = toRefs(props)
 const uniqueId = useId()
 const chartId = computed(() => `chart-${props.id || uniqueId.replace(/:/g, "")}`)
@@ -33,8 +42,14 @@ provideChartContext({
 </script>
 
 <template>
+  <DefineLegend>
+    <slot name="legend" :config="config"><ChartLegendContent v-bind="legendProps" :vertical-align="legendOnTop() ? 'top' : 'bottom'">
+      <template v-if="slots['legend-item']" #item="scope"><slot name="legend-item" v-bind="scope" /></template>
+    </ChartLegendContent></slot>
+  </DefineLegend>
   <div
     data-sv-ui
+    v-bind="$attrs"
     data-slot="chart"
     :data-chart="chartId"
     :class="cn(
@@ -53,7 +68,9 @@ provideChartContext({
       '--vis-font-family': 'var(--sv-font-sans)',
     }"
   >
+    <Legend v-if="showLegend() && legendOnTop()" />
     <slot :id="uniqueId" :config="config" />
+    <Legend v-if="showLegend() && !legendOnTop()" />
     <ChartStyle :id="chartId" />
   </div>
 </template>

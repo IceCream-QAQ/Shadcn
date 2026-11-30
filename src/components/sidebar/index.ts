@@ -10,27 +10,10 @@ export interface SidebarProps {
 }
 
 export { default as SSidebar, default as Sidebar } from "./Sidebar.vue"
-export { default as SSidebarContent, default as SidebarContent } from "./SidebarContent.vue"
-export { default as SSidebarFooter, default as SidebarFooter } from "./SidebarFooter.vue"
 export { default as SSidebarGroup, default as SidebarGroup } from "./SidebarGroup.vue"
-export { default as SSidebarGroupAction, default as SidebarGroupAction } from "./SidebarGroupAction.vue"
-export { default as SSidebarGroupContent, default as SidebarGroupContent } from "./SidebarGroupContent.vue"
-export { default as SSidebarGroupLabel, default as SidebarGroupLabel } from "./SidebarGroupLabel.vue"
-export { default as SSidebarHeader, default as SidebarHeader } from "./SidebarHeader.vue"
-export { default as SSidebarInput, default as SidebarInput } from "./SidebarInput.vue"
 export { default as SSidebarInset, default as SidebarInset } from "./SidebarInset.vue"
-export { default as SSidebarMenu, default as SidebarMenu } from "./SidebarMenu.vue"
-export { default as SSidebarMenuAction, default as SidebarMenuAction } from "./SidebarMenuAction.vue"
-export { default as SSidebarMenuBadge, default as SidebarMenuBadge } from "./SidebarMenuBadge.vue"
-export { default as SSidebarMenuButton, default as SidebarMenuButton } from "./SidebarMenuButton.vue"
 export { default as SSidebarMenuItem, default as SidebarMenuItem } from "./SidebarMenuItem.vue"
-export { default as SSidebarMenuSkeleton, default as SidebarMenuSkeleton } from "./SidebarMenuSkeleton.vue"
-export { default as SSidebarMenuSub, default as SidebarMenuSub } from "./SidebarMenuSub.vue"
-export { default as SSidebarMenuSubButton, default as SidebarMenuSubButton } from "./SidebarMenuSubButton.vue"
-export { default as SSidebarMenuSubItem, default as SidebarMenuSubItem } from "./SidebarMenuSubItem.vue"
 export { default as SSidebarProvider, default as SidebarProvider } from "./SidebarProvider.vue"
-export { default as SSidebarRail, default as SidebarRail } from "./SidebarRail.vue"
-export { default as SSidebarSeparator, default as SidebarSeparator } from "./SidebarSeparator.vue"
 export { default as SSidebarTrigger, default as SidebarTrigger } from "./SidebarTrigger.vue"
 
 export { useSidebar } from "./utils.js"
@@ -58,3 +41,4 @@ export const sidebarMenuButtonVariants = cva(
 )
 
 export type SidebarMenuButtonVariants = VariantProps<typeof sidebarMenuButtonVariants>
+export type { SidebarItemOption } from "./types.js"

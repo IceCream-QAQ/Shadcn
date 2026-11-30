@@ -1,15 +1,25 @@
 <script setup lang="ts">
 import type { HTMLAttributes } from "vue"
 import { cn } from "../../lib/cn.js"
-import { useMessageScrollerContext } from "./useMessageScroller.js"
+import { optionalMessageScrollerContext, provideMessageScroller, type MessageScrollerProviderProps, type MessageScrollerPosition } from "./useMessageScroller.js"
+import MessageScrollerViewport from "./MessageScrollerViewport.vue"
+import MessageScrollerContent from "./MessageScrollerContent.vue"
+import MessageScrollerButton from "./MessageScrollerButton.vue"
 
 defineOptions({ name: "SMessageScroller" })
 
-const props = defineProps<{
+const props = withDefaults(defineProps<MessageScrollerProviderProps & {
+  viewportProps?: HTMLAttributes
+  contentProps?: HTMLAttributes & { spacerClass?: HTMLAttributes["class"] }
+  preserveScrollOnPrepend?: boolean
+  showScrollButton?: boolean
   class?: HTMLAttributes["class"]
-}>()
+}>(), { preserveScrollOnPrepend: true })
 
-const { autoscrolling, scrollableAttr } = useMessageScrollerContext()
+const emit = defineEmits<{ "update:scrollPosition": [position: MessageScrollerPosition] }>()
+const context = optionalMessageScrollerContext() ?? provideMessageScroller(props, position => emit("update:scrollPosition", position)).context
+const { autoscrolling, scrollableAttr, scrollable, scrollToStart, scrollToEnd, scrollToMessage } = context
+defineExpose({ scrollToStart, scrollToEnd, scrollToMessage })
 </script>
 
 <template>
@@ -23,6 +33,11 @@ const { autoscrolling, scrollableAttr } = useMessageScrollerContext()
       props.class,
     )"
   >
-    <slot />
+    <MessageScrollerViewport v-bind="viewportProps" :preserve-scroll-on-prepend="preserveScrollOnPrepend">
+      <MessageScrollerContent v-bind="contentProps"><slot /></MessageScrollerContent>
+    </MessageScrollerViewport>
+    <slot name="controls" :scrollable="scrollable" :scroll-to-start="scrollToStart" :scroll-to-end="scrollToEnd" :scroll-to-message="scrollToMessage">
+      <MessageScrollerButton v-if="showScrollButton" />
+    </slot>
   </div>
 </template>

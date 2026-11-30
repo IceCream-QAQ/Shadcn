@@ -12,9 +12,9 @@ import ScrollBar from "./ScrollBar.vue"
 
 defineOptions({ name: "SScrollArea" })
 
-const props = defineProps<ScrollAreaRootProps & { class?: HTMLAttributes["class"] }>()
+const props = withDefaults(defineProps<ScrollAreaRootProps & { class?: HTMLAttributes["class"]; scrollbars?: "vertical" | "horizontal" | "both" }>(), { scrollbars: "vertical" })
 
-const delegatedProps = reactiveOmit(props, "class")
+const delegatedProps = reactiveOmit(props, "class", "scrollbars")
 </script>
 
 <template>
@@ -31,7 +31,8 @@ const delegatedProps = reactiveOmit(props, "class")
     >
       <slot />
     </ScrollAreaViewport>
-    <ScrollBar />
+    <ScrollBar v-if="scrollbars !== 'horizontal'" orientation="vertical" />
+    <ScrollBar v-if="scrollbars !== 'vertical'" orientation="horizontal" />
     <ScrollAreaCorner />
   </ScrollAreaRoot>
 </template>

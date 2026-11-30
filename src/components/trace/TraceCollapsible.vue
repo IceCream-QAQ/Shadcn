@@ -4,7 +4,7 @@ import type { HTMLAttributes } from "vue"
 import { reactiveOmit } from "@vueuse/core"
 import { cn } from "../../lib/cn.js"
 import { useForwardPropsEmits } from "reka-ui"
-import { Collapsible } from "../collapsible/index.js"
+import { CollapsibleRoot as Collapsible } from "reka-ui"
 
 defineOptions({ name: "STraceCollapsible" })
 

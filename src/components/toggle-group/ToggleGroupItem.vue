@@ -8,6 +8,9 @@ import { ToggleGroupItem, useForwardProps } from "reka-ui"
 import { inject } from "vue"
 import { toggleVariants } from "../toggle/index.js"
 
+import { DisplayContent } from "../../lib/display.js"
+import type { DisplayAble } from "../../lib/display-able.js"
+
 defineOptions({ name: "SToggleGroupItem" })
 
 type ToggleGroupVariants = VariantProps<typeof toggleVariants> & {
@@ -16,13 +19,14 @@ type ToggleGroupVariants = VariantProps<typeof toggleVariants> & {
 
 const props = defineProps<ToggleGroupItemProps & {
   class?: HTMLAttributes["class"]
+  label?: DisplayAble
   variant?: ToggleGroupVariants["variant"]
   size?: ToggleGroupVariants["size"]
 }>()
 
 const context = inject<ToggleGroupVariants>("toggleGroup")
 
-const delegatedProps = reactiveOmit(props, "class", "size", "variant")
+const delegatedProps = reactiveOmit(props, "class", "size", "variant", "label")
 const forwardedProps = useForwardProps(delegatedProps)
 </script>
 
@@ -44,6 +48,6 @@ const forwardedProps = useForwardProps(delegatedProps)
       'sv:data-[spacing=0]:rounded-none sv:data-[spacing=0]:shadow-none sv:data-[spacing=0]:first:rounded-l-md sv:data-[spacing=0]:last:rounded-r-md sv:data-[spacing=0]:data-[variant=outline]:border-l-0 sv:data-[spacing=0]:data-[variant=outline]:first:border-l',
       props.class)"
   >
-    <slot v-bind="slotProps" />
+    <slot name="label" v-bind="slotProps" :value="value"><slot v-bind="slotProps"><DisplayContent :value="label" /></slot></slot>
   </ToggleGroupItem>
 </template>

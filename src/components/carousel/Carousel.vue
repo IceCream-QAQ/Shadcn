@@ -2,17 +2,21 @@
 import type { CarouselEmits, CarouselProps, WithClassAsProps } from "./interface.js"
 import { cn } from "../../lib/cn.js"
 import { useProvideCarousel } from "./useCarousel.js"
-import type { CollectionItem } from "../../lib/collection.js"
+import type { PanelItem } from "../../lib/collection.js"
 import { ContentOutlet } from "../../lib/render-content.js"
 import CarouselContent from "./CarouselContent.vue"
 import CarouselItem from "./CarouselItem.vue"
 import CarouselPrevious from "./CarouselPrevious.vue"
 import CarouselNext from "./CarouselNext.vue"
 
+import { declarationNodes, RenderNodes } from "../../lib/declaration-nodes.js"
+import { DisplayContent } from "../../lib/display.js"
+
 defineOptions({ name: "SCarousel" })
 
-const props = withDefaults(defineProps<CarouselProps & WithClassAsProps & { items?: readonly CollectionItem[] }>(), {
+const props = withDefaults(defineProps<CarouselProps & WithClassAsProps & { items?: readonly PanelItem[]; previousLabel?: string; nextLabel?: string; controls?: boolean }>(), {
   orientation: "horizontal",
+  controls: true,
 })
 
 const emits = defineEmits<CarouselEmits>()
@@ -57,11 +61,20 @@ function onKeyDown(event: KeyboardEvent) {
     tabindex="0"
     @keydown="onKeyDown"
   >
-    <slot :can-scroll-next :can-scroll-prev :carousel-api :carousel-ref :orientation :scroll-next :scroll-prev :index="index">
-      <CarouselContent><CarouselItem v-for="item in items" :key="item.value">
-        <slot name="item" :item="item"><ContentOutlet :content="item.content ?? item.label" :scope="{ item }" /></slot>
-      </CarouselItem></CarouselContent>
-      <CarouselPrevious /><CarouselNext />
-    </slot>
+    <CarouselContent>
+      <RenderNodes v-if="$slots.default" :nodes="declarationNodes($slots.default({ index, scrollNext, scrollPrev, canScrollNext, canScrollPrev, carouselApi, carouselRef, orientation }), [CarouselItem])" />
+      <template v-else>
+        <CarouselItem v-for="item in items" :key="item.value">
+          <slot name="item" :item="item">
+            <ContentOutlet v-if="item.content != null" :content="item.content" :scope="{ item }" />
+            <DisplayContent v-else :value="item.label" />
+          </slot>
+        </CarouselItem>
+      </template>
+    </CarouselContent>
+    <template v-if="controls">
+      <CarouselPrevious :aria-label="previousLabel"><template v-if="$slots.prev" #default><slot name="prev" :index="index" /></template></CarouselPrevious>
+      <CarouselNext :aria-label="nextLabel"><template v-if="$slots.next" #default><slot name="next" :index="index" /></template></CarouselNext>
+    </template>
   </div>
 </template>

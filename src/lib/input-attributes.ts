@@ -2,7 +2,7 @@ import type { InputHTMLAttributes } from "vue"
 
 const inputAttrs = new Set([
   "id", "name", "type", "placeholder", "autocomplete", "inputmode", "maxlength", "minlength", "pattern",
-  "disabled", "readonly", "required", "aria-label", "aria-labelledby", "aria-describedby", "aria-invalid",
+  "rows", "cols", "wrap", "form", "disabled", "readonly", "required", "aria-label", "aria-labelledby", "aria-describedby", "aria-invalid",
   "aria-errormessage", "aria-required", "onFocus", "onBlur", "onInput", "onChange",
 ])
 

@@ -1,39 +1,43 @@
 <script setup lang="ts">
-import type { DialogRootEmits, DialogRootProps } from "reka-ui"
-import { DialogRoot, useForwardPropsEmits } from "reka-ui"
 import { reactiveOmit } from "@vueuse/core"
-import { ContentOutlet, type RenderContent } from "../../lib/render-content.js"
+import type { HTMLAttributes } from "vue"
+import { DialogRoot, useForwardProps, type DialogRootProps, type DialogRootEmits, type DialogContentProps } from "reka-ui"
+import { ContentOutlet, useHasContent, type RenderContent } from "../../lib/render-content.js"
+import DialogTrigger from "./DialogTrigger.vue"
 import DialogContent from "./DialogContent.vue"
 import DialogHeader from "./DialogHeader.vue"
 import DialogTitle from "./DialogTitle.vue"
 import DialogDescription from "./DialogDescription.vue"
 import DialogFooter from "./DialogFooter.vue"
-import DialogTrigger from "./DialogTrigger.vue"
+import DialogScrollContent from "./DialogScrollContent.vue"
 
 defineOptions({ name: "SDialog" })
 type Scope = { open: boolean; close: () => void }
 const props = defineProps<DialogRootProps & {
+  content?: RenderContent<Scope>
   title?: RenderContent<Scope>
   description?: RenderContent<Scope>
   footer?: RenderContent<Scope>
+  contentProps?: DialogContentProps & HTMLAttributes & { showCloseButton?: boolean }
+  scrollable?: boolean
 }>()
 const emit = defineEmits<DialogRootEmits>()
-const forwarded = useForwardPropsEmits(reactiveOmit(props, "title", "description", "footer"), emit)
+const forwarded = useForwardProps(reactiveOmit(props, "content", "title", "description", "footer", "contentProps", "scrollable"))
+const has = useHasContent(props)
 </script>
 
 <template>
-  <DialogRoot v-slot="scope" data-sv-ui data-slot="dialog" v-bind="forwarded">
-    <template v-if="title != null || description != null || footer != null || $slots.title || $slots.description || $slots.footer || $slots.trigger">
-      <DialogTrigger v-if="$slots.trigger" as-child><slot name="trigger" v-bind="scope" /></DialogTrigger>
-      <DialogContent>
-        <DialogHeader v-if="title != null || description != null || $slots.title || $slots.description">
-          <DialogTitle v-if="title != null || $slots.title"><slot name="title" v-bind="scope"><ContentOutlet :content="title" :scope="scope" /></slot></DialogTitle>
-          <DialogDescription v-if="description != null || $slots.description"><slot name="description" v-bind="scope"><ContentOutlet :content="description" :scope="scope" /></slot></DialogDescription>
-        </DialogHeader>
-        <slot v-bind="scope" />
-        <DialogFooter v-if="footer != null || $slots.footer"><slot name="footer" v-bind="scope"><ContentOutlet :content="footer" :scope="scope" /></slot></DialogFooter>
-      </DialogContent>
-    </template>
-    <slot v-else v-bind="scope" />
+  <DialogRoot v-bind="forwarded" v-slot="scope" @update:open="emit('update:open', $event)">
+    <DialogTrigger v-if="$slots.trigger" as-child><slot name="trigger" v-bind="scope" /></DialogTrigger>
+    <component :is="scrollable ? DialogScrollContent : DialogContent" v-bind="contentProps">
+      <DialogHeader v-if="has('title', 'description')">
+        <DialogTitle v-if="has('title')"><slot name="title" v-bind="scope"><ContentOutlet :content="title" :scope="scope" /></slot></DialogTitle>
+        <DialogDescription v-if="has('description')"><slot name="description" v-bind="scope"><ContentOutlet :content="description" :scope="scope" /></slot></DialogDescription>
+      </DialogHeader>
+      <slot name="content" v-bind="scope"><slot v-bind="scope"><ContentOutlet :content="content" :scope="scope" /></slot></slot>
+      <DialogFooter v-if="has('footer')">
+        <slot name="footer" v-bind="scope"><ContentOutlet :content="footer" :scope="scope" /></slot>
+      </DialogFooter>
+    </component>
   </DialogRoot>
 </template>

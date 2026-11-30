@@ -25,14 +25,22 @@
 
 | 组件 | 配置写法 | 模板写法 |
 | --- | --- | --- |
-| Select | `options` 数组，每项含 `value` 和 `label` | 直接放置 `s-select-item`，也可自行组合触发器和弹出内容 |
+| Select、Combobox | `options` 数组，每项含 `value` 和 `label` | 在 `s-select` 下直接放 `s-option` 或 `s-option-group`，组内放 `s-option` |
 | Menu | `options` 数组，以 `children` 递归声明子菜单 | `s-menu-item` 和可嵌套的 `s-sub-menu` |
-| DropdownMenu、ContextMenu、Menubar、NavigationMenu | `options` 菜单树 | 原有 Trigger、Content、Item 等子组件 |
-| Table、DataTable | `data` 和 `columns` | `s-table-column` 的 `#default` 与 `#header`。Table 也接受原生表格结构子组件 |
-| Tabs、Accordion、Stepper、Breadcrumb、Carousel | `items` 数组 | 各组件的 Item、Trigger 等子组件 |
-| NativeSelect、Combobox、Command、RadioGroup、ToggleGroup | `options` 数组 | 对应选项子组件 |
+| DropdownMenu、ContextMenu、Menubar、NavigationMenu | `options` 菜单树 | `s-menu-item`、`s-sub-menu`；操作菜单还支持 `s-menu-group` |
+| Table、DataTable | `data` 和 `columns` | `s-table-column` 的 `#default` 与 `#header`。Table 也接受原生 thead、tbody、tfoot 和行列标签 |
+| Stepper | `items` 声明步骤编号、标签、完成与禁用状态 | `s-stepper-item` 的 `#label`、`#icon`、`#description` |
+| Questionnaire | `items` 声明题目与答案选项 | `s-questionnaire-item` 内放 `s-questionnaire-choice` 或 `s-questionnaire-input` |
+| Tabs、Accordion、Breadcrumb、Carousel | `items` 数组 | `s-tab-pane`、`s-accordion-item`、`s-breadcrumb-item`、`s-carousel-item` |
+| NativeSelect、Command、RadioGroup、ToggleGroup | `options` 数组 | NativeSelect 使用原生 `option`、`optgroup`，其余组件支持对应的条目声明 |
 
-Select、NativeSelect、Combobox 和 Command 的选项可以用 `{ label, options: [...] }` 分组。普通表格可以将配置列和声明列混用，配置列排在前面。`row-key` 接收字段名或函数。声明列支持 `v-if` 和 `v-for`。多级表头在配置中用 `children`，在声明列上用 `#columns` 放入子列。已有 TanStack 实例时，可继续用 `<s-data-table :table="table" />`，排序与行模型由该实例管理。
+Select、NativeSelect、Combobox 和 Command 的选项可以用 `{ label, options: [...] }` 分组。Select 的 `aria-label`、`placeholder` 直接写在根组件上。选项和组的 `label` 都使用包根入口导出的 `DisplayAble` 类型。字符串、Vue 组件、VNode 和 VNode 数组都可以直接传入，也可以通过零参函数、Promise 或异步零参函数提供。数组中的节点按顺序渲染。选项的 `value` 保留原类型。对象可用 `by` 指定比较字段或比较函数。
+
+接受 `DisplayAble` 的属性也可以用同名插槽提供内容。比如 `s-option` 和 `s-option-group` 都支持 `#label`。单个选项还可以简写成 `<s-option value="team">团队可见</s-option>`。选项依次使用有内容的 `#label`、默认插槽或 `label` 属性，两个插槽都提供 `{ value }`。分组的 `#label` 用于标题，默认插槽用于放置选项。使用 `options` 数组时，在 Select 上用 `#option` 和 `#group-label` 定制选项和分组标题。[Select 示例](/components/select)
+
+Combobox 和 Select 共用 Option 与 OptionGroup。搜索词可用 `v-model:search` 单独绑定。富内容标签可用 `text-value` 设置稳定的过滤文字。
+
+普通表格可以将配置列和声明列混用，配置列排在前面。`row-key` 接收字段名或函数。声明列支持 `v-if` 和 `v-for`。多级表头在配置中用 `children`，在声明列上用 `#columns` 放入子列。已有 TanStack 实例时，可继续用 `<s-data-table :table="table" />`，排序与行模型由该实例管理。
 
 <demo-frame :composition-demo="CompositionDemo" :options-demo="OptionsDemo">
 <template #composition>
@@ -46,6 +54,21 @@ Select、NativeSelect、Combobox 和 Command 的选项可以用 `{ label, option
 
 </template>
 </demo-frame>
+
+### 条目、分组和内容
+
+| 组件 | 模板声明 | 数据形式 | 自定义位置 |
+| --- | --- | --- | --- |
+| Command、CommandDialog | `s-command-group`、`s-command-item` | `options` | `#label`、`#shortcut`、`#empty` |
+| Breadcrumb | `s-breadcrumb-item` | `items` | `#label`、`#separator` |
+| Tabs | `s-tab-pane` | `items` | `#label` 放标签，默认插槽放面板正文 |
+| Accordion | `s-accordion-item` | `items` | `#label`、`#icon`、默认插槽 |
+| Carousel | `s-carousel-item` | `items` | `#item`、`#prev`、`#next` |
+| DropdownMenu、ContextMenu、Menubar | `s-menu-item`、`s-sub-menu`、`s-menu-group` | `options` | `#label`、`#shortcut`；弹出菜单用 `#trigger` |
+| NavigationMenu | `s-menu-item`、`s-sub-menu` | `options` | `#content` 可提供整个导航面板 |
+| Sidebar | `s-sidebar-group`、`s-sidebar-menu-item` | `items` | `#header`、`#footer`；条目支持 `#icon`、`#badge`、`#action` |
+
+这些组件的默认插槽用于声明条目。使用配置数组时，在根组件的具名插槽中定制展示。日历和分页由日期或页数自行生成条目。
 
 ### 在模板里声明菜单
 
@@ -66,7 +89,7 @@ Select、NativeSelect、Combobox 和 Command 的选项可以用 `{ label, option
 
 ## 自定义内容
 
-Select、Combobox 和 Command 的 `#option` 与 `render-option` 收到相同的 `{ option }`。Menu 的标签收到 `{ option }`，表格单元格收到 `{ row, rowIndex, column, value }`。配置可以传文本、`h()` 创建的 VNode、返回 VNode 的函数，或 `{ component: MyComponent, props: { ... } }`。其中 `component` 可以是导入的组件对象，也可以是应用全局注册的组件名。组件会收到相同的作用域参数。
+Select 的 `#option` 与 `render-option` 收到 `{ option, label }`，其中 `label` 是异步标签解析后的值。Combobox、Command 的选项和 Menu 的标签提供 `option`，表格单元格提供 `{ row, rowIndex, column, value }`。渲染配置可以传文本、`h()` 创建的 VNode、返回 VNode 的函数，或 `{ component: MyComponent, props: { ... } }`。其中 `component` 可以是导入的组件对象，也可以是应用全局注册的组件名。组件会收到相同的作用域参数。
 
 插槽可以覆盖相应的配置。表格先使用列自己的插槽或渲染器，然后使用表格级别的 `#cell`、`#header`。Alert 和 Empty 的标题、描述、图标，Dialog 和 AlertDialog 的标题、描述、页脚，以及旧版 Toaster 的标题、描述、操作区，都提供插槽。弹窗页脚的作用域含有 `close()`。默认通知支持 `toast.success(h('strong', '已保存'))`。
 
@@ -85,19 +108,25 @@ Select、Combobox 和 Command 的 `#option` 与 `render-option` 收到相同的 
 
 表中具名插槽都可写成同名渲染属性。例如用 `title="评审摘要.txt"` 显示文件名，用 `#title` 定制标题。附件的插槽和渲染函数可以读取 `{ state }`。开启 `previewable` 后，组件通过原生按钮发出 `preview` 事件，`#actions` 可单独放置下载链接。预览的展开状态和目标 ID 可通过 `preview-props` 传给按钮。
 
-Card 和 Item 使用快捷布局时，正文依次取 `#content`、默认插槽或 `content` 属性。仅使用默认插槽时，仍可自行组装完整布局。Attachment 的默认插槽也支持原有子组件。参见[附件示例](/components/attachment)、[卡片示例](/components/card)与[列表项示例](/components/item)。
+Card 和 Item 的正文依次取 `#content`、默认插槽或 `content`；Empty 可在标题和操作之间直接放正文。多个附件需要横向滚动吸附时，使用 `s-attachment-group` 包裹 `s-attachment`。[附件](/components/attachment) · [卡片](/components/card) · [列表项](/components/item)
+
+### 滚动、记录与可调面板
+
+MessageScroller 的默认插槽放 `s-message-scroller-item`。给条目一个稳定的 `message-id` 即可用 `scrollToMessage` 定位消息。根组件创建视口并处理前插消息时的位置保持。需要把跳转按钮放到列表外时，在共同的 `s-message-scroller-provider` 上绑定滚动状态。
+
+TraceLine 的 `#details` 放折叠详情，`v-model:open` 可控制展开。ResizablePanelGroup 会在相邻的 `s-resizable-panel` 间生成手柄，`handle-props` 接受对象或按边界返回属性的函数。`#handle` 定制手柄图标，显式写出的手柄仍可单独配置。
 
 ### 触发器与弹层
 
-Drawer、Sheet、Popover、HoverCard、Tooltip 和 Collapsible 都可以用 `#trigger` 放一个按钮或链接，用默认插槽或 `#content` 放正文。插槽接收 `open`。Drawer、Sheet 和 Popover 还提供 `close()`。Drawer 和 Sheet 的 `title`、`description`、`footer` 支持文本、VNode、组件、渲染函数及同名插槽。面板方向、对齐或无障碍属性可通过 `content-props` 传给内容部件。多个工具提示可以置于同一个 TooltipProvider 下，共享延迟设置。
+Dialog、AlertDialog、Drawer、Sheet、Popover、HoverCard、Tooltip 和 Collapsible 都可以用 `#trigger` 放一个按钮或链接，用默认插槽或 `#content` 放正文。插槽接收 `open`。Dialog、AlertDialog、Drawer、Sheet 和 Popover 还提供 `close()`。Dialog、AlertDialog、Drawer 和 Sheet 的 `title`、`description`、`footer` 支持文本、VNode、组件、渲染函数及同名插槽。面板方向、对齐或无障碍属性可通过 `content-props` 传给内容部件。AlertDialog 自带取消和确认按钮，在 `@confirm` 或 `@cancel` 中调用 `event.preventDefault()` 可保持弹窗打开。多个工具提示可以置于同一个 TooltipProvider 下，共享延迟设置。
 
 ### 字段、输入与日期
 
-Field 的默认插槽放一个输入控件，`label`、`description`、`error` 可以写成属性或同名插槽。组件会复用控件的 ID 或生成一个 ID，将说明、错误与控件关联。校验表单可直接在 FormField 上使用相同区域，从默认插槽取 `componentField` 绑定控件。`#error` 仅在校验失败时渲染，并提供 `message`。
+Field 的默认插槽放一个输入控件，`label`、`description`、`error` 可以写成属性或同名插槽。组件会复用控件的 ID 或生成一个 ID，将说明、错误与控件关联。校验表单可直接在 FormField 上使用相同区域，简单控件可放在默认插槽；复杂布局在 `#control` 中将 `componentField` 或 `field` 绑定到实际控件，字段 ID 和说明会随绑定传入。`errors` 可展示去重后的错误列表，`s-field-set` 的 `legend` 属性或 `#legend` 为字段组命名。`#error` 仅在校验失败时渲染，并提供 `message`。
 
-InputGroup、NumberField 和 TagsInput 都能自动生成可编辑的输入框。`input-props` 可传入 `placeholder`、`aria-label` 等原生属性。InputGroup 用 `#prefix`、`#suffix`、`#top`、`#bottom` 放附加内容。NumberField 用 `#decrement`、`#increment` 定制按钮，TagsInput 用 `#tag="{ value, index }"` 定制标签。
+InputGroup、NumberField 和 TagsInput 都能自动生成可编辑的输入框。`input-props` 可传入 `placeholder`、`aria-label` 等原生属性。InputGroup 启用 `multiline` 可编辑多行，也可在 `#control` 中传递 `controlProps`。用 `#prefix`、`#suffix`、`#top`、`#bottom` 放附加内容。NumberField 用 `#decrement`、`#increment` 定制按钮，TagsInput 用 `#tag="{ value, index }"` 定制标签。
 
-InputOtp 根据 `maxlength` 生成字符格，PinInput 根据 `length` 生成独立输入框。两者的 `#cell` 都提供从零开始的 `index` 和显示字符 `char`。Calendar 和 RangeCalendar 的 `#day` 接收日期对象 `day`、本地化数字 `dayValue` 和选中、禁用等状态。Pagination 的 `#page` 接收页码和当前页标志，`#prev`、`#next` 可更换翻页文字。
+InputOtp 根据 `maxlength` 生成字符格，PinInput 根据 `length` 生成独立输入框。传入 `:groups="[3, 3]"` 可以在六位码中间插入分隔，`#separator` 可更换外观。两者的 `#cell` 都提供从零开始的 `index` 和显示字符 `char`。Calendar 和 RangeCalendar 的 `#day` 接收日期对象 `day`、本地化数字 `dayValue` 和选中、禁用等状态。Pagination 的 `#page` 接收页码和当前页标志，`#prev`、`#next` 可更换翻页文字。设置 `show-first-last` 或提供 `#first`、`#last` 可加入首页、末页按钮。
 
 <script setup>
 import DemoFrame from '../.vitepress/theme/DemoFrame.vue'

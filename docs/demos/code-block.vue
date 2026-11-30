@@ -1,7 +1,6 @@
 <template>
-  <s-code-block class="sample" title="示例.ts" line-numbers>
+  <s-code-block class="sample" title="示例.ts" :code="source" line-numbers>
     <template #actions><s-code-block-copy-button :value="source" /></template>
-    {{ source }}
   </s-code-block>
 </template>
 

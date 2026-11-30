@@ -6,7 +6,7 @@ import { cn } from "../../lib/cn.js"
 import { useControllableState } from "../../lib/controllable.js"
 import { Button } from "../button/index.js"
 import { Calendar } from "../calendar/index.js"
-import { Popover, PopoverContent, PopoverTrigger } from "../popover/index.js"
+import { Popover } from "../popover/index.js"
 
 defineOptions({ name: "SDatePicker" })
 
@@ -35,17 +35,15 @@ function select(date: DateValue | DateValue[] | undefined) {
 </script>
 
 <template>
-  <Popover v-model:open="open">
-    <PopoverTrigger as-child>
+  <Popover v-model:open="open" :content-props="{ align: 'start', class: 'sv:w-auto sv:p-0' }">
+    <template #trigger>
       <Button type="button" variant="outline" :disabled="disabled"
         :class="cn('sv:justify-start sv:text-left sv:font-normal', !value && 'sv:text-muted-foreground', props.class)">
         <CalendarIcon />
         <slot :value="value">{{ value ? formatter.format(value.toDate(getLocalTimeZone())) : placeholder }}</slot>
       </Button>
-    </PopoverTrigger>
-    <PopoverContent align="start" class="sv:w-auto sv:p-0">
-      <Calendar :model-value="value" :locale="locale" :min-value="minValue" :max-value="maxValue"
-        layout="month-and-year" initial-focus @update:model-value="select" />
-    </PopoverContent>
+    </template>
+    <Calendar :model-value="value" :locale="locale" :min-value="minValue" :max-value="maxValue"
+      layout="month-and-year" initial-focus @update:model-value="select" />
   </Popover>
 </template>

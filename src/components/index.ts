@@ -66,9 +66,7 @@ export * from "./tabs/index.js"
 export * from "./tags-input/index.js"
 export * from "./textarea/index.js"
 export {
-  SToast, SToastAction, SToastClose, SToastDescription, SToastToaster, SToastProvider, SToastTitle, SToastViewport,
-  Toast, ToastAction, ToastClose, ToastDescription, ToastProvider, ToastTitle, ToastViewport,
-  Toaster as ToastToaster, toast as legacyToast, toastVariants, useToast, type ToastProps, type ToastRenderScope, type ToasterToast,
+  SToast, Toast, SToastToaster, Toaster as ToastToaster, toast as legacyToast, toastVariants, useToast, type ToastProps, type ToastRenderScope, type ToasterToast,
 } from "./toast/index.js"
 export * from "./toggle/index.js"
 export * from "./toggle-group/index.js"

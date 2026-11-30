@@ -8,12 +8,14 @@ import { reactiveOmit } from "@vueuse/core"
 import { cn } from "../../lib/cn.js"
 import { PinInputRoot, useForwardPropsEmits } from "reka-ui"
 
+import { inputCellGroups } from "../../lib/input-cell-groups.js"
+import PinInputSeparator from "./PinInputSeparator.vue"
 import PinInputGroup from "./PinInputGroup.vue"
 import PinInputSlot from "./PinInputSlot.vue"
 
 defineOptions({ name: "SPinInput" })
 
-const props = withDefaults(defineProps<PinInputRootProps<Type> & { class?: HTMLAttributes["class"]; length?: number }>(), {
+const props = withDefaults(defineProps<PinInputRootProps<Type> & { class?: HTMLAttributes["class"]; groups?: readonly number[]; length?: number }>(), {
   otp: true,
   length: 4,
 })
@@ -28,7 +30,7 @@ function complete(value: Digits) {
   if (props.modelValue === undefined) emits("complete", value)
   else nextTick(() => { if (dequal(props.modelValue, value)) emits("complete", value) })
 }
-const delegatedProps = reactiveOmit(props, "class", "length", "modelValue", "defaultValue")
+const delegatedProps = reactiveOmit(props, "class", "groups", "length", "modelValue", "defaultValue")
 
 const forwarded = useForwardPropsEmits(delegatedProps, emits)
 const cellCount = computed(() => Number.isSafeInteger(props.length) && props.length > 0 ? props.length : 0)
@@ -49,22 +51,25 @@ function displayChar(value: string | number | undefined) {
     v-bind="{ ...forwarded, modelValue: model, 'onUpdate:modelValue': update, onComplete: complete }"
     :class="cn('sv:flex sv:items-center sv:gap-2 sv:has-disabled:opacity-50 sv:disabled:cursor-not-allowed', props.class)"
   >
-    <slot>
+    <template v-for="(indices, groupIndex) in inputCellGroups(cellCount, groups)" :key="indices[0]">
+      <PinInputSeparator v-if="groupIndex">
+        <template v-if="$slots.separator" #default><slot name="separator" :index="groupIndex" /></template>
+      </PinInputSeparator>
       <PinInputGroup>
-        <template v-for="i in cellCount" :key="i">
+        <template v-for="(index, position) in indices" :key="index">
           <div v-if="$slots.cell" data-sv-ui class="sv:relative">
-            <PinInputSlot :index="i - 1" :class="[
+            <PinInputSlot :index="index" :class="[
               'sv:text-transparent sv:placeholder:text-transparent',
-              i > 1 && 'sv:first:rounded-l-none sv:first:border-l-0',
-              i === cellCount && 'sv:rounded-r-md',
+              position > 0 && 'sv:first:rounded-l-none sv:first:border-l-0',
+              position === indices.length - 1 && 'sv:rounded-r-md',
             ]" />
             <span data-sv-ui aria-hidden="true" class="sv:pointer-events-none sv:absolute sv:inset-0 sv:z-20 sv:grid sv:place-items-center">
-              <slot name="cell" :index="i - 1" :char="displayChar(scope.modelValue[i - 1])" />
+              <slot name="cell" :index="index" :char="displayChar(scope.modelValue[index])" />
             </span>
           </div>
-          <PinInputSlot v-else :index="i - 1" />
+          <PinInputSlot v-else :index="index" />
         </template>
       </PinInputGroup>
-    </slot>
+    </template>
   </PinInputRoot>
 </template>

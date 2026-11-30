@@ -2,15 +2,11 @@ import type { VariantProps } from "class-variance-authority"
 import { cva } from "class-variance-authority"
 
 export { default as SCodeBlock, default as CodeBlock } from "./CodeBlock.vue"
-export { default as SCodeBlockActions, default as CodeBlockActions } from "./CodeBlockActions.vue"
-export { default as SCodeBlockContent, default as CodeBlockContent } from "./CodeBlockContent.vue"
 export { default as SCodeBlockCopyButton, default as CodeBlockCopyButton } from "./CodeBlockCopyButton.vue"
-export { default as SCodeBlockFooter, default as CodeBlockFooter } from "./CodeBlockFooter.vue"
-export { default as SCodeBlockHeader, default as CodeBlockHeader } from "./CodeBlockHeader.vue"
 export { default as SCodeBlockLine, default as CodeBlockLine } from "./CodeBlockLine.vue"
-export { default as SCodeBlockTitle, default as CodeBlockTitle } from "./CodeBlockTitle.vue"
 export { default as SCodeBlockToken, default as CodeBlockToken } from "./CodeBlockToken.vue"
 export { highlightCode, loadHighlighter } from "./highlighter.js"
+import type { HighlightedToken } from "./highlighter.js"
 export type { HighlightedToken } from "./highlighter.js"
 export { useHighlightedCode } from "./useHighlightedCode.js"
 
@@ -47,3 +43,11 @@ export const codeBlockLineVariants = cva(
   },
 )
 export type CodeBlockLineVariants = VariantProps<typeof codeBlockLineVariants>
+
+export interface CodeBlockLineData {
+  key?: PropertyKey
+  text?: string
+  tokens?: readonly HighlightedToken[]
+  variant?: CodeBlockLineVariants["variant"]
+}
+export type CodeBlockLineInput = string | CodeBlockLineData | readonly HighlightedToken[]

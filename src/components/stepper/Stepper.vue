@@ -1,41 +1,52 @@
-<script lang="ts" setup>
+<script setup lang="ts">
 import type { StepperRootEmits, StepperRootProps } from "reka-ui"
-import type { HTMLAttributes } from "vue"
+import { cloneVNode, type HTMLAttributes, type VNode } from "vue"
 import { reactiveOmit } from "@vueuse/core"
 import { cn } from "../../lib/cn.js"
-import { StepperRoot, useForwardPropsEmits } from "reka-ui"
-
-import type { CollectionItem } from "../../lib/collection.js"
+import { StepperRoot, useForwardProps } from "reka-ui"
+import { useControllableState } from "../../lib/controllable.js"
+import { declarationNodes, RenderNodes } from "../../lib/declaration-nodes.js"
 import { ContentOutlet, type RenderContent } from "../../lib/render-content.js"
 import StepperItem from "./StepperItem.vue"
-import StepperTrigger from "./StepperTrigger.vue"
-import StepperIndicator from "./StepperIndicator.vue"
-import StepperTitle from "./StepperTitle.vue"
+import type { StepperEntry, StepScope } from "./types.js"
 
 defineOptions({ name: "SStepper" })
-
-const props = defineProps<StepperRootProps & { items?: readonly CollectionItem<number>[]; renderLabel?: RenderContent<{ item: CollectionItem<number> }>; class?: HTMLAttributes["class"] }>()
+const props = defineProps<StepperRootProps & {
+  items?: readonly StepperEntry[]
+  renderLabel?: RenderContent<{ item: StepperEntry }>
+  class?: HTMLAttributes["class"]
+}>()
+type RootScope = Parameters<NonNullable<InstanceType<typeof StepperRoot>["$slots"]["default"]>>[0]
+type ConfiguredStep = StepScope & { item: StepperEntry }
+defineSlots<{
+  default?(scope: RootScope): VNode[]
+  title?(scope: ConfiguredStep): VNode[]
+  label?(scope: ConfiguredStep): VNode[]
+  icon?(scope: ConfiguredStep): VNode[]
+  description?(scope: ConfiguredStep): VNode[]
+}>()
 const emits = defineEmits<StepperRootEmits>()
-
-const delegatedProps = reactiveOmit(props, "items", "renderLabel", "class")
-
-const forwarded = useForwardPropsEmits(delegatedProps, emits)
+const active = useControllableState(() => props.modelValue, () => props.defaultValue ?? 1, value => emits("update:modelValue", value))
+const forwarded = useForwardProps(reactiveOmit(props, "items", "renderLabel", "class", "modelValue", "defaultValue"))
+function declared(nodes: VNode[]) {
+  return declarationNodes(nodes, [StepperItem]).map((node, i, all) =>
+    cloneVNode(node, { key: node.key ?? node.props?.step, "data-last": i === all.length - 1 ? "" : undefined }))
+}
 </script>
 
 <template>
-  <StepperRoot
-    data-sv-ui
-    v-slot="slotProps"
-    :class="cn(
-      'sv:flex sv:gap-2',
-      props.class,
-    )"
-    v-bind="forwarded"
-  >
-    <slot v-bind="slotProps">
-      <StepperItem v-for="item in items" :key="item.value" :step="item.value" :disabled="item.disabled">
-        <StepperTrigger><StepperIndicator>{{ item.value }}</StepperIndicator><StepperTitle as="span"><slot name="label" :item="item"><ContentOutlet :content="renderLabel ?? item.label" :scope="{ item }" /></slot></StepperTitle></StepperTrigger>
+  <StepperRoot data-sv-ui data-slot="stepper" v-slot="scope" v-bind="forwarded" v-model="active"
+    :class="cn('sv:flex sv:gap-2 sv:data-[orientation=vertical]:flex-col', props.class)">
+    <RenderNodes v-if="$slots.default" :nodes="declared($slots.default(scope))" />
+    <template v-else>
+      <StepperItem v-for="(item, index) in items" :key="item.step ?? item.value" :step="item.step ?? item.value"
+        :title="item.title" :label="item.label" :description="item.description" :icon="item.icon" :disabled="item.disabled" :completed="item.completed"
+        :data-last="index === (items?.length ?? 0) - 1 ? '' : undefined">
+        <template v-if="$slots.title" #title="state"><slot name="title" :item="item" v-bind="state" /></template>
+        <template v-if="$slots.label || renderLabel" #label="state"><slot name="label" :item="item" v-bind="state"><ContentOutlet :content="renderLabel" :scope="{ item }" /></slot></template>
+        <template v-if="$slots.icon" #icon="state"><slot name="icon" :item="item" v-bind="state" /></template>
+        <template v-if="$slots.description" #description="state"><slot name="description" :item="item" v-bind="state" /></template>
       </StepperItem>
-    </slot>
+    </template>
   </StepperRoot>
 </template>

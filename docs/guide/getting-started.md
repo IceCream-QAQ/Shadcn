@@ -53,6 +53,20 @@ createApp(App).mount('#app')
 | 数据表格实例 | `@tanstack/vue-table@^9.1.2` |
 | 示例中的 Lucide 图标 | `@lucide/vue@^1.28.0` |
 
+## 从 0.1.0 升级 {#migrate-0-2}
+
+0.2.0 调整了复合组件的公开导出。升级时，将旧部件的导入和对应模板一起替换。全局注册的应用也需要更新模板标签。
+
+| 0.1.0 的用法 | 0.2.0 的写法 |
+| --- | --- |
+| Select 的 `s-select-trigger`、`s-select-value`、`s-select-content` 和 `s-select-item` | 把 `aria-label`、`placeholder` 放到 `s-select`，直接声明 `s-option` 或 `s-option-group`。 |
+| Tabs 分别声明 `s-tabs-trigger` 和 `s-tabs-content` | 用一个 `s-tab-pane` 关联 `value`、`label` 和默认插槽中的正文。 |
+| Card、Attachment 单独导入标题、说明、操作或预览部件 | 使用根组件的 `title`、`description` 和 `#actions`。附件预览使用 `previewable` 和 `@preview`。 |
+| Dialog 使用 `s-dialog-trigger`、`s-dialog-content` 和页脚部件 | 在 `s-dialog` 上使用 `#trigger`、默认插槽和 `#footer="{ close }"`。 |
+| FormField 使用 `s-form-item`、`s-form-control` 和错误部件 | 在 `s-form-field` 上设置 `label`、`description`；自定义控件在 `#control` 中绑定 `componentField` 或 `field`。 |
+
+组件页列出每个子路径的公开导出，并提供可运行的组合式与选项式示例。[组件 API 指南](/guide/component-api)
+
 ## 生成安装包
 
 如需在应用中验证仓库源码，在组件库目录执行以下命令。`bun pm pack` 会构建源码并生成以版本号命名的安装包。
@@ -62,10 +76,10 @@ bun install --frozen-lockfile
 bun pm pack
 ```
 
-例如，应用和组件库位于同一父目录时，可在应用中安装本地的 `0.1.0`。
+例如，应用和组件库位于同一父目录时，可在应用中安装本地的 `0.2.0`。
 
 ```sh
-bun add ../Shadcn-VUE/icecreamqaq-shadcn-0.1.0.tgz
+bun add ../Shadcn-VUE/icecreamqaq-shadcn-0.2.0.tgz
 ```
 
 ## 运行本文档

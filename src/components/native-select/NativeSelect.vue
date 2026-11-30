@@ -3,7 +3,7 @@ import type { AcceptableValue } from "reka-ui"
 import type { HTMLAttributes } from "vue"
 import { ChevronDownIcon } from "@lucide/vue"
 import { useNativeModel } from "../../lib/controllable.js"
-import { optionKey, type SelectEntry } from "../select/options.js"
+import { optionKey, type TextEntry as SelectEntry } from "../select/options.js"
 import { cn } from "../../lib/cn.js"
 
 defineOptions({
@@ -36,6 +36,7 @@ const modelValue = useNativeModel<Value>(() => props.modelValue, () => props.def
       data-slot="native-select"
       :class="cn(
         'sv:border-input sv:placeholder:text-muted-foreground sv:selection:bg-primary sv:selection:text-primary-foreground sv:dark:bg-input/30 sv:dark:hover:bg-input/50 sv:h-9 sv:w-full sv:min-w-0 sv:appearance-none sv:rounded-md sv:border sv:bg-transparent sv:px-3 sv:py-2 sv:pr-9 sv:text-sm sv:shadow-xs sv:transition-[color,box-shadow] sv:outline-none sv:disabled:pointer-events-none sv:disabled:cursor-not-allowed',
+        'sv:[&_option]:bg-popover sv:[&_option]:text-popover-foreground sv:[&_optgroup]:bg-popover sv:[&_optgroup]:text-popover-foreground',
         'sv:focus-visible:border-ring sv:focus-visible:ring-ring/50 sv:focus-visible:ring-3',
         'sv:aria-invalid:ring-destructive/20 sv:dark:aria-invalid:ring-destructive/40 sv:aria-invalid:border-destructive',
         props.class,

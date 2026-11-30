@@ -3,9 +3,12 @@ import type { WithClassAsProps } from "./interface.js"
 import { cn } from "../../lib/cn.js"
 import { useCarousel } from "./useCarousel.js"
 
+import type { DisplayAble } from "../../lib/display-able.js"
+import { DisplayContent } from "../../lib/display.js"
+
 defineOptions({ name: "SCarouselItem" })
 
-const props = defineProps<WithClassAsProps>()
+const props = defineProps<WithClassAsProps & { content?: DisplayAble }>()
 
 const { orientation } = useCarousel()
 </script>
@@ -22,6 +25,6 @@ const { orientation } = useCarousel()
       props.class,
     )"
   >
-    <slot />
+    <slot name="content"><slot><DisplayContent :value="content" /></slot></slot>
   </div>
 </template>

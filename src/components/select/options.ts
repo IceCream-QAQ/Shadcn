@@ -1,44 +1,40 @@
 import type { AcceptableValue } from "reka-ui"
 import type { RenderContent } from "../../lib/render-content.js"
-import { toRaw, type VNodeChild } from "vue"
+import type { DisplayAble } from "../../lib/display-able.js"
+import type { VNodeChild } from "vue"
+import type { DisplayValue } from "../../lib/display-able.js"
 
-export interface SelectOption {
-  value: AcceptableValue
-  label: string
+export type ResolvedOptionLabel = DisplayValue
+
+export interface SelectOption<Label = DisplayAble, Value = any> {
+  value: Value
+  label: Label
   disabled?: boolean
   key?: PropertyKey
-  renderLabel?: RenderContent<{ option: SelectOption }>
+  textValue?: string
+  renderLabel?: RenderContent<{ option: SelectOption<Label, Value>; label: Label extends string ? string : ResolvedOptionLabel }>
 }
 
-export interface SelectOptionGroup {
+export interface SelectOptionGroup<Label = DisplayAble, Value = any> {
   key?: PropertyKey
-  label: string
+  label: Label
   disabled?: boolean
-  options: readonly SelectOption[]
+  options: readonly SelectOption<Label, Value>[]
 }
-export type SelectEntry = SelectOption | SelectOptionGroup
+export type SelectEntry<Label = DisplayAble, Value = any> = SelectOption<Label, Value> | SelectOptionGroup<Label, Value>
 
-export function optionKey(option: SelectEntry, index: number) {
+// Searchable controls and native <option> elements use plain text labels.
+export type TextOption = SelectOption<string, AcceptableValue>
+export type TextEntry = SelectEntry<string, AcceptableValue>
+
+export function optionKey(option: TextEntry, index: number) {
   if (option.key !== undefined) return option.key
   if ("options" in option) return option.label
   return typeof option.value === "string" || typeof option.value === "number" ? option.value : index
 }
 
-export function selectionLabel(entries: readonly SelectEntry[], value: AcceptableValue | AcceptableValue[] | undefined, by?: string | ((a: AcceptableValue, b: AcceptableValue) => boolean)) {
-  const options = entries.flatMap(entry => "options" in entry ? entry.options : [entry])
-  const values = Array.isArray(value) ? value : [value]
-  return values.map(selected => {
-    if (selected == null) return ""
-    return options.find(option => {
-      if (typeof by === "function") return by(option.value, selected)
-      if (by && typeof option.value === "object" && option.value && typeof selected === "object") return option.value[by] === selected[by]
-      return toRaw(option.value) === toRaw(selected)
-    })?.label
-  }).filter(Boolean).join(", ")
-}
-
-export function optionNodes(entries: readonly SelectEntry[], item: (option: SelectOption, key: PropertyKey, disabled?: boolean) => VNodeChild,
-  group: (entry: SelectOptionGroup, key: PropertyKey, children: () => VNodeChild[]) => VNodeChild) {
+export function optionNodes(entries: readonly TextEntry[], item: (option: TextOption, key: PropertyKey, disabled?: boolean) => VNodeChild,
+  group: (entry: SelectOptionGroup<string, AcceptableValue>, key: PropertyKey, children: () => VNodeChild[]) => VNodeChild) {
   return entries.map((entry, index) => "options" in entry
     ? group(entry, optionKey(entry, index), () => entry.options.map((option, i) => item(option, optionKey(option, i), entry.disabled)))
     : item(entry, optionKey(entry, index)))

@@ -4,7 +4,6 @@ import type { HTMLAttributes } from "vue"
 import { cn } from "../../lib/cn.js"
 import { Primitive } from "reka-ui"
 import { ContentOutlet, useHasContent, type RenderContent } from "../../lib/render-content.js"
-import { LayoutContent } from "../../lib/layout-content.js"
 import MessageAvatar from "./MessageAvatar.vue"
 import MessageContent from "./MessageContent.vue"
 import MessageHeader from "./MessageHeader.vue"
@@ -24,7 +23,6 @@ const props = withDefaults(defineProps<Props>(), {
   as: "div",
 })
 const has = useHasContent(props)
-const layoutParts = [MessageAvatar, MessageContent, MessageHeader, MessageFooter]
 </script>
 
 <template>
@@ -40,7 +38,7 @@ const layoutParts = [MessageAvatar, MessageContent, MessageHeader, MessageFooter
     )"
   >
     <slot v-if="asChild" />
-    <template v-else-if="has('avatar', 'header', 'footer')">
+    <template v-else>
       <MessageAvatar v-if="has('avatar')">
         <slot name="avatar"><ContentOutlet :content="avatar" /></slot>
       </MessageAvatar>
@@ -54,6 +52,5 @@ const layoutParts = [MessageAvatar, MessageContent, MessageHeader, MessageFooter
         </MessageFooter>
       </MessageContent>
     </template>
-    <LayoutContent v-else :wrapper="MessageContent" :parts="layoutParts"><slot /></LayoutContent>
   </Primitive>
 </template>

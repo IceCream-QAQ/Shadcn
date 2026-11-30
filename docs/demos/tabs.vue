@@ -1,16 +1,12 @@
 <template>
-  <s-tabs default-value="draft" class="board">
-    <s-tabs-list aria-label="文章状态">
-      <s-tabs-trigger value="draft">草稿</s-tabs-trigger>
-      <s-tabs-trigger value="published">已发布</s-tabs-trigger>
-    </s-tabs-list>
-    <s-tabs-content value="draft">新成员入门手册 · 编辑中</s-tabs-content>
-    <s-tabs-content value="published">设计评审指南 · 已发布</s-tabs-content>
+  <s-tabs default-value="draft" aria-label="文章状态" class="board">
+    <s-tab-pane value="draft" label="草稿">新成员入门手册 · 编辑中</s-tab-pane>
+    <s-tab-pane value="published" label="已发布">设计评审指南 · 已发布</s-tab-pane>
   </s-tabs>
 </template>
 
 <script setup lang="ts">
-import { STabs, STabsContent, STabsList, STabsTrigger } from '@icecreamqaq/shadcn/tabs'
+import { STabs, STabPane } from '@icecreamqaq/shadcn/tabs'
 </script>
 
 <style scoped>

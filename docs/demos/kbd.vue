@@ -1,14 +1,14 @@
 <template>
   <div class="shortcuts">
     <span>撤销</span>
-    <s-kbd-group aria-label="Control 加 Z"><s-kbd>Ctrl</s-kbd><s-kbd>Z</s-kbd></s-kbd-group>
+    <s-kbd :keys="['Ctrl', 'Z']" aria-label="Control 加 Z" />
     <span>重做</span>
-    <s-kbd-group aria-label="Control 加 Shift 加 Z"><s-kbd>Ctrl</s-kbd><s-kbd>Shift</s-kbd><s-kbd>Z</s-kbd></s-kbd-group>
+    <s-kbd :keys="['Ctrl', 'Shift', 'Z']" aria-label="Control 加 Shift 加 Z" />
   </div>
 </template>
 
 <script setup lang="ts">
-import { SKbd, SKbdGroup } from '@icecreamqaq/shadcn/kbd'
+import { SKbd } from '@icecreamqaq/shadcn/kbd'
 </script>
 
 <style scoped>

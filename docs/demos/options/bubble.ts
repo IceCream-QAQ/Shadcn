@@ -1,6 +1,6 @@
 import { defineComponent } from 'vue'
-import { SBubble, SBubbleGroup } from '@icecreamqaq/shadcn/bubble'
+import { SBubble } from '@icecreamqaq/shadcn/bubble'
 
 export default defineComponent({
-  components: { SBubble, SBubbleGroup },
+  components: { SBubble },
 })

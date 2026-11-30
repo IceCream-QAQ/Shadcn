@@ -45,7 +45,7 @@ const has = useHasContent(props)
     :title="asChild && typeof title === 'string' ? title : undefined"
     :class="cn(itemVariants({ variant, size }), props.class)"
   >
-    <slot v-if="asChild || !has('header', 'media', 'title', 'description', 'content', 'actions', 'footer')" />
+    <slot v-if="asChild" />
     <template v-else>
       <ItemHeader v-if="has('header')">
         <slot name="header"><ContentOutlet :content="header" /></slot>

@@ -16,10 +16,10 @@
     <s-tags-input data-testid="slot-tags" :default-value="['one']" :input-props="{ 'aria-label': 'Labels' }">
       <template #tag="{ value }"><b>{{ value }}</b></template>
     </s-tags-input>
-    <s-input-otp :maxlength="3" v-model="otp" aria-label="Verification code">
+    <s-input-otp :groups="[1, 2]" :maxlength="3" v-model="otp" aria-label="Verification code">
       <template #cell="{ char }"><i>{{ char }}</i></template>
     </s-input-otp>
-    <s-pin-input v-model="pin" :length="3" mask @complete="completions++">
+    <s-pin-input v-model="pin" :length="3" :groups="[1, 2]" mask @complete="completions++">
       <template #cell="{ char }"><i>{{ char }}</i></template>
     </s-pin-input>
     <output id="slot-completions">{{ completions }}/{{ rejectedCompletions }}</output>
@@ -63,7 +63,7 @@
     <s-sidebar-provider v-else>
       <s-sidebar>
         <template #header>Space header</template>
-        <s-sidebar-group><template #label>Projects</template>Project list</s-sidebar-group>
+        <s-sidebar-group label="Projects"><template #content>Project list</template></s-sidebar-group>
         <template #footer>Space footer</template>
       </s-sidebar>
       <s-sidebar-trigger aria-label="Toggle project sidebar" />

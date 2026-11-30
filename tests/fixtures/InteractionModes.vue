@@ -15,12 +15,16 @@
     <output id="attempts">{{ attempts }}</output>
     <button @click="locked = 'parent'">Set from parent</button>
     <s-native-select aria-label="Native" :model-value="0" :options="choices" />
-    <s-select aria-label="Configured select" :model-value="0" :options="choices">
-      <template #option="{ option }"><b>{{ option.label }}</b></template>
+    <s-select aria-label="Configured select" :model-value="0" :options="grouped">
+      <template #group-label="{ group, label }"><strong>{{ label }}</strong><small> ({{ group.options.length }})</small></template>
+      <template #option="{ label }"><b>{{ label }}</b></template>
     </s-select>
     <s-select aria-label="Declared select" :default-value="0">
-      <s-select-item v-for="item in choices" :key="item.value" :value="item.value">{{ item.label }}</s-select-item>
+      <s-option-group label="Count">
+        <s-option v-for="item in choices" :key="item.value" :value="item.value" :label="item.label" />
+      </s-option-group>
     </s-select>
+    <select-options />
     <s-combobox aria-label="Search choices" placeholder="Find an entry" default-search="Ze" :options="grouped">
       <template #option="{ option }"><span>{{ option.label }}</span></template>
     </s-combobox>
@@ -46,9 +50,8 @@
       <template #trigger><button>Open review</button></template>
       <template #footer="{ close }"><button @click="close">Finish review</button></template>
     </s-dialog>
-    <s-dropdown-menu>
-      <s-dropdown-menu-trigger>Flags</s-dropdown-menu-trigger>
-      <s-dropdown-menu-content><s-dropdown-menu-checkbox-item :default-value="true" @select.prevent>Flag</s-dropdown-menu-checkbox-item></s-dropdown-menu-content>
+    <s-dropdown-menu trigger-label="Flags">
+      <s-menu-item type="checkbox" value="flag" label="Flag" default-checked @select.prevent />
     </s-dropdown-menu>
     <s-dropdown-menu :options="actions" @select="option => chosen = String(option.key)">
       <template #trigger><button>Record actions</button></template>
@@ -65,8 +68,8 @@
     <s-form-field name="fixedField" model-value="origin" v-slot="{ componentField }">
       <s-input aria-label="Standalone field" v-bind="componentField" />
     </s-form-field>
-    <s-resizable-panel-group data-testid="split" direction="horizontal" :layout="layout" @update:layout="layoutRequests++" style="width: 400px; height: 64px">
-      <s-resizable-panel>Left</s-resizable-panel><s-resizable-handle aria-label="Resize region" /><s-resizable-panel>Right</s-resizable-panel>
+    <s-resizable-panel-group data-testid="split" direction="horizontal" :handle-props="{ 'aria-label': 'Resize region' }" :layout="layout" @update:layout="layoutRequests++" style="width: 400px; height: 64px">
+      <s-resizable-panel>Left</s-resizable-panel><s-resizable-panel>Right</s-resizable-panel>
     </s-resizable-panel-group>
     <output id="layout-requests">{{ layoutRequests }}</output>
     <button @click="layout = [65, 35]">Set layout</button>
@@ -76,15 +79,26 @@
     <button @click="slide = 1">Set slide</button>
     <button @click="notify">Show notification</button><s-toast-toaster />
     <button @click="notifyDefault">Show default notice</button>
+    <button type="button" @click="compact = true">Load compact collections</button>
+    <compact-components v-if="compact" />
+    <collection-layouts />
     <slot-layouts />
+    <button v-if="!presentation" @click="presentation = true">Test presentation controls</button>
+    <presentation-controls v-else />
   </section>
 </template>
 
 <script setup lang="ts">
 import { h, ref } from 'vue'
+import CollectionLayouts from './CollectionLayouts.vue'
+import PresentationControls from './PresentationControls.vue'
 import SlotLayouts from './SlotLayouts.vue'
+import CompactComponents from './CompactComponents.vue'
+import SelectOptions from './SelectOptions.vue'
 import { toast as sonner, useToast, type MenuOption, type TableColumnOptions } from '@icecreamqaq/shadcn'
 
+const presentation = ref(false)
+const compact = ref(false)
 const locked = ref('fixed')
 const fileOpen = ref(false)
 const fileActions = ref(true)

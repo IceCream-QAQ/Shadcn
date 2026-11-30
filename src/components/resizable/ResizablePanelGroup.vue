@@ -4,19 +4,27 @@ import type { HTMLAttributes } from "vue"
 import { reactiveOmit } from "@vueuse/core"
 import { cn } from "../../lib/cn.js"
 import { SplitterGroup, useForwardPropsEmits } from "reka-ui"
-import { nextTick, onMounted, provide, watch } from "vue"
+import { Fragment, h, nextTick, onMounted, provide, watch } from "vue"
 import { panelLayoutKey, type PanelSize } from "./layout.js"
+
+import { slotNodes } from "../../lib/declaration-nodes.js"
+import ResizablePanel from "./ResizablePanel.vue"
+import ResizableHandle from "./ResizableHandle.vue"
+
+type HandleProps = InstanceType<typeof ResizableHandle>["$props"] & HTMLAttributes
+type HandleScope = { index: number; direction: SplitterGroupProps["direction"] }
 
 defineOptions({ name: "SResizablePanelGroup" })
 
 const props = defineProps<SplitterGroupProps & {
   class?: HTMLAttributes["class"]
+  handleProps?: HandleProps | ((scope: HandleScope) => HandleProps)
   layout?: readonly number[]
   defaultLayout?: readonly number[]
 }>()
 const emits = defineEmits<SplitterGroupEmits & { "update:layout": [layout: number[]] }>()
 
-const delegatedProps = reactiveOmit(props, "class", "layout", "defaultLayout")
+const delegatedProps = reactiveOmit(props, "class", "handleProps", "layout", "defaultLayout")
 
 const forwarded = useForwardPropsEmits(delegatedProps, emits)
 const panels = new Set<PanelSize>()
@@ -56,6 +64,23 @@ function layoutChanged(sizes: number[]) {
 }
 onMounted(() => nextTick(() => { apply(props.layout ?? initial); mounted = true }))
 watch(() => props.layout, sizes => apply(sizes), { deep: true, flush: "post" })
+const slots = defineSlots<{ default?(scope: { layout: number[] }): any; handle?(scope: HandleScope): any }>()
+function Panels({ scope }: { scope: { layout: number[] } }) {
+  const children = slotNodes(slots.default?.(scope))
+  let boundary = 0
+  return children.map((node, position) => {
+    const previous = children[position - 1]
+    if (node.type !== ResizablePanel || previous?.type !== ResizablePanel) {
+      if (node.type === ResizableHandle) boundary++
+      return h(Fragment, { key: node.key ?? position }, [node])
+    }
+    const handleScope = { index: boundary++, direction: props.direction }
+    const config = typeof props.handleProps === "function" ? props.handleProps(handleScope) : props.handleProps
+    const handle = h(ResizableHandle, { ...config, withHandle: !!slots.handle || config?.withHandle },
+      slots.handle ? () => slots.handle?.(handleScope) : undefined)
+    return h(Fragment, { key: node.key ?? position }, [handle, node])
+  })
+}
 </script>
 
 <template>
@@ -66,6 +91,6 @@ watch(() => props.layout, sizes => apply(sizes), { deep: true, flush: "post" })
     v-bind="{ ...forwarded, onLayout: layoutChanged }"
     :class="cn('sv:flex sv:h-full sv:w-full sv:data-[orientation=vertical]:flex-col', props.class)"
   >
-    <slot v-bind="slotProps" />
+    <Panels :scope="slotProps" />
   </SplitterGroup>
 </template>

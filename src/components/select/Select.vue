@@ -1,12 +1,15 @@
 <script setup lang="ts">
 import type { SelectRootEmits, SelectRootProps } from "reka-ui"
-import type { RenderContent } from "../../lib/render-content.js"
-import type { SelectEntry, SelectOption } from "./options.js"
 import { reactiveOmit } from "@vueuse/core"
-import { SelectRoot, useForwardPropsEmits } from "reka-ui"
-import { Comment, Fragment, Text, h, type VNode, type VNodeChild, type FunctionalComponent } from "vue"
-import { ContentOutlet, renderContent } from "../../lib/render-content.js"
-import { optionNodes, selectionLabel } from "./options.js"
+import { SelectRoot, useForwardProps } from "reka-ui"
+import { Fragment, h, type FunctionalComponent, type VNode, type VNodeChild } from "vue"
+import { useControllableState } from "../../lib/controllable.js"
+import { ContentOutlet, renderContent, type RenderContent } from "../../lib/render-content.js"
+import { labelSlotKey, type Entry, type OptionEntry } from "./declarations.js"
+import { labelNode } from "./labels.js"
+import type { ResolvedOptionLabel, SelectEntry, SelectOption, SelectOptionGroup } from "./options.js"
+import type { OptionValue } from "./values.js"
+import { useOptionCollection } from "./collection.js"
 import SelectTrigger from "./SelectTrigger.vue"
 import SelectValue from "./SelectValue.vue"
 import SelectContent from "./SelectContent.vue"
@@ -17,60 +20,66 @@ import SelectSeparator from "./SelectSeparator.vue"
 
 defineOptions({ name: "SSelect", inheritAttrs: false })
 
-const props = defineProps<SelectRootProps & {
+type Scope = { modelValue: any; open: boolean }
+type OptionScope = { option: SelectOption; label: ResolvedOptionLabel }
+const props = withDefaults(defineProps<SelectRootProps<any> & {
   options?: readonly SelectEntry[]
+  ariaLabel?: string
   placeholder?: string
-  renderOption?: RenderContent<{ option: SelectOption }>
-  renderValue?: RenderContent<{ modelValue: SelectRootProps["modelValue"] }>
-}>()
-const emits = defineEmits<SelectRootEmits>()
-type Scope = { modelValue: SelectRootProps["modelValue"]; open: boolean }
+  size?: "sm" | "default"
+  renderOption?: RenderContent<OptionScope>
+  renderValue?: RenderContent<{ modelValue: any }>
+}>(), { open: undefined })
+const emit = defineEmits<SelectRootEmits<any>>()
 const slots = defineSlots<{
   default?(scope: Scope): VNode[]
   options?(): VNode[]
-  option?(scope: { option: SelectOption }): VNode[]
-  value?(scope: { modelValue: Scope["modelValue"] }): VNode[]
+  option?(scope: OptionScope): VNode[]
+  "group-label"?(scope: { group: SelectOptionGroup; label: ResolvedOptionLabel }): VNode[]
+  value?(scope: { modelValue: any }): VNode[]
 }>()
-const itemTypes = new Set<unknown>([SelectItem, SelectGroup, SelectLabel, SelectSeparator])
-function isItem(node: VNode): boolean {
-  if (node.type === Fragment) return (node.children as VNode[]).every(isItem)
-  return itemTypes.has(node.type) || node.type === Comment || (node.type === Text && !String(node.children).trim())
-}
-const Layout: FunctionalComponent<{ scope: Scope }, {}, { default(args: { nodes?: VNode[] }): VNodeChild }> =
-  ({ scope }, { slots: layout }) => {
-    const nodes = slots.default?.(scope)
-    return nodes?.length && !nodes.every(isItem) ? nodes : layout.default?.({ nodes })
-  }
-const Items = ({ nodes }: { nodes: VNode[] }) => nodes
-const Options = () => optionNodes(props.options ?? [], (option, key, disabled) => h(SelectItem, {
-  key, value: option.value, disabled: disabled || option.disabled, textValue: option.label,
-}, () => slots.option?.({ option }) ?? renderContent(option.renderLabel ?? props.renderOption ?? option.label, { option })),
-(group, key, children) => h(SelectGroup, { key }, () => [h(SelectLabel, null, () => group.label), ...children()]))
+const forwarded = useForwardProps(reactiveOmit(props, "options", "ariaLabel", "placeholder", "size", "by",
+  "modelValue", "defaultValue", "open", "defaultOpen", "renderOption", "renderValue"))
+const open = useControllableState(() => props.open, () => props.defaultOpen ?? false, value => emit("update:open", value))
+const { publicValue, boxedValue, entriesFrom, Layout, equalBoxes, updateModel, renderLabel, SelectedLabels } =
+  useOptionCollection(props, value => emit("update:modelValue", value), "s-select")
 
-const forwarded = useForwardPropsEmits(reactiveOmit(props, "options", "placeholder", "renderOption", "renderValue"), emits)
+function itemNode(option: OptionEntry, index: number, disabled = false) {
+  const textValue = option.textValue ?? (!option[labelSlotKey] && typeof option.label === "string" ? option.label : undefined)
+  return h(SelectItem, { ...option.attrs, key: option.key ?? index, value: option.value, disabled: disabled || option.disabled, textValue },
+    () => renderLabel(option, label => {
+      const scope = { option, label }
+      const custom = option.renderLabel ?? props.renderOption
+      return slots.option?.(scope) ?? (custom != null ? renderContent(custom, scope) : labelNode(label))
+    }, () => textValue))
+}
+const Items: FunctionalComponent<{ entries: readonly Entry[] }> = ({ entries }) => entries.map((entry, index) => {
+  if (!("options" in entry)) return itemNode(entry, index)
+  return h(Fragment, { key: entry.key ?? index }, [
+    index > 0 && "options" in entries[index - 1] ? h(SelectSeparator) : null,
+    h(SelectGroup, { ...entry.attrs, "aria-disabled": entry.disabled || undefined }, () => [
+      h(SelectLabel, null, () => renderLabel(entry, label => slots["group-label"]?.({ group: entry, label }) ?? labelNode(label))),
+      ...entry.options.map((option, i) => itemNode(option, i, entry.disabled)),
+    ]),
+  ])
+})
 </script>
 
 <template>
-  <SelectRoot
-    v-slot="slotProps"
-    data-sv-ui
-    data-slot="select"
-    v-bind="forwarded"
-  >
-    <Layout :scope="slotProps" v-slot="{ nodes }">
-      <SelectTrigger v-bind="$attrs">
+  <Layout v-slot="{ entries, flat, selected }" :entries="entriesFrom(slots.default?.({ modelValue: publicValue, open }) ?? slots.options?.())">
+    <!-- @vue-generic {OptionValue | string | null} -->
+    <SelectRoot data-sv-ui data-slot="select" v-bind="forwarded" :open="open" :by="equalBoxes"
+      :model-value="!multiple && !selected.length ? null : boxedValue"
+      @update:open="open = $event" @update:model-value="updateModel($event, flat)">
+      <SelectTrigger v-bind="$attrs" :aria-label="ariaLabel" :size="size">
         <SelectValue :placeholder="placeholder">
-          <template v-if="options || $slots.value || renderValue" #default>
-            <slot name="value" :model-value="slotProps.modelValue">
-              <ContentOutlet :content="renderValue" :scope="{ modelValue: slotProps.modelValue }">{{ selectionLabel(options ?? [], slotProps.modelValue, by) || placeholder }}</ContentOutlet>
-            </slot>
-          </template>
+          <slot name="value" :model-value="publicValue">
+            <ContentOutlet v-if="renderValue != null" :content="renderValue" :scope="{ modelValue: publicValue }" />
+            <SelectedLabels v-else :selected="selected" />
+          </slot>
         </SelectValue>
       </SelectTrigger>
-      <SelectContent>
-        <Items v-if="nodes?.length" :nodes="nodes" />
-        <slot v-else name="options"><Options /></slot>
-      </SelectContent>
-    </Layout>
-  </SelectRoot>
+      <SelectContent><Items :entries="entries" /></SelectContent>
+    </SelectRoot>
+  </Layout>
 </template>

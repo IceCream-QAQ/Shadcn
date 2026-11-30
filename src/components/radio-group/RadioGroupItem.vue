@@ -10,35 +10,47 @@ import {
   useForwardProps,
 } from "reka-ui"
 
-defineOptions({ name: "SRadioGroupItem" })
+import { createReusableTemplate } from "@vueuse/core"
+import { DisplayContent } from "../../lib/display.js"
+import type { DisplayAble } from "../../lib/display-able.js"
 
-const props = defineProps<RadioGroupItemProps & { class?: HTMLAttributes["class"] }>()
+defineOptions({ name: "SRadioGroupItem", inheritAttrs: false })
+const [DefineControl, Control] = createReusableTemplate()
 
-const delegatedProps = reactiveOmit(props, "class")
+const props = defineProps<RadioGroupItemProps & { label?: DisplayAble; class?: HTMLAttributes["class"] }>()
+
+const delegatedProps = reactiveOmit(props, "class", "label")
 
 const forwardedProps = useForwardProps(delegatedProps)
 </script>
 
 <template>
-  <RadioGroupItem
-    data-sv-ui
-    data-slot="radio-group-item"
-    v-bind="forwardedProps"
-    :class="
-      cn(
-        'sv:border-input sv:text-primary sv:focus-visible:border-ring sv:focus-visible:ring-ring/50 sv:aria-invalid:ring-destructive/20 sv:dark:aria-invalid:ring-destructive/40 sv:aria-invalid:border-destructive sv:dark:bg-input/30 sv:aspect-square sv:size-4 sv:shrink-0 sv:rounded-full sv:border sv:shadow-xs sv:transition-[color,box-shadow] sv:outline-none sv:focus-visible:ring-3 sv:disabled:cursor-not-allowed sv:disabled:opacity-50',
-        props.class,
-      )
-    "
-  >
-    <RadioGroupIndicator
+  <DefineControl>
+    <RadioGroupItem
       data-sv-ui
-      data-slot="radio-group-indicator"
-      class="sv:relative sv:flex sv:items-center sv:justify-center"
+      data-slot="radio-group-item"
+      v-bind="{ ...$attrs, ...forwardedProps }"
+      :class="
+        cn(
+          'sv:border-input sv:text-primary sv:focus-visible:border-ring sv:focus-visible:ring-ring/50 sv:aria-invalid:ring-destructive/20 sv:dark:aria-invalid:ring-destructive/40 sv:aria-invalid:border-destructive sv:dark:bg-input/30 sv:aspect-square sv:size-4 sv:shrink-0 sv:rounded-full sv:border sv:shadow-xs sv:transition-[color,box-shadow] sv:outline-none sv:focus-visible:ring-3 sv:disabled:cursor-not-allowed sv:disabled:opacity-50',
+          props.class,
+        )
+      "
     >
-      <slot>
-        <CircleIcon data-sv-ui class="sv:fill-primary sv:absolute sv:top-1/2 sv:left-1/2 sv:size-2 sv:-translate-x-1/2 sv:-translate-y-1/2" />
-      </slot>
-    </RadioGroupIndicator>
-  </RadioGroupItem>
+      <RadioGroupIndicator
+        data-sv-ui
+        data-slot="radio-group-indicator"
+        class="sv:relative sv:flex sv:items-center sv:justify-center"
+      >
+        <slot name="indicator" :value="value">
+          <CircleIcon data-sv-ui class="sv:fill-primary sv:absolute sv:top-1/2 sv:left-1/2 sv:size-2 sv:-translate-x-1/2 sv:-translate-y-1/2" />
+        </slot>
+      </RadioGroupIndicator>
+    </RadioGroupItem>
+  </DefineControl>
+  <label v-if="label != null || $slots.label || $slots.default" class="sv:flex sv:items-center sv:gap-2">
+    <Control />
+    <span><slot name="label" :value="value"><slot :value="value"><DisplayContent :value="label" /></slot></slot></span>
+  </label>
+  <Control v-else />
 </template>

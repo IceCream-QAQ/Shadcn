@@ -35,28 +35,25 @@ const hasHeader = () => has("header", "title", "description", "actions")
       )
     "
   >
-    <template v-if="hasHeader() || has('content', 'footer')">
-      <CardHeader v-if="hasHeader()">
-        <slot v-if="has('header')" name="header"><ContentOutlet :content="header" /></slot>
-        <template v-else>
-          <CardTitle v-if="has('title')">
-            <slot name="title"><ContentOutlet :content="title" /></slot>
-          </CardTitle>
-          <CardDescription v-if="has('description')">
-            <slot name="description"><ContentOutlet :content="description" /></slot>
-          </CardDescription>
-        </template>
-        <CardAction v-if="has('actions')">
-          <slot name="actions"><ContentOutlet :content="actions" /></slot>
-        </CardAction>
-      </CardHeader>
-      <CardContent v-if="$slots.default || has('content')">
-        <slot name="content"><slot><ContentOutlet :content="content" /></slot></slot>
-      </CardContent>
-      <CardFooter v-if="has('footer')">
-        <slot name="footer"><ContentOutlet :content="footer" /></slot>
-      </CardFooter>
-    </template>
-    <slot v-else />
+    <CardHeader v-if="hasHeader()">
+      <slot v-if="has('header')" name="header"><ContentOutlet :content="header" /></slot>
+      <template v-else>
+        <CardTitle v-if="has('title')">
+          <slot name="title"><ContentOutlet :content="title" /></slot>
+        </CardTitle>
+        <CardDescription v-if="has('description')">
+          <slot name="description"><ContentOutlet :content="description" /></slot>
+        </CardDescription>
+      </template>
+      <CardAction v-if="has('actions')">
+        <slot name="actions"><ContentOutlet :content="actions" /></slot>
+      </CardAction>
+    </CardHeader>
+    <CardContent v-if="$slots.default || has('content')">
+      <slot name="content"><slot><ContentOutlet :content="content" /></slot></slot>
+    </CardContent>
+    <CardFooter v-if="has('footer')">
+      <slot name="footer"><ContentOutlet :content="footer" /></slot>
+    </CardFooter>
   </div>
 </template>

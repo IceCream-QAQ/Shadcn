@@ -25,10 +25,8 @@ const props = defineProps<{
     :class="cn(alertVariants({ variant }), props.class)"
     role="alert"
   >
-    <slot>
-      <slot name="icon"><ContentOutlet :content="icon" /></slot>
-      <AlertTitle v-if="$slots.title || title != null"><slot name="title"><ContentOutlet :content="title" /></slot></AlertTitle>
-      <AlertDescription v-if="$slots.description || description != null"><slot name="description"><ContentOutlet :content="description" /></slot></AlertDescription>
-    </slot>
+    <slot name="icon"><ContentOutlet :content="icon" /></slot>
+    <AlertTitle v-if="$slots.title || title != null"><slot name="title"><ContentOutlet :content="title" /></slot></AlertTitle>
+    <AlertDescription v-if="$slots.description || $slots.default || description != null"><slot name="description"><slot><ContentOutlet :content="description" /></slot></slot></AlertDescription>
   </div>
 </template>

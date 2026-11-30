@@ -1,5 +1,5 @@
 <template>
-  <s-scroll-area type="always" role="region" aria-label="项目文件" class="files">
+  <s-scroll-area type="always" scrollbars="both" role="region" aria-label="项目文件" class="files">
     <ul>
       <li v-for="file in files" :key="file">{{ file }}</li>
     </ul>

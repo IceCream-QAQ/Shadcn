@@ -1,7 +1,7 @@
 <template>
   <s-form class="sv:grid sv:gap-4" @submit="values => saved = String(values.name)">
-    <s-form-field name="name" label="显示名称" description="成员会在评论旁看到这个名称。" :rules="validateName">
-      <template #default="{ componentField }"><s-input v-bind="componentField" autocomplete="nickname" /></template>
+    <s-form-field name="name" label="显示名称" description="成员会在评论旁看到这个名称。" validate-on-input :rules="validateName">
+      <template #control="{ componentField }"><s-input v-bind="componentField" autocomplete="nickname" /></template>
       <template #error="{ message }">{{ message }}</template>
     </s-form-field>
     <s-button type="submit">保存名称</s-button>

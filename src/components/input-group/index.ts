@@ -2,11 +2,6 @@ import type { VariantProps } from "class-variance-authority"
 import { cva } from "class-variance-authority"
 
 export { default as SInputGroup, default as InputGroup } from "./InputGroup.vue"
-export { default as SInputGroupAddon, default as InputGroupAddon } from "./InputGroupAddon.vue"
-export { default as SInputGroupButton, default as InputGroupButton } from "./InputGroupButton.vue"
-export { default as SInputGroupInput, default as InputGroupInput } from "./InputGroupInput.vue"
-export { default as SInputGroupText, default as InputGroupText } from "./InputGroupText.vue"
-export { default as SInputGroupTextarea, default as InputGroupTextarea } from "./InputGroupTextarea.vue"
 
 export const inputGroupAddonVariants = cva(
   "sv:text-muted-foreground sv:flex sv:h-auto sv:cursor-text sv:items-center sv:justify-center sv:gap-2 sv:py-1.5 sv:text-sm sv:font-medium sv:select-none sv:[&>svg:not([class*='size-'])]:size-4 sv:[&>kbd]:rounded-[calc(var(--sv-radius)-5px)] sv:group-data-[disabled=true]/input-group:opacity-50",

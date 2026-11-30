@@ -1,12 +1,8 @@
-import { defineComponent, useId } from "vue"
-import { SLabel } from "@icecreamqaq/shadcn/label"
+import { defineComponent } from "vue"
 import { SRadioGroup, SRadioGroupItem } from "@icecreamqaq/shadcn/radio-group"
 
 export default defineComponent({
-  components: { SLabel, SRadioGroup, SRadioGroupItem },
-  setup() {
-    return { id: useId() }
-  },
+  components: { SRadioGroup, SRadioGroupItem },
   data() {
     return {
       frequency: "weekly",

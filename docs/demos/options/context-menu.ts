@@ -1,13 +1,8 @@
 import { defineComponent } from 'vue'
-import {
-  SContextMenu,
-  SContextMenuContent,
-  SContextMenuItem,
-  SContextMenuTrigger,
-} from '@icecreamqaq/shadcn/context-menu'
+import { SContextMenu, SMenuItem } from '@icecreamqaq/shadcn/context-menu'
 
 export default defineComponent({
-  components: { SContextMenu, SContextMenuContent, SContextMenuItem, SContextMenuTrigger },
+  components: { SContextMenu, SMenuItem },
   data() {
     return { favorite: false }
   },

@@ -2,14 +2,7 @@ import type { VariantProps } from "class-variance-authority"
 import { cva } from "class-variance-authority"
 
 export { default as SAttachment, default as Attachment } from "./Attachment.vue"
-export { default as SAttachmentAction, default as AttachmentAction } from "./AttachmentAction.vue"
-export { default as SAttachmentActions, default as AttachmentActions } from "./AttachmentActions.vue"
-export { default as SAttachmentContent, default as AttachmentContent } from "./AttachmentContent.vue"
-export { default as SAttachmentDescription, default as AttachmentDescription } from "./AttachmentDescription.vue"
 export { default as SAttachmentGroup, default as AttachmentGroup } from "./AttachmentGroup.vue"
-export { default as SAttachmentMedia, default as AttachmentMedia } from "./AttachmentMedia.vue"
-export { default as SAttachmentTitle, default as AttachmentTitle } from "./AttachmentTitle.vue"
-export { default as SAttachmentTrigger, default as AttachmentTrigger } from "./AttachmentTrigger.vue"
 
 export const attachmentVariants = cva(
   "sv:rounded-xl sv:w-fit sv:focus-within:ring-1 sv:focus-within:ring-ring/50 sv:group/attachment sv:relative sv:flex sv:max-w-full sv:min-w-0 sv:shrink-0 sv:flex-wrap sv:border sv:bg-card sv:text-card-foreground sv:transition-colors sv:has-[>a,>button]:hover:bg-muted/50 sv:data-[state=error]:border-destructive/30 sv:data-[state=idle]:border-dashed",

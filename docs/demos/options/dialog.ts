@@ -1,32 +1,11 @@
 import { defineComponent, useId } from 'vue'
 import { SButton } from '@icecreamqaq/shadcn/button'
-import {
-  SDialog,
-  SDialogClose,
-  SDialogContent,
-  SDialogDescription,
-  SDialogFooter,
-  SDialogHeader,
-  SDialogTitle,
-  SDialogTrigger,
-} from '@icecreamqaq/shadcn/dialog'
+import { SDialog } from '@icecreamqaq/shadcn/dialog'
 import { SInput } from '@icecreamqaq/shadcn/input'
 import { SLabel } from '@icecreamqaq/shadcn/label'
 
 export default defineComponent({
-  components: {
-    SButton,
-    SDialog,
-    SDialogClose,
-    SDialogContent,
-    SDialogDescription,
-    SDialogFooter,
-    SDialogHeader,
-    SDialogTitle,
-    SDialogTrigger,
-    SInput,
-    SLabel,
-  },
+  components: { SButton, SDialog, SInput, SLabel },
   setup() {
     return { inputId: useId() }
   },

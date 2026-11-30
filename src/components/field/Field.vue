@@ -1,9 +1,11 @@
 <script setup lang="ts">
-import { cloneVNode, Comment, Fragment, h, Text, useId, type HTMLAttributes, type VNode } from "vue"
+import { cloneVNode, Comment, computed, Fragment, h, Text, useId, type HTMLAttributes, type VNode } from "vue"
 import { renderContent, useHasContent, type RenderContent } from "../../lib/render-content.js"
 import FieldLabel from "./FieldLabel.vue"
+import FieldContent from "./FieldContent.vue"
 import FieldDescription from "./FieldDescription.vue"
 import FieldError from "./FieldError.vue"
+import type { FieldControlAttributes } from "./types.js"
 import type { FieldVariants } from "./index.js"
 import { cn } from "../../lib/cn.js"
 import { fieldVariants } from "./index.js"
@@ -15,48 +17,56 @@ const props = defineProps<{
   controlId?: string
   label?: RenderContent
   description?: RenderContent
+  errors?: readonly (string | { message?: string } | undefined)[]
   error?: RenderContent
   orientation?: FieldVariants["orientation"]
 }>()
 const slots = defineSlots<{
   default?(): VNode[]
+  control?(scope: { controlProps: FieldControlAttributes }): VNode[]
   label?(): VNode[]
   description?(): VNode[]
   error?(): VNode[]
 }>()
 const has = useHasContent(props)
 const generatedId = useId()
+const messages = computed(() => {
+  const text = (props.errors ?? []).map(error => typeof error === "string" ? error : error?.message)
+  return [...new Set(text.filter((message): message is string => !!message))]
+})
+const hasError = () => has("error") || messages.value.length > 0
 
 function flatten(nodes: VNode[]): VNode[] {
   return nodes.flatMap(node => node.type === Fragment && Array.isArray(node.children) ? flatten(node.children as VNode[]) : [node])
 }
 
 // Resolve the label and control from the same render, including user-supplied IDs during SSR.
-function Content({ children }: { children: VNode[] }) {
+function Content() {
+  const children = slots.control ? [] : slots.default?.() ?? []
   const label = has("label")
   const description = has("description")
-  const invalid = has("error")
-  if (!label && !description && !invalid && !props.controlId) return [null, children, null, null]
+  const invalid = hasError()
+  if (!label && !description && !invalid && !props.controlId && !slots.control) return [null, children, null, null]
 
   const nodes = flatten(children)
   const index = nodes.findIndex(node => node.type !== Comment && node.type !== Text)
   const control = nodes[index]
   const inputProps = control?.props?.inputProps ?? control?.props?.["input-props"]
   const id = inputProps?.id || control?.props?.id || props.controlId || generatedId
-  if (control) {
-    const describedBy = [control.props?.["aria-describedby"], description && id + "-description", invalid && id + "-error"].filter(Boolean).join(" ")
-    nodes[index] = cloneVNode(control, {
-      id,
-      "aria-describedby": describedBy || undefined,
-      "aria-invalid": invalid || control.props?.["aria-invalid"],
-    })
+  const descriptions = [control?.props?.["aria-describedby"], description && id + "-description", invalid && id + "-error"].filter(Boolean)
+  const bindings = {
+    id, "aria-describedby": [...new Set(descriptions.join(" ").split(/\s+/).filter(Boolean))].join(" ") || undefined,
+    "aria-invalid": invalid || control?.props?.["aria-invalid"],
   }
-  return [
-    label ? h(FieldLabel, { for: id }, () => slots.label?.() ?? renderContent(props.label, {})) : null,
-    nodes,
+  if (control) nodes[index] = cloneVNode(control, bindings)
+  const title = label ? h(FieldLabel, { for: id }, () => slots.label?.() ?? renderContent(props.label, {})) : null
+  const body = () => [
+    slots.control ? slots.control({ controlProps: bindings }) : nodes,
     description ? h(FieldDescription, { id: id + "-description" }, () => slots.description?.() ?? renderContent(props.description, {})) : null,
-    invalid ? h(FieldError, { id: id + "-error" }, () => slots.error?.() ?? renderContent(props.error, {})) : null,
+    invalid ? h(FieldError, { id: id + "-error", errors: messages.value },
+      has("error") ? () => slots.error?.() ?? renderContent(props.error, {}) : undefined) : null,
   ]
+  return [title, props.orientation && props.orientation !== "vertical" ? h(FieldContent, null, body) : body()]
 }
 </script>
 
@@ -66,12 +76,12 @@ function Content({ children }: { children: VNode[] }) {
     role="group"
     data-slot="field"
     :data-orientation="orientation"
-    :data-invalid="has('error') || undefined"
+    :data-invalid="hasError() || undefined"
     :class="cn(
       fieldVariants({ orientation }),
       props.class,
     )"
   >
-    <Content :children="slots.default?.() ?? []" />
+    <Content />
   </div>
 </template>

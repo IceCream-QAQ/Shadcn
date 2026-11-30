@@ -7,12 +7,14 @@ import { useControllableState } from "../../lib/controllable.js"
 import { useForwardPropsEmits } from "reka-ui"
 import { OTPInput } from "vue-input-otp"
 
+import { inputCellGroups } from "../../lib/input-cell-groups.js"
+import InputOTPSeparator from "./InputOTPSeparator.vue"
 import InputOTPGroup from "./InputOTPGroup.vue"
 import InputOTPSlot from "./InputOTPSlot.vue"
 
 defineOptions({ name: "SInputOtp" })
 
-const props = defineProps<OTPInputProps & { modelValue?: string; class?: HTMLAttributes["class"] }>()
+const props = defineProps<OTPInputProps & { groups?: readonly number[]; modelValue?: string; class?: HTMLAttributes["class"] }>()
 
 const emits = defineEmits<OTPInputEmits & { (e: "update:modelValue", value: string): void }>()
 const model = useControllableState<string>(() => props.modelValue, () => props.defaultValue ?? "", value => emits("update:modelValue", value))
@@ -27,7 +29,7 @@ function setValue(value: string | undefined) {
   })
 }
 
-const delegatedProps = reactiveOmit(props, "class", "modelValue")
+const delegatedProps = reactiveOmit(props, "class", "groups", "modelValue")
 
 const forwarded = useForwardPropsEmits(delegatedProps, emits)
 </script>
@@ -42,12 +44,15 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits)
     data-slot="input-otp"
     class="sv:disabled:cursor-not-allowed"
   >
-    <slot v-bind="slotProps">
+    <template v-for="(indices, groupIndex) in inputCellGroups(slotProps.slots.length, groups)" :key="indices[0]">
+      <InputOTPSeparator v-if="groupIndex">
+        <template v-if="$slots.separator" #default><slot name="separator" :index="groupIndex" /></template>
+      </InputOTPSeparator>
       <InputOTPGroup>
-        <InputOTPSlot v-for="(cell, index) in slotProps.slots" :key="index" :index="index">
-          <template v-if="$slots.cell" #default><slot name="cell" :index="index" v-bind="cell" /></template>
+        <InputOTPSlot v-for="index in indices" :key="index" :index="index">
+          <template v-if="$slots.cell" #default><slot name="cell" :index="index" v-bind="slotProps.slots[index]" /></template>
         </InputOTPSlot>
       </InputOTPGroup>
-    </slot>
+    </template>
   </OTPInput>
 </template>

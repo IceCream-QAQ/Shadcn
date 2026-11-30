@@ -27,27 +27,24 @@ const has = useHasContent(props)
 
 <template>
   <DialogRoot v-slot="scope" data-sv-ui data-slot="sheet" v-bind="forwarded">
-    <template v-if="$slots.trigger || contentProps || has('content', 'title', 'description', 'footer')">
-      <SheetTrigger v-if="$slots.trigger" as-child>
-        <slot name="trigger" v-bind="scope" />
-      </SheetTrigger>
-      <SheetContent v-bind="contentProps">
-        <SheetHeader v-if="has('title', 'description')">
-          <SheetTitle v-if="has('title')">
-            <slot name="title" v-bind="scope"><ContentOutlet :content="title" :scope="scope" /></slot>
-          </SheetTitle>
-          <SheetDescription v-if="has('description')">
-            <slot name="description" v-bind="scope"><ContentOutlet :content="description" :scope="scope" /></slot>
-          </SheetDescription>
-        </SheetHeader>
-        <slot name="content" v-bind="scope">
-          <slot v-bind="scope"><ContentOutlet :content="content" :scope="scope" /></slot>
-        </slot>
-        <SheetFooter v-if="has('footer')">
-          <slot name="footer" v-bind="scope"><ContentOutlet :content="footer" :scope="scope" /></slot>
-        </SheetFooter>
-      </SheetContent>
-    </template>
-    <slot v-else v-bind="scope" />
+    <SheetTrigger v-if="$slots.trigger" as-child>
+      <slot name="trigger" v-bind="scope" />
+    </SheetTrigger>
+    <SheetContent v-bind="contentProps">
+      <SheetHeader v-if="has('title', 'description')">
+        <SheetTitle v-if="has('title')">
+          <slot name="title" v-bind="scope"><ContentOutlet :content="title" :scope="scope" /></slot>
+        </SheetTitle>
+        <SheetDescription v-if="has('description')">
+          <slot name="description" v-bind="scope"><ContentOutlet :content="description" :scope="scope" /></slot>
+        </SheetDescription>
+      </SheetHeader>
+      <slot name="content" v-bind="scope">
+        <slot v-bind="scope"><ContentOutlet :content="content" :scope="scope" /></slot>
+      </slot>
+      <SheetFooter v-if="has('footer')">
+        <slot name="footer" v-bind="scope"><ContentOutlet :content="footer" :scope="scope" /></slot>
+      </SheetFooter>
+    </SheetContent>
   </DialogRoot>
 </template>

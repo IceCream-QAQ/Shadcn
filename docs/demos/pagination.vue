@@ -2,8 +2,10 @@
   <div class="pages">
     <output>第 {{ (page - 1) * pageSize + 1 }}–{{ Math.min(page * pageSize, total) }} 条，共 {{ total }} 条</output>
     <s-pagination v-model:page="page" :total="total" :items-per-page="pageSize" :sibling-count="0" show-edges>
+      <template #first>首页</template>
       <template #prev>上一页</template>
       <template #next>下一页</template>
+      <template #last>末页</template>
     </s-pagination>
   </div>
 </template>

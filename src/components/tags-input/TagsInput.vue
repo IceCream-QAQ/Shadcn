@@ -12,14 +12,20 @@ import { useArrayInputModel } from "../../lib/controllable.js"
 import { inputAttributes } from "../../lib/input-attributes.js"
 
 defineOptions({ name: "STagsInput", inheritAttrs: false })
+type Tag = NonNullable<TagsInputRootProps["modelValue"]>[number]
 
-const props = defineProps<TagsInputRootProps & { class?: HTMLAttributes["class"]; inputProps?: InputHTMLAttributes }>()
+const props = defineProps<TagsInputRootProps & { class?: HTMLAttributes["class"]; inputProps?: InputHTMLAttributes; removeLabel?: string | ((scope: { value: Tag; index: number }) => string) }>()
 const emits = defineEmits<TagsInputRootEmits>()
 
 const { value: model, update } = useArrayInputModel(
   () => props.modelValue, () => props.defaultValue, value => emits("update:modelValue", value),
 )
-const delegatedProps = reactiveOmit(props, "class", "inputProps", "modelValue", "defaultValue")
+function deleteLabel(value: Tag, index: number) {
+  if (typeof props.removeLabel === "function") return props.removeLabel({ value, index })
+  return props.removeLabel ?? (typeof value === "string" || props.displayValue ? "Remove " + (props.displayValue?.(value) ?? value) : undefined)
+}
+
+const delegatedProps = reactiveOmit(props, "class", "inputProps", "removeLabel", "modelValue", "defaultValue")
 
 const forwarded = useForwardPropsEmits(delegatedProps, emits)
 </script>
@@ -27,20 +33,20 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits)
 <template>
   <TagsInputRoot
     data-sv-ui
-    v-slot="slotProps" v-bind="{ ...forwarded, ...($slots.default ? $attrs : inputAttributes($attrs, 'group')), modelValue: model, 'onUpdate:modelValue': update }" :class="cn(
+    v-slot="slotProps" v-bind="{ ...forwarded, ...inputAttributes($attrs, 'group'), modelValue: model, 'onUpdate:modelValue': update }" :class="cn(
       'sv:flex sv:flex-wrap sv:gap-2 sv:items-center sv:rounded-md sv:border sv:border-input sv:bg-background sv:px-2 sv:py-1 sv:text-sm sv:shadow-xs sv:transition-[color,box-shadow] sv:outline-none',
       'sv:focus-within:border-ring sv:focus-within:ring-ring/50 sv:focus-within:ring-3',
       'sv:aria-invalid:ring-destructive/20 sv:dark:aria-invalid:ring-destructive/40 sv:aria-invalid:border-destructive',
       props.class)"
   >
-    <slot v-bind="slotProps">
-      <TagsInputItem v-for="(value, index) in slotProps.modelValue" :key="index" :value="value">
-        <TagsInputItemText>
-          <template v-if="$slots.tag" #default><slot name="tag" :value="value" :index="index" /></template>
-        </TagsInputItemText>
-        <TagsInputItemDelete />
-      </TagsInputItem>
-      <TagsInputInput v-bind="inputAttributes($attrs, 'control', inputProps)" />
-    </slot>
+    <TagsInputItem v-for="(value, index) in slotProps.modelValue" :key="index" :value="value">
+      <TagsInputItemText>
+        <template v-if="$slots.tag" #default><slot name="tag" :value="value" :index="index" /></template>
+      </TagsInputItemText>
+      <TagsInputItemDelete :aria-label="deleteLabel(value, index)">
+        <template v-if="$slots.remove" #default><slot name="remove" :value="value" :index="index" /></template>
+      </TagsInputItemDelete>
+    </TagsInputItem>
+    <TagsInputInput v-bind="inputAttributes($attrs, 'control', inputProps)" />
   </TagsInputRoot>
 </template>

@@ -1,5 +1,8 @@
 import { Fragment, h, isVNode, type VNode, type VNodeChild } from "vue"
 import { renderContent, type RenderContent } from "../../lib/render-content.js"
+import type { DisplayAble } from "../../lib/display-able.js"
+import { DisplayContent } from "../../lib/display.js"
+import TableFooter from "./TableFooter.vue"
 import TableColumn from "./TableColumn.vue"
 import TableHeader from "./TableHeader.vue"
 import TableHead from "./TableHead.vue"
@@ -11,7 +14,7 @@ import TableEmpty from "./TableEmpty.vue"
 export interface TableColumnOptions<Row = Record<string, any>> {
   prop?: Extract<keyof Row, string>
   key?: string
-  label?: string
+  label?: DisplayAble
   children?: readonly TableColumnOptions<Row>[]
   sortable?: boolean
   accessor?: (row: Row) => unknown
@@ -26,7 +29,11 @@ export interface TableCellScope<Row> {
 }
 export interface TableHeaderScope<Row> { column: TableColumnOptions<Row> }
 export interface TableSort { key: string; order: "asc" | "desc" }
+export interface TableCellSpan { rowspan?: number; colspan?: number }
+export interface TableFooterScope<Row> { rows: readonly Row[]; columnCount: number }
 export interface TableDataProps<Row> {
+  caption?: DisplayAble
+  cellSpan?: (scope: TableCellScope<Row>) => TableCellSpan | undefined
   data?: readonly Row[]
   columns?: readonly TableColumnOptions<Row>[]
   rowKey?: Extract<keyof Row, string> | ((row: Row) => PropertyKey)
@@ -38,6 +45,8 @@ export interface TableSlots<Row> {
   default?: () => VNodeChild
   cell?: (scope: TableCellScope<Row>) => VNodeChild
   header?: (scope: TableHeaderScope<Row>) => VNodeChild
+  caption?: () => VNodeChild
+  footer?: (scope: TableFooterScope<Row>) => VNodeChild
   empty?: () => VNodeChild
 }
 
@@ -47,14 +56,16 @@ function declaredColumns<Row>(children: VNodeChild): TableColumnOptions<Row>[] {
   if (children.type === Fragment) return declaredColumns<Row>(children.children as VNodeChild)
   if (children.type !== TableColumn) return []
   const props = children.props ?? {}
-  const slots = children.children as { default?: TableSlots<Row>["cell"]; header?: TableSlots<Row>["header"]; columns?: () => VNodeChild } | null
+  const slots = children.children as { default?: TableSlots<Row>["cell"]; header?: TableSlots<Row>["header"]; label?: TableSlots<Row>["header"]; cell?: TableSlots<Row>["cell"]; columns?: () => VNodeChild } | null
+  const cell = slots?.cell ?? slots?.default
+  const header = slots?.header ?? slots?.label
   return [{
     ...props,
     key: props.key === undefined ? undefined : String(props.key),
     children: slots?.columns ? declaredColumns<Row>(slots.columns()) : props.children,
     sortable: props.sortable === "" || props.sortable,
-    renderCell: slots?.default ?? props.renderCell ?? props["render-cell"],
-    renderHeader: slots?.header ?? props.renderHeader ?? props["render-header"],
+    renderCell: cell ? (scope: TableCellScope<Row>) => cell(scope) : props.renderCell ?? props["render-cell"],
+    renderHeader: header ? (scope: TableHeaderScope<Row>) => header(scope) : props.renderHeader ?? props["render-header"],
   }]
 }
 
@@ -84,8 +95,8 @@ function columnLayout<Row>(columns: readonly TableColumnOptions<Row>[]) {
 }
 
 // Collect declarations during render, including v-if and v-for fragments. Order is identical in SSR and in the browser.
-export function tableSections<Row>(props: TableDataProps<Row>, slots: TableSlots<Row>, sort: TableSort | null, setSort: (next: TableSort | null) => void): VNode[] {
-  const { levels, leaves } = columnLayout([...props.columns ?? [], ...declaredColumns<Row>(slots.default?.())])
+export function tableSections<Row>(props: TableDataProps<Row>, slots: TableSlots<Row>, sort: TableSort | null, setSort: (next: TableSort | null) => void, declarations: VNodeChild): VNode[] {
+  const { levels, leaves } = columnLayout([...props.columns ?? [], ...declaredColumns<Row>(declarations)])
   let rows = props.data ?? []
   const orderBy = leaves.find(({ column, key }) => column.sortable && key === sort?.key)?.column
   if (orderBy && sort) {
@@ -97,7 +108,7 @@ export function tableSections<Row>(props: TableDataProps<Row>, slots: TableSlots
     const order = sort?.key === key ? sort.order : undefined
     const scope = { column }
     const content = column.renderHeader != null ? renderContent(column.renderHeader, scope)
-      : slots.header?.(scope) ?? column.label ?? column.prop ?? ""
+      : slots.header?.(scope) ?? h(DisplayContent, { value: column.label ?? column.prop ?? "" })
     const toggle = () => setSort(order === "desc" ? null : { key, order: order === "asc" ? "desc" : "asc" })
     return h(TableHead, {
       key, scope: group ? "colgroup" : "col", colspan: group ? span : undefined,
@@ -110,7 +121,9 @@ export function tableSections<Row>(props: TableDataProps<Row>, slots: TableSlots
     return h(TableRow, { key }, () => leaves.map(({ column, key }) => {
       const value = cellValue(column, row)
       const scope = { row, rowIndex, column, value }
-      return h(TableCell, { key }, () => column.renderCell != null
+      const span = props.cellSpan?.(scope)
+      if (span?.rowspan === 0 || span?.colspan === 0) return null
+      return h(TableCell, { key, ...span }, () => column.renderCell != null
         ? renderContent(column.renderCell, scope) : slots.cell?.(scope) ?? String(value ?? ""))
     }))
   }
@@ -118,5 +131,6 @@ export function tableSections<Row>(props: TableDataProps<Row>, slots: TableSlots
     h(TableHeader, null, () => levels.map((level, depth) => h(TableRow, { key: depth }, () => level.map(cell => header(cell, depth))))),
     h(TableBody, null, () => rows.length ? rows.map(rowView) : h(TableEmpty, { colspan: Math.max(1, leaves.length) }, () =>
       slots.empty?.() ?? renderContent(props.empty ?? "No results.", {}))),
+    ...(slots.footer ? [h(TableFooter, null, () => slots.footer?.({ rows, columnCount: leaves.length }))] : []),
   ]
 }

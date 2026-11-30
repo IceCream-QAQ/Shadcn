@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import type { HTMLAttributes } from "vue"
 import { CheckIcon } from "@lucide/vue"
+import type { QuestionnaireChoiceScope } from "./useQuestionnaire.js"
+import type { DisplayAble } from "../../lib/display-able.js"
+import { DisplayContent } from "../../lib/display.js"
+import QuestionnaireChoiceDescription from "./QuestionnaireChoiceDescription.vue"
 import { cn } from "../../lib/cn.js"
 import { computed, onBeforeUnmount, ref, useId, watch } from "vue"
 import { getAnswerKeyShortcuts, injectQuestionnaireItemContext } from "./useQuestionnaire.js"
@@ -10,6 +14,8 @@ defineOptions({ name: "SQuestionnaireChoice" })
 const props = withDefaults(defineProps<{
   /** Controlled checked state. Use with `v-model:checked`. */
   checked?: boolean
+  label?: DisplayAble
+  description?: DisplayAble
   class?: HTMLAttributes["class"]
   /** Checks the choice on mount and after a native form reset. */
   defaultChecked?: boolean
@@ -24,6 +30,11 @@ const props = withDefaults(defineProps<{
   disabled: false,
 })
 
+defineSlots<{
+  default?(scope: QuestionnaireChoiceScope): any
+  label?(scope: QuestionnaireChoiceScope): any
+  description?(scope: Pick<QuestionnaireChoiceScope, "value" | "checked">): any
+}>()
 const emits = defineEmits<{
   "change": [event: Event]
   "update:checked": [checked: boolean]
@@ -46,7 +57,7 @@ const checked = computed(() => {
   // A skipped item clears every answer, including controlled ones.
   return item.status.value === "skipped" ? false : props.checked!
 })
-const type = computed(() => (item.multiple.value ? "checkbox" : "radio"))
+const type = computed<QuestionnaireChoiceScope["type"]>(() => (item.multiple.value ? "checkbox" : "radio"))
 const shortcut = computed(() =>
   item.shortcutByChoiceValue.value?.get(props.value)
   ?? item.shortcutByAnswerId.value.get(answerId)
@@ -194,7 +205,12 @@ onBeforeUnmount(() => {
       data-slot="questionnaire-choice-label"
       class="sv:gap-1 sv:flex sv:min-w-0 sv:flex-1 sv:flex-col sv:leading-snug"
     >
-      <slot :checked="checked" :disabled="disabled" :shortcut="shortcut" :type="type" />
+      <slot name="label" :value="value" :checked="checked" :disabled="disabled" :shortcut="shortcut" :type="type">
+        <slot :value="value" :checked="checked" :disabled="disabled" :shortcut="shortcut" :type="type"><DisplayContent :value="label ?? value" /></slot>
+      </slot>
+      <QuestionnaireChoiceDescription v-if="$slots.description || description != null">
+        <slot name="description" :value="value" :checked="checked"><DisplayContent :value="description" /></slot>
+      </QuestionnaireChoiceDescription>
     </span>
     <span
       data-sv-ui

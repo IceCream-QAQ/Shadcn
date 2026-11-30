@@ -5,7 +5,8 @@ export default {
     exportName: 'SChartContainer', label: '图表',
     description: '为图表系列提供颜色、图例和提示信息。示例把一组工作日访问量绘制成柱状图。',
     api: [
-      ['SChartLegendContent.#item / SChartTooltipContent.#item', '作用域插槽', '图例项接收 seriesKey、config。提示项还接收 value、color。也可传 render-item。'],
+      ["legend / #legend / #legend-item", "boolean、top、bottom / 插槽", "legend 显示内置图例。#legend 接收整个 config，#legend-item 接收 seriesKey 和当前系列的 config。legend-props 可配置图标与渲染器。"],
+      ["s-chart-tooltip-content.#item", "{ seriesKey, config, value, color }", "定制提示框每个系列的数据。"],
       ['SChartContainer.config', 'ChartConfig', '必填。以系列标识为键，配置标签以及固定颜色 color 或分主题颜色 theme。'],
       ['SChartContainer.cursor', 'boolean', '启用后，将十字指示线的线宽设为 1px。'],
       ['SChartContainer.default', '{ id, config }', '默认插槽提供当前容器的标识和系列配置，可放入 Unovis 图表。'],
@@ -25,11 +26,12 @@ export default {
     exportName: 'STable', label: '表格',
     description: '以原生表格结构展示记录。宽表格可以在组件的外层容器中横向滚动。',
     api: [
-      ['STable.data / columns', 'Row[] / TableColumnOptions<Row>[]', '也可用 STableColumn 的 prop、label 和作用域插槽声明列。'],
-      ['STable.sort / defaultSort', 'TableSort | null', '可排序列通过 v-model:sort 绑定排序，内部排序保留原数组。'],
-      ['STableHead / STableCell', 'th / td', '在 STableRow 中分别渲染表头和数据单元格。'],
-      ['STableCaption.default', 'slot', '填写表格说明，默认显示在表格下方。'],
-      ['STableEmpty.colspan', 'number', '空状态行的跨度，默认值为 1。可设为当前显示的列数。'],
+      ["STable.data / columns", "Row[]、TableColumnOptions<Row>[]", "传入行数据，使用 columns 或 s-table-column 定义列。通过列的 children 或 #columns 生成多级表头。"],
+      ["STableColumn.prop / label / sortable", "数据键、DisplayAble、boolean", "label 支持同名插槽，也可以使用 #header。sortable 生成可通过键盘操作的排序按钮。"],
+      ["STableColumn.#cell / #default", "{ row, rowIndex, column, value }", "定制这一列的单元格。表格级 #cell 和 #header 可统一定制所有列。"],
+      ["STable.sort / defaultSort", "TableSort | null", "使用 v-model:sort 控制排序，排序在行数据的副本上进行。"],
+      ["STable.caption / #caption / #empty", "DisplayAble、插槽", "设置表格说明和空状态。#footer 接收排序后的 rows 和 columnCount，可放置原生 tr、th、td。"],
+      ["STable.cellSpan", "(scope) => { rowspan?, colspan? }", "数据模式下指定跨度，返回 0 的单元格会跳过。手写布局可在 Table 默认插槽中使用原生 thead、tbody 和 tfoot。"],
     ],
   },
   'data-table': {
@@ -56,9 +58,8 @@ export default {
     description: '通过图片或姓名首字标识用户。图片资源尚未加载时，可以显示回退内容。',
     api: [
       ['SAvatar.src / alt / #fallback', '图片属性、插槽', '设置头像链接和替代文本。加载中或加载失败时显示 fallback 属性或插槽。'],
-      ['SAvatarImage.src', 'string', '必填的头像地址。用 alt 描述需要朗读的图片内容。'],
-      ['SAvatarFallback.delayMs', 'number', '延迟显示回退内容的毫秒数，可减少快速加载图片时的闪动。'],
-      ['SAvatarFallback.default', 'slot', '放置用户姓名首字、缩写或图标。'],
+      ["imageProps / @loading-status-change", "图片属性 / 事件", "向图片传入 referrerPolicy、crossOrigin 等属性，并监听加载状态。"],
+      ["delayMs", "number", "延迟显示回退内容的毫秒数，可减少快速加载时的闪动。"],
     ],
   },
   badge: {
@@ -77,7 +78,7 @@ export default {
       ['title / description', 'RenderContent', '设置标题与说明，也可使用 #title 和 #description。标题渲染为 h3。'],
       ['#actions / #footer', 'slot', '分别放置标题旁的操作和卡片底部内容，也可传入同名渲染属性。'],
       ['#header', 'slot', '自定义头部标题和说明，右侧仍可放置 #actions。也接受 header 属性。'],
-      ['#content', 'slot', '设置正文。使用标题或页脚等快捷区域时，默认插槽也会作为正文。'],
+      ['#content', 'slot', '设置正文。默认插槽也会作为正文。'],
     ],
   },
   carousel: {
@@ -87,7 +88,9 @@ export default {
       ['SCarousel.orientation', '"horizontal" | "vertical"', '默认为 horizontal。垂直模式使用上下方向键切换。'],
       ['SCarousel.opts', 'Embla 选项', '传入 loop、align 等轮播选项。'],
       ['SCarousel.@init-api', '(api: CarouselApi) => void', '挂载并初始化后获取 Embla 实例。'],
-      ['SCarouselContent.default', 'slot', '每个独立页面使用一个 SCarouselItem。'],
+      ['items / s-carousel-item', 'PanelItem[] / 子组件', '每个条目形成一个幻灯片。默认插槽放内容，数据写法可在根组件用 #item 定制。'],
+      ['index / defaultIndex', 'number', '受控或非受控的当前索引，从零开始。'],
+      ['#prev / #next / controls', '插槽 / boolean', '更换前后按钮内容，或隐藏内置按钮。'],
     ],
     note: '前后按钮默认定位在内容区两侧，示例的外部宽度为两个按钮预留了空间。',
   },
@@ -96,7 +99,7 @@ export default {
     description: '没有记录时，用图标和文字说明当前状态，并给用户一个可执行的操作。',
     api: [
       ['title / description', 'RenderContent', '提供空状态标题与说明，分别支持 #title 和 #description。'],
-      ['#icon', 'slot', '放置提示图标，也可以直接传入 icon 属性。'],
+      ['#icon / mediaVariant', '插槽 / 外观', '放置提示图标，也可传入 icon 属性。media-variant="icon" 会给图标加上背景。'],
       ['#action', 'slot', '放置创建、重试等操作，也接受 action 渲染属性。'],
     ],
   },
@@ -114,10 +117,10 @@ export default {
   },
   kbd: {
     exportName: 'SKbd', label: '按键',
-    description: '用键帽样式展示快捷键，SKbdGroup 可以把一组连续按键放在一起。',
+    description: '用键帽显示单个按键，或通过 keys 展示组合快捷键。',
     api: [
       ['SKbd.default', 'slot', '单个按键的名称、符号或图标，渲染为原生 kbd。'],
-      ['SKbdGroup.default', 'slot', '组合多个 SKbd 并设置键与键之间的间距。'],
+      ["keys / #key / #separator", "DisplayAble[] / 插槽", "keys 按顺序绘制组合键，separator 属性或 #separator 插槽可更换连接符。"],
     ],
     note: '实际快捷键由应用的键盘事件处理逻辑绑定。',
   },
@@ -160,13 +163,13 @@ export default {
   },
   bubble: {
     exportName: 'SBubble', label: '消息气泡',
-    description: '按照发送方区分气泡的对齐方式和外观，连续气泡可放入一个 SBubbleGroup。',
+    description: '按照发送方区分气泡的对齐方式和外观，可单独显示回应。',
     api: [
       ['SBubble.default / #reactions', 'slot', '直接写入气泡正文。用 reactions-side 和 reactions-align 调整回应区。'],
       ['SBubble.align', '"start" | "end"', '默认为 start。end 可以在纵向布局中将气泡靠末端排列。'],
       ['SBubble.variant', 'BubbleVariants["variant"]', '支持 default、secondary、muted、tinted、outline、ghost 和 destructive。'],
-      ['SBubbleContent.as', 'PrimitiveProps["as"]', '默认使用 div。需要可点击气泡时可以改用 button。'],
-      ['SBubbleReactions.side', '"top" | "bottom"', '将回应置于气泡上方或下方，默认 bottom。'],
+      ["as / asChild", "PrimitiveProps", "在气泡根指定渲染元素，默认插槽承载正文。"],
+      ["reactionsSide / reactionsAlign", "位置", "设置回应区域的上下位置和对齐方式。"],
     ],
   },
   'code-block': {
@@ -174,9 +177,10 @@ export default {
     description: '并排展示文件名和复制按钮，支持行号、换行以及逐行渲染。',
     api: [
       ['SCodeBlock.#header / #title / #actions / #footer', 'slot', '可用 title 设置文件名，#actions 放复制按钮，#header 可自定义整个标题栏。'],
-      ['SCodeBlockContent.lineNumbers', 'boolean', '默认为 false。开启后，纯文本插槽会自动按行拆分。'],
-      ['SCodeBlockContent.startLine', 'number', '首行行号，默认为 1。'],
-      ['SCodeBlockContent.wrap', 'boolean', '允许长行折行，默认为 false。'],
+      ["code / lines / #line / #token", "string / CodeBlockLineInput[] / 插槽", "code 提供原始代码；lines 可传文本、含 variant 的行或高亮 token 序列，可逐行、逐 token 定制。"],
+      ["lineNumbers", "boolean", "开启后显示行号。"],
+      ["startLine", "number", "首行行号，默认为 1。"],
+      ["wrap", "boolean", "允许长行折行。"],
       ['SCodeBlockCopyButton.value', 'string', '必填。传入需要复制的原始代码。'],
     ],
   },
@@ -186,8 +190,6 @@ export default {
     api: [
       ['SMarker.default / #icon', 'slot', '默认插槽显示分组说明，装饰图标放入 #icon。'],
       ['SMarker.variant', '"default" | "separator" | "border"', 'separator 在文字两侧添加分隔线，border 为整行添加下边框。'],
-      ['SMarkerContent.default', 'slot', '显示分组的文字标签，可放置链接。'],
-      ['SMarkerIcon.default', 'slot', '放置装饰图标，图标容器对辅助技术隐藏。'],
     ],
   },
   message: {
@@ -196,30 +198,31 @@ export default {
     api: [
       ['SMessage.#avatar / #header / #footer', 'slot', '分别放置头像、发送者信息与时间。默认插槽中的正文使用消息内容布局。'],
       ['SMessage.align', '"start" | "end"', '控制消息对齐，默认为 start。'],
-      ['SMessageContent.default', 'slot', '纵向放置 SMessageHeader、正文和 SMessageFooter。'],
-      ['SMessageAvatar.default', 'slot', '容纳头像内容，可以组合 SAvatar 和 SAvatarFallback。'],
     ],
   },
   'message-scroller': {
     exportName: 'SMessageScroller', label: '消息滚动区',
     description: '在限定高度内浏览连续消息。到达列表末尾时，可自动跟随新消息。',
     api: [
-      ['SMessageScrollerProvider.autoScroll', 'boolean', '默认为 false。启用后，在列表末尾跟随新增内容。向上阅读时保留当前位置。'],
-      ['SMessageScrollerProvider.defaultScrollPosition', '"start" | "end" | "last-anchor"', '选择首次滚动位置，默认 end。'],
+      ["autoScroll / v-model:scroll-position", "boolean / 滚动位置", "在末尾跟随新增消息。可控制滚动位置或设置 default-scroll-position。"],
+      ["viewportProps / contentProps", "对象", "可向内部视口、消息列表设置 class 和无障碍属性。preserve-scroll-on-prepend 默认开启。"],
+      ["showScrollButton / #controls", "boolean / 插槽", "启用内置跳转按钮，或从插槽取 scrollToStart、scrollToEnd、scrollToMessage 和 scrollable。"],
       ['SMessageScrollerItem.messageId', 'string', '标识消息，供定位和可见性查询使用。'],
       ['SMessageScrollerButton.direction', '"start" | "end"', '决定跳到列表开头还是末尾，默认 end。'],
     ],
-    note: '将视口、内容和跳转按钮放在同一个 SMessageScrollerProvider 内，并给外层滚动区域设置高度。',
+    note: '给滚动区设置高度即可使用。按钮位于滚动区外时，用同一个 MessageScrollerProvider 包裹两者，并在 Provider 上绑定滚动状态。',
   },
   questionnaire: {
     exportName: 'SQuestionnaire', label: '分步问卷',
     description: '用具名问题收集选择或文本回答，可逐步导航、标记必填项并提交表单。',
     api: [
-      ['SQuestionnaire.items', 'readonly QuestionnaireItemDefinition[]', '按名称定义题目顺序，可为题目指定选项顺序。'],
-      ['SQuestionnaire.v-model:item', 'string', '双向绑定当前题目的 name。'],
-      ['SQuestionnaireItem.name', 'string', '必填。既是题目标识，也是表单提交中的字段名。'],
-      ['SQuestionnaireItem.required', 'boolean', '启用后，当前题必须回答才能继续。'],
-      ['SQuestionnaire.@submit', '(event: Event) => void', '验证通过后触发，用 FormData 从原生表单读取答案。'],
+      ["SQuestionnaire.items / default", "题目数组、声明式题目", "可配置 items 或直接放 s-questionnaire-item，根组件自动安排进度和操作按钮。"],
+      ["SQuestionnaire.v-model:item / defaultItem", "string", "按题目 name 控制或初始化当前题。shortcuts 可选 letters 或 numbers。"],
+      ["SQuestionnaireItem.title / description / error", "DisplayAble、同名插槽", "设置题目、说明和错误信息。name 是表单字段名，required 阻止未回答时前进。"],
+      ["SQuestionnaireItem.choices / #input", "选项数组、输入插槽", "可直接声明 s-questionnaire-choice 或 s-questionnaire-input。纯文本题可直接用 inputProps。给含选项的题目同时传入 inputProps 会追加自由输入答案；需要多个输入或特定顺序时可显式声明。"],
+      ["SQuestionnaireChoice.label / description", "DisplayAble、同名插槽", "默认插槽也可作为选项标签。v-model:checked 和 default-checked 可控制或初始化该答案。"],
+      ["SQuestionnaire.#progress / #actions", "作用域插槽", "提供 current、total、first、last、canSkip 和 previous()、next()、skip()、submit()。可单独用 previous-label、next-label、skip-label、submit-label 属性或同名插槽改写按钮。"],
+      ["SQuestionnaire.@submit", "(event: Event) => void", "通过校验后用 FormData 从原生表单读取答案，多选题按同一 name 提交多个值。"],
     ],
   },
   trace: {
@@ -228,9 +231,8 @@ export default {
     api: [
       ['STraceLine.#icon / #title / #description', 'slot', '按行定制图标、标题和附注，可用同名属性传文本或渲染函数。'],
       ['STraceLine.status', '"running" | "error" | "pending"', '为进行中、失败或等待中的步骤设置外观，普通完成行可省略。'],
-      ['STraceCollapsible.v-model:open', 'boolean', '双向绑定详细记录的展开状态。'],
-      ['STraceCollapsibleTrigger.default', 'slot', '通常承载 STraceLine，点击后切换同组的折叠内容。'],
-      ['STraceDescription.default', 'slot', '显示耗时、结果数量等简短的步骤信息。'],
+      ["s-trace-line.open / defaultOpen", "boolean", "通过 v-model:open 控制详情或使用 default-open 指定初始状态。"],
+      ["s-trace-line.details / #details", "RenderContent / { open }", "提供详情即生成可操作的展开按钮和内容区。多行共享的折叠区域可使用 Collapsible。"],
     ],
   },
   typography: {

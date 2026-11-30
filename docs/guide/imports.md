@@ -4,7 +4,7 @@
 
 ## 组件命名空间
 
-组件使用 `S` 前缀。文档示例在脚本中导入 `SInput`，在模板中使用 `<s-input>`。复合名称遵循同一规则，例如 `SDialogContent` 对应 `<s-dialog-content>`，`SInputOtp` 对应 `<s-input-otp>`。
+组件使用 `S` 前缀。文档示例在脚本中导入 `SInput`，在模板中使用 `<s-input>`。复合名称遵循同一规则，例如 `STabPane` 对应 `<s-tab-pane>`，`SInputOtp` 对应 `<s-input-otp>`。
 
 <api-style-code>
 <template #composition>
@@ -38,7 +38,7 @@ createApp(App).use(ShadcnVue).mount('#app')
 
 ```ts
 import { SButton, type ButtonVariants } from '@icecreamqaq/shadcn/button'
-import { SDialog, SDialogContent, SDialogTitle } from '@icecreamqaq/shadcn'
+import { SDialog, STabs, STabPane } from '@icecreamqaq/shadcn'
 
 const variant: ButtonVariants['variant'] = 'outline'
 ```
@@ -62,7 +62,7 @@ const variant: ButtonVariants['variant'] = 'outline'
 </template>
 </api-style-code>
 
-在 `as-child` 触发器中放置单个可交互元素，属性、事件和键盘焦点就会传递到该元素。完整示例见[对话框](/components/dialog)和[下拉菜单](/components/dropdown-menu)。
+在 `#trigger` 插槽中放置单个可交互元素，属性、事件和键盘焦点就会传递到该元素。完整示例见[对话框](/components/dialog)和[下拉菜单](/components/dropdown-menu)。
 
 ## 通知入口
 

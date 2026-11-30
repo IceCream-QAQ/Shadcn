@@ -94,13 +94,13 @@ test("Card and Item render their requested regions and honor slot precedence", a
   expect(item).not.toContain("unused")
 })
 
-test("manual presentation layouts and an as-child Item retain their original structure", async () => {
+test("root slots render a single section for each region and as-child preserves the link", async () => {
   const html = await render(() => h("main", [
-    h(ui.SAttachment, null, () => [h(ui.SAttachmentContent, null, () => h(ui.SAttachmentTitle, null, () => "Manual file")), h(ui.SAttachmentTrigger)]),
-    h(ui.SCard, null, () => [h(ui.SCardHeader, null, () => "Manual header"), h(ui.SCardContent, null, () => "Manual body")]),
-    h(ui.SItem, { asChild: true, title: "File index" }, () => h("a", { href: "/files" }, [h(ui.SItemContent, null, () => "Manual item")])),
+    h(ui.SAttachment, { title: "Manual file", previewable: true }),
+    h(ui.SCard, null, { header: () => "Manual header", default: () => "Manual body" }),
+    h(ui.SItem, { asChild: true, title: "File index" }, () => h("a", { href: "/files" }, "Manual item")),
   ]))
-  for (const region of ["attachment-content", "attachment-trigger", "card-header", "card-content", "item-content"]) {
+  for (const region of ["attachment-content", "attachment-trigger", "card-header", "card-content"]) {
     expect(html.split(`data-slot="${region}"`).length - 1).toBe(1)
   }
   expect(html).toMatch(/<a\b(?=[^>]*href="\/files")(?=[^>]*data-slot="item")(?=[^>]*title="File index")[^>]*>/)
@@ -108,7 +108,7 @@ test("manual presentation layouts and an as-child Item retain their original str
 })
 
 test("grouped selects and nested table columns support both registration styles", async () => {
-  const options: ui.SelectEntry[] = [{ label: "Regions", options: [{ value: 0, label: "North" }] }]
+  const options = [{ label: "Regions", options: [{ value: 0, label: "North" }] }] satisfies ui.SelectEntry[]
   const columns: ui.TableColumnOptions<{ id: number; name: string }>[] = [
     { label: "Details", children: [{ prop: "id", label: "ID" }, { prop: "name", label: "Name" }] },
   ]
@@ -132,7 +132,7 @@ test("Select and Menu show initial data during SSR and preserve numeric zero", a
   for (const fragment of ["Zero", "Leaf", "Declared", 'aria-expanded="true"', 'aria-current="page"']) expect(html).toContain(fragment)
 })
 
-test("message layouts style plain content and keep explicit parts single, including fragments", async () => {
+test("message layouts style text, fragments and rich slots once", async () => {
   const html = await render(() => h("main", [
     h(ui.SMessage, { header: "Unused" }, {
       header: () => "Lin", avatar: () => h(ui.SAvatar, { fallback: "L" }),
@@ -151,10 +151,10 @@ test("message layouts style plain content and keep explicit parts single, includ
   expect(html.match(/data-slot="code-block-line"/g)).toHaveLength(2)
 
   const manual = await render(() => h("main", [
-    h(ui.SMessage, null, () => h(Fragment, null, [h(ui.SMessageAvatar), h(ui.SMessageContent)])),
-    h(ui.SBubble, null, () => h(Fragment, null, [h(ui.SBubbleContent, { as: "button" }, () => "Reply")])),
-    h(ui.SMarker, null, () => [h(ui.SMarkerIcon), h(ui.SMarkerContent)]),
-    h(ui.SCodeBlock, null, () => [h(ui.SCodeBlockHeader), h(ui.SCodeBlockContent)]),
+    h(ui.SMessage, null, { avatar: () => h("i", "Avatar"), default: () => h(Fragment, null, [h("p", "Body")]) }),
+    h(ui.SBubble, null, () => h(Fragment, null, [h("button", "Reply")])),
+    h(ui.SMarker, { icon: h("i", "Icon") }, () => "Marker"),
+    h(ui.SCodeBlock, { code: "Content" }, { header: () => "Header" }),
     h(ui.SBubble, { asChild: true }, () => h("a", { href: "#reply" }, "Link")),
   ]))
   for (const name of ["message-content", "bubble-content", "marker-content", "code-block-content"])
@@ -179,8 +179,9 @@ test("calendar day, chart items and generated pagination expose render scopes", 
     item: ({ seriesKey, value }: { seriesKey: string; value: number }) => h("b", seriesKey + " " + value),
   }))
   expect(chart).toContain("<b>visits 0</b>")
-  const legend = await render(() => h(ui.SChartContainer, { config: { visits: { color: "red" }, saves: { color: "blue" } } }, () =>
-    h(ui.SChartLegendContent, { nameKey: "series" }, { item: ({ seriesKey }: { seriesKey: string }) => h("i", seriesKey) })))
+  const legend = await render(() => h(ui.SChartContainer, { legend: true, legendProps: { nameKey: "series" }, config: { visits: { color: "red" }, saves: { color: "blue" } } }, {
+    "legend-item": ({ seriesKey }: { seriesKey: string }) => h("i", seriesKey),
+  }))
   for (const key of ["visits", "saves"]) expect(legend).toContain("<i>" + key + "</i>")
   const pages = await render(() => h(ui.SPagination, { total: 30, itemsPerPage: 10, defaultPage: 2 }, {
     page: ({ page, active }: { page: number; active: boolean }) => h("b", (active ? "*" : "") + page),

@@ -5,7 +5,7 @@ import type { HTMLAttributes } from "vue"
 import { ChevronRightIcon } from "@lucide/vue"
 import { reactiveOmit } from "@vueuse/core"
 import { cn } from "../../lib/cn.js"
-import { CollapsibleTrigger } from "../collapsible/index.js"
+import CollapsibleTrigger from "../collapsible/CollapsibleTrigger.vue"
 import TraceIcon from "./TraceIcon.vue"
 
 defineOptions({ name: "STraceCollapsibleTrigger" })

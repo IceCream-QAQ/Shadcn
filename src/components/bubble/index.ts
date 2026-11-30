@@ -2,9 +2,6 @@ import type { VariantProps } from "class-variance-authority"
 import { cva } from "class-variance-authority"
 
 export { default as SBubble, default as Bubble } from "./Bubble.vue"
-export { default as SBubbleContent, default as BubbleContent } from "./BubbleContent.vue"
-export { default as SBubbleGroup, default as BubbleGroup } from "./BubbleGroup.vue"
-export { default as SBubbleReactions, default as BubbleReactions } from "./BubbleReactions.vue"
 
 export const bubbleVariants = cva(
   "sv:gap-1 sv:data-[align=end]:self-end sv:max-w-[80%] sv:data-[variant=ghost]:max-w-full sv:group-data-[align=end]/message:self-end sv:group/bubble sv:relative sv:flex sv:w-fit sv:min-w-0 sv:flex-col",

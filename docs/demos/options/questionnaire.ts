@@ -1,22 +1,9 @@
 import { defineComponent } from 'vue'
-import {
-  SQuestionnaire, SQuestionnaireActions, SQuestionnaireChoice, SQuestionnaireChoices,
-  SQuestionnaireError, SQuestionnaireInput, SQuestionnaireItem, SQuestionnaireNext,
-  SQuestionnairePrevious, SQuestionnaireSubmit, SQuestionnaireTitle,
-} from '@icecreamqaq/shadcn/questionnaire'
+import { SQuestionnaire, SQuestionnaireChoice, SQuestionnaireItem } from '@icecreamqaq/shadcn/questionnaire'
 
 export default defineComponent({
-  components: {
-    SQuestionnaire, SQuestionnaireActions, SQuestionnaireChoice, SQuestionnaireChoices,
-    SQuestionnaireError, SQuestionnaireInput, SQuestionnaireItem, SQuestionnaireNext,
-    SQuestionnairePrevious, SQuestionnaireSubmit, SQuestionnaireTitle,
-  },
-  data() {
-    return {
-      items: [{ name: 'channel', required: true }, { name: 'comment' }],
-      result: '',
-    }
-  },
+  components: { SQuestionnaire, SQuestionnaireChoice, SQuestionnaireItem },
+  data() { return { result: '' } },
   methods: {
     submit(event: Event) {
       if (!(event.target instanceof HTMLFormElement)) return
