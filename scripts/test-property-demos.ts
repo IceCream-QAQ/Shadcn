@@ -196,8 +196,10 @@ export async function checkPropertyInteractions(page: Page, base: string) {
   }
   assert.equal(await page.locator(".property-source").count(),1)
   await page.context().grantPermissions(["clipboard-read","clipboard-write"],{origin:new URL(base).origin})
+  const expectedSource = await type.locator("pre code").innerText()
   await type.getByRole("button",{name:"复制源码"}).click()
-  assert.equal(await page.evaluate(() => navigator.clipboard.readText()), await type.locator("pre code").innerText())
+  await type.getByRole("button",{name:"已复制",exact:true}).waitFor()
+  await page.waitForFunction(async expected => (await navigator.clipboard.readText()) === expected, expectedSource)
   await page.goto(new URL("components/radio-group.html#prop-radio-button-name",base).href)
   await page.locator("tr#prop-radio-button-name").waitFor({state:"visible"})
 
