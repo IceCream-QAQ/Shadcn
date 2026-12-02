@@ -1,43 +1,84 @@
 <script setup lang="ts">
 import type { SwitchRootEmits, SwitchRootProps } from "reka-ui"
-import type { HTMLAttributes } from "vue"
+import { computed, useId, useSlots, type HTMLAttributes } from "vue"
 import { reactiveOmit } from "@vueuse/core"
 import { cn } from "../../lib/cn.js"
+import { activateControlLabel } from "../../lib/control-label.js"
+import { useControllableState } from "../../lib/controllable.js"
+import type { DisplayAble } from "../../lib/display-able.js"
+import { DisplayContent } from "../../lib/display.js"
+import Label from "../label/Label.vue"
 import {
+  Slot,
   SwitchRoot,
   SwitchThumb,
-  useForwardPropsEmits,
+  useForwardExpose,
+  useForwardProps,
 } from "reka-ui"
 
-defineOptions({ name: "SSwitch" })
+defineOptions({ name: "SSwitch", inheritAttrs: false })
+const props = withDefaults(defineProps<Omit<SwitchRootProps, "modelValue" | "defaultValue"> & {
+  modelValue?: boolean | null
+  defaultValue?: boolean
+  label?: DisplayAble
+  leftLabel?: DisplayAble | null
+  class?: HTMLAttributes["class"]
+}>(), {
+  modelValue: undefined,
+  defaultValue: undefined,
+  trueValue: true,
+  falseValue: false,
+})
+const emit = defineEmits<SwitchRootEmits>()
+const slots = useSlots()
+const hasLeftLabel = () => !!slots["left-label"] || (props.leftLabel != null && props.leftLabel !== "")
+const hasRightLabel = () => props.label != null || !!slots.label || !!slots.default
+const hasLabels = () => hasLeftLabel() || hasRightLabel()
+const uid = `sv-switch-${useId()}`
+const leftLabelId = `${uid}-left-label`
+const labelId = `${uid}-label`
+const labelIds = () => [hasLeftLabel() && leftLabelId, hasRightLabel() && labelId].filter(Boolean).join(" ") || undefined
+const labelClass = computed(() => props.disabled ? "sv:cursor-not-allowed sv:opacity-50" : "sv:cursor-pointer")
+const model = useControllableState(() => props.modelValue, () => props.defaultValue ?? props.falseValue,
+  value => emit("update:modelValue", value ?? props.falseValue))
+const scope = computed(() => ({ modelValue: model.value, checked: model.value === props.trueValue }))
+const { forwardRef, currentElement } = useForwardExpose()
 
-const props = defineProps<SwitchRootProps & { class?: HTMLAttributes["class"] }>()
-
-const emits = defineEmits<SwitchRootEmits>()
-
-const delegatedProps = reactiveOmit(props, "class")
-
-const forwarded = useForwardPropsEmits(delegatedProps, emits)
+const forwarded = useForwardProps(reactiveOmit(props, "class", "label", "leftLabel", "modelValue", "defaultValue"))
 </script>
 
 <template>
-  <SwitchRoot
-    data-sv-ui
-    v-slot="slotProps"
-    data-sv-part="switch"
-    data-slot="switch"
-    v-bind="forwarded"
-    :class="cn(
-      'sv:peer sv:data-[state=checked]:bg-primary sv:data-[state=unchecked]:bg-input sv:focus-visible:border-ring sv:focus-visible:ring-ring/50 sv:dark:data-[state=unchecked]:bg-input/80 sv:inline-flex sv:h-[1.15rem] sv:w-8 sv:shrink-0 sv:items-center sv:rounded-full sv:border sv:border-transparent sv:shadow-xs sv:transition-all sv:outline-none sv:focus-visible:ring-3 sv:disabled:cursor-not-allowed sv:disabled:opacity-50',
-      props.class,
-    )"
+  <component
+    :is="hasLabels() ? 'span' : Slot"
+    v-bind="hasLabels() ? { 'data-sv-ui': '', class: 'sv:inline-flex sv:items-center sv:gap-2' } : {}"
   >
-    <SwitchThumb
+    <Label v-if="hasLeftLabel()" :id="leftLabelId" :for="id ?? uid" data-slot="switch-left-label" :class="labelClass" @click="activateControlLabel($event, currentElement, disabled)">
+      <slot name="left-label" v-bind="scope"><DisplayContent v-if="leftLabel != null" :value="leftLabel" /></slot>
+    </Label>
+    <SwitchRoot
+      :ref="forwardRef"
       data-sv-ui
-      data-slot="switch-thumb"
-      :class="cn('sv:bg-background sv:dark:data-[state=unchecked]:bg-foreground sv:dark:data-[state=checked]:bg-primary-foreground sv:pointer-events-none sv:block sv:size-4 sv:rounded-full sv:ring-0 sv:transition-transform sv:data-[state=checked]:translate-x-[calc(100%-2px)] sv:data-[state=unchecked]:translate-x-0')"
+      v-slot="slotProps"
+      data-sv-part="switch"
+      data-slot="switch"
+      v-bind="{ ...$attrs, ...forwarded, 'aria-labelledby': $attrs['aria-labelledby'] || ($attrs['aria-label'] ? undefined : labelIds()) }"
+      :id="id ?? (hasLabels() ? uid : undefined)"
+      v-model="model"
+      :class="cn(
+        'sv:peer sv:data-[state=checked]:bg-primary sv:data-[state=unchecked]:bg-input sv:focus-visible:border-ring sv:focus-visible:ring-ring/50 sv:dark:data-[state=unchecked]:bg-input/80 sv:inline-flex sv:h-[1.15rem] sv:w-8 sv:shrink-0 sv:items-center sv:rounded-full sv:border sv:border-transparent sv:shadow-xs sv:transition-all sv:outline-none sv:focus-visible:ring-3 sv:disabled:cursor-not-allowed sv:disabled:opacity-50',
+        props.class,
+      )"
     >
-      <slot name="thumb" v-bind="slotProps" />
-    </SwitchThumb>
-  </SwitchRoot>
+      <SwitchThumb
+        data-sv-ui
+        data-slot="switch-thumb"
+        :class="cn('sv:bg-background sv:dark:data-[state=unchecked]:bg-foreground sv:dark:data-[state=checked]:bg-primary-foreground sv:pointer-events-none sv:block sv:size-4 sv:rounded-full sv:ring-0 sv:transition-transform sv:data-[state=checked]:translate-x-[calc(100%-2px)] sv:data-[state=unchecked]:translate-x-0')"
+      >
+        <slot name="thumb" v-bind="slotProps" />
+      </SwitchThumb>
+    </SwitchRoot>
+    <Label v-if="hasRightLabel()" :id="labelId" :for="id ?? uid" data-slot="switch-label" :class="labelClass" @click="activateControlLabel($event, currentElement, disabled)">
+      <slot name="label" v-bind="scope"><slot v-bind="scope"><DisplayContent :value="label" /></slot></slot>
+    </Label>
+  </component>
 </template>

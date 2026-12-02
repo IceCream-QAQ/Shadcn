@@ -59,11 +59,14 @@ async function installConsumer() {
     'import type { GlobalComponents } from "vue"',
     'import type { Component, VNode } from "vue"',
     'import type {} from "@icecreamqaq/shadcn/plugin"',
-    'import { SButton, SChartContainer, SInput, Button, type ButtonVariants, type DisplayAble, type ValueAble } from "@icecreamqaq/shadcn"',
+    'import { SButton, SChartContainer, SInput, STextarea, Button, type ButtonVariants, type DisplayAble, type ValueAble } from "@icecreamqaq/shadcn"',
     'import { SButton as SubpathButton } from "@icecreamqaq/shadcn/button"',
+    'import { SRadioButton, SRadioGroup } from "@icecreamqaq/shadcn/radio-group"',
+    'import { SCheckboxButton, SCheckboxGroup } from "@icecreamqaq/shadcn/checkbox-group"',
+    'import { SCheckboxGroup as CheckboxFamilyGroup } from "@icecreamqaq/shadcn/checkbox"',
     'import type { OptionLabel, SOption, SOptionGroup } from "@icecreamqaq/shadcn/select"',
     'type Assert<T extends true> = T',
-    'type PrivateLayouts = "SAttachmentTrigger" | "SCardFooter" | "SFormControl" | "SPinInputSlot" | "SMessageScrollerViewport"',
+    'type PrivateLayouts = "SAttachmentTrigger" | "SCardFooter" | "SFormControl" | "SPinInputSlot" | "SMessageScrollerViewport" | "SInputGroup"',
     'type ClosedGlobalSurface = Assert<Extract<PrivateLayouts, keyof GlobalComponents> extends never ? true : false>',
     'type ClosedRootSurface = Assert<Extract<PrivateLayouts, keyof typeof import("@icecreamqaq/shadcn")> extends never ? true : false>',
     'type ClosedFieldSurface = Assert<"SFieldError" extends keyof typeof import("@icecreamqaq/shadcn/field") ? false : true>',
@@ -84,6 +87,21 @@ async function installConsumer() {
     'type Same = Assert<typeof SubpathButton extends typeof SButton ? true : false>',
     'type Legacy = Assert<typeof SButton extends typeof Button ? true : false>',
     'type GlobalInput = Assert<GlobalComponents["SInput"] extends typeof SInput ? true : false>',
+    'type CheckboxSubpaths = Assert<typeof CheckboxFamilyGroup extends typeof SCheckboxGroup ? true : false>',
+    'type GlobalChoiceButtons = Assert<{ SRadioButton: typeof SRadioButton; SCheckboxButton: typeof SCheckboxButton; SCheckboxGroup: typeof SCheckboxGroup } extends Pick<GlobalComponents, "SRadioButton" | "SCheckboxButton" | "SCheckboxGroup"> ? true : false>',
+    'const periods: InstanceType<typeof SRadioGroup>["$props"] = { type: "button", modelValue: 0, options: [{ value: 0, label: async () => "Daily" }] }',
+    'type FieldProps = Parameters<typeof SCheckboxGroup<number>>[0]',
+    'const columns: FieldProps = { type: "button", modelValue: [0], options: [{ value: 0, label: "Name" }], "onUpdate:modelValue": (values: number[]) => values }',
+    '// @ts-expect-error A checkbox group takes an array of selected values.',
+    'const invalidColumns: FieldProps = { type: "button", modelValue: 1 }',
+    'type InputProps = InstanceType<typeof SInput>["$props"]',
+    'type TextareaProps = InstanceType<typeof STextarea>["$props"]',
+    'type RichPrefix = Assert<DisplayAble extends InputProps["prefix"] ? true : false>',
+    'type StrictAddon = Assert<42 extends TextareaProps["bottom"] ? false : true>',
+    'const inputProps: InputProps = { type: "number", min: 1, step: 2, prefix: async () => "USD" }',
+    'const textareaProps: TextareaProps = { rows: 3, maxlength: 120, top: "Memo", bottom: Promise.resolve("Count") }',
+    'type TextareaControl = Parameters<NonNullable<InstanceType<typeof STextarea>["$slots"]["control"]>>[0]',
+    'type TypedControl = Assert<TextareaControl["controlProps"]["modelValue"] extends string | number ? true : false>',
     'type ChartSlot = InstanceType<typeof SChartContainer>["$slots"]["default"]',
     'type ChartSlotId = Assert<Parameters<ChartSlot>[0]["id"] extends string ? true : false>',
     'type AcceptsOutline = Assert<"outline" extends ButtonVariants["variant"] ? true : false>',
@@ -99,6 +117,7 @@ async function installConsumer() {
     import { createSSRApp, h } from "vue"; import { renderToString } from "vue/server-renderer";
     import { SButton, Button } from "@icecreamqaq/shadcn"; import { SButton as Subpath } from "@icecreamqaq/shadcn/button";
     assert.equal(SButton, Subpath); assert.equal(SButton, Button);
+    await assert.rejects(import("@icecreamqaq/shadcn/input-group"), { code: "ERR_MODULE_NOT_FOUND" });
     assert.match(await renderToString(createSSRApp(() => h(SButton))), /sv:inline-flex/);`
   await $`node --input-type=module -e ${check}`.cwd(consumer).quiet()
   await $`bun run vite build`.cwd(consumer).quiet()

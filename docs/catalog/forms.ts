@@ -1,5 +1,11 @@
 import type { ComponentDoc } from "./types"
 
+const textAddons: ComponentDoc["api"] = [
+  ["prefix / suffix / top / bottom", "DisplayAble", "在编辑区的左、右、上、下放文字、组件或 VNode，也接受函数和 Promise。"],
+  ["#prefix / #suffix / #top / #bottom", "{ value, updateValue }", "同名插槽优先。点击附加文字可聚焦编辑区，插槽里的按钮可独立操作。"],
+  ["#control", "{ controlProps, value, updateValue }", "替换编辑器。将 controlProps 传给支持 v-model 的组件，或用 value 和 updateValue 自行绑定值。"],
+]
+
 export default {
   button: {
     exportName: "SButton", label: "按钮",
@@ -17,20 +23,23 @@ export default {
     description: "把缩放、翻页等紧密相关的操作并排或垂直排列，共用连续的外边框。",
     api: [
       ["SButtonGroup.orientation", '"horizontal" | "vertical"', "默认横向排列。垂直排列会相应调整子项的边框和圆角。"],
-      ["默认插槽", "插槽", "按钮、链接及 output 可按操作顺序直接放在组内。"],
+      ["默认插槽", "插槽", "按操作顺序放入按钮或链接。使用 outline 按钮可直接获得相连的边框。"],
       ["separated / #separator", "boolean / { index }", "自动在相邻内容间生成分隔线，方向随组切换。插槽可自定义分隔符。"],
     ],
-    note: "每个 SButton 独立处理点击和禁用状态。为整组设置 aria-label，可概括这些按钮共同控制的对象。",
+    note: "用 aria-label 为整组操作命名，每个按钮独立处理点击和禁用状态。缩放比例等操作结果可用组外的 output 展示。",
   },
   checkbox: {
     exportName: "SCheckbox", label: "复选框",
     description: "让用户勾选独立选项，也可使用部分选中状态表示列表中只有部分项目被勾选。",
     api: [
+      ["label", "DisplayAble | null", "复选框右侧的可点击标签。支持字符串、组件、VNode、VNode 数组，以及对应的函数和 Promise。"],
+      ["#label / 默认插槽", "{ checked, modelValue, state }", "标签优先使用 #label，其次是默认插槽，最后使用 label 属性。checked 表示完全选中，半选时 state 为 indeterminate。"],
       ["SCheckbox.v-model", 'boolean | "indeterminate" | null', "绑定选中状态。默认布尔含义为 true 选中、false 未选中。"],
       ["SCheckbox.defaultValue", 'boolean | "indeterminate"', "设置初始状态，适合让组件自行维护后续变更。"],
       ["SCheckbox.value", "AcceptableValue", "设置随原生表单提交的值，与 name 一起使用，默认值为 on。"],
-      ["SCheckbox.#default", "插槽", "自定义指示器内容，例如为部分选中状态绘制横线。"],
+      ["#indicator", "{ checked, modelValue, state }", "自定义选中或半选时方框内的图标。原来写在默认插槽中的勾选图标请移到这里。"],
     ],
+    note: "多个选项共用一个数组时使用 [CheckboxGroup](/components/checkbox-group)。它同时支持普通复选框和按钮外观。",
   },
   combobox: {
     exportName: "SCombobox", label: "可搜索选择框",
@@ -73,30 +82,24 @@ export default {
   },
   input: {
     exportName: "SInput", label: "单行输入框",
-    description: "输入邮箱、名称、搜索词等单行内容，保留浏览器原生输入行为。",
+    description: "输入单行文本，可在框内加入前缀、单位或操作按钮。原生属性和事件直接绑定到 input。",
     api: [
       ["SInput.v-model", "string | number", "绑定输入值，编辑时触发 update:modelValue。"],
       ["SInput.defaultValue", "string | number", "设置初始输入内容。"],
       ["SInput.type", "HTMLInputElement.type", "支持 email、search、password 等原生类型，默认按文本输入处理。"],
       ["SInput.aria-invalid", "boolean", "将校验结果传给辅助技术，并切换错误边框样式。"],
-    ],
-  },
-  "input-group": {
-    exportName: "SInputGroup", label: "组合输入框",
-    description: "将文本框与前缀、后缀或清除按钮组合到同一输入边框中。",
-    api: [
-      ["SInputGroup.#prefix / #suffix / #top / #bottom", "slot", "默认生成输入框，直接在根上绑定 v-model，input-props 透传给输入框。默认插槽可以替换控件。"],
-      ["multiline / inputProps", "boolean / 输入属性", "multiline 使用 textarea，rows、placeholder 等属性传给真实控件。"],
-      ["#control", "{ controlProps, value, updateValue }", "自定义控件时可以直接将 controlProps 绑定到支持 v-model 的组件。"],
-      ["#prefix / #suffix / #top / #bottom", "插槽", "放入文本、链接或按钮。点击附加区文字可聚焦输入框。"],
+      ...textAddons,
     ],
   },
   "input-otp": {
     exportName: "SInputOtp", label: "验证码输入框",
-    description: "用一个输入框接收整串验证码，并用独立格子呈现每一位字符。",
+    description: "用一个输入框接收整串验证码或 PIN，按格显示字符，可开启遮挡。",
     api: [
       ["SInputOtp.#cell", "{ index, char, isActive, … }", "按 maxlength 生成字符格。插槽定制格内字符，保留光标与完整验证码输入。"],
       ["SInputOtp.maxlength", "number", "必填。限制验证码的总字符数，示例中渲染六个格子。"],
+      ["SInputOtp.mask", "boolean", "默认 false。开启后原生输入框使用密码类型，已填格和 #cell 的 char 都显示 •，空格的 char 为 null。"],
+      ["v-model / default-value", "string", "绑定整串实际字符或设置初始值，保留前导零。@input 和 @complete 也接收实际字符串。"],
+      ["autocomplete", "string", "默认 one-time-code。固定 PIN 可显式设置 off，此设置独立于 mask。"],
       ["SInputOtp.pattern", "string", "设置允许的格式。与 numeric 输入模式配合时，可用 ^[0-9]*$ 限制为数字。"],
       ["groups / #separator", "readonly number[] / { index }", "如 [3, 3] 将六位验证码分段。#cell 里的 index 始终按完整验证码从零计数。"],
       ["SInputOtp.@input", "(value: string) => void", "每次有效输入时接收整串新值，可据此更新长度提示。"],
@@ -135,6 +138,7 @@ export default {
   "pin-input": {
     exportName: "SPinInput", label: "分格 PIN 输入",
     description: "将短代码拆为多个独立输入格，逐格移动焦点并支持遮挡字符。",
+    deprecated: "请改用 [InputOtp 的遮挡示例](/components/input-otp#masked-pin)。把 `length` 改为必填的 `maxlength`，将 `v-model`、`default-value` 和 `@complete` 的值从逐位数组改为整串字符串。可沿用 `mask`、`groups` 和 `#separator`。原先的数字模式请用 `inputmode=\"numeric\"` 配合 `pattern=\"^[0-9]*$\"`，原先的 `:otp=\"false\"` 对应 `autocomplete=\"off\"`。",
     api: [
       ["SPinInput.length / #cell", "number、{ index, char }", "默认生成四位输入框。#cell 装饰每位字符，mask 开启时 char 返回掩码。"],
       ["SPinInput.type", '"text" | "number"', "默认 text。文本模式绑定 string[]，数字模式绑定 (number | undefined)[]。"],
@@ -144,11 +148,27 @@ export default {
       ["SPinInput.@complete", "(value) => void", "所有已挂载的输入格都填好时触发，回传相应类型的数组。"],
     ],
   },
+  "checkbox-group": {
+    exportName: "SCheckboxGroup", label: "多选组",
+    description: "在表单中勾选多个值，支持普通复选框和连排的复选按钮。",
+    api: [
+      ["v-model / default-value", "数组", "绑定选中值数组，或用 default-value 设置非受控初值。取消最后一项时得到空数组。"],
+      ["type / options", '"checkbox" | "button" / 数组', "type 指定 options 的外观，默认 checkbox。每项提供唯一的字符串或数字 value、label，可设置 disabled。"],
+      ["默认插槽", "插槽", "直接放入 s-checkbox-button 声明按钮，或使用 s-checkbox 声明普通复选框。"],
+      ["#label / render-label", "{ item }", "定制 options 的标签，#label 优先。"],
+      ["s-checkbox-button.label / #label", "DisplayAble / 插槽", "单个按钮支持 label 属性、#label 和默认插槽。"],
+      ["roving-focus", "boolean", "默认用 Tab 逐项聚焦，用空格勾选。启用后可在组内用方向键移动焦点。"],
+      ["name / disabled / required", "原生表单设置", "为整组设置字段名、禁用状态或至少勾选一个值的校验。"],
+    ],
+  },
   "radio-group": {
     exportName: "SRadioGroup", label: "单选组",
     description: "同时展示若干互斥选项，用户选择一个值，其余选项保持可见。",
     api: [
       ["SRadioGroup.v-model", "AcceptableValue", "绑定选中项的值。"],
+      ["type / options", '"radio" | "button" / 数组', "type 指定 options 的外观，默认 radio。按钮单选再次点击当前项仍保持选中。"],
+      ["s-radio-button.value", "AcceptableValue", "在组内直接声明连排按钮。点击或使用方向键切换选中项。"],
+      ["s-radio-button.label / #label", "DisplayAble / 插槽", "使用 label 属性、#label 或默认插槽提供按钮文字与图标。数组写法在组上用 #label 或 render-label 定制。"],
       ["s-radio-group-item.label / #label", "DisplayAble / 插槽", "默认插槽或 #label 设置可点击标签，#indicator 定制选中图标。"],
       ["SRadioGroupItem.value", "AcceptableValue", "每个选项都需要能够与其他项区分的值。"],
       ["SRadioGroup.orientation", '"horizontal" | "vertical"', "指定组的方向，配合键盘方向键导航。"],
@@ -189,6 +209,10 @@ export default {
     exportName: "SSwitch", label: "开关",
     description: "立即启用或关闭一项设置，适合自动保存、提醒和可见性等二元选择。",
     api: [
+      ["label", "DisplayAble", "开关右侧显示可点击的标签。支持字符串、Vue 组件、VNode、VNode 数组及其函数或 Promise 形式。"],
+      ["#label / 默认插槽", "{ checked, modelValue }", "自定义标签时优先使用 #label，其次是默认插槽，最后使用 label 属性。点击标签与点击开关具有相同效果。"],
+      ["leftLabel", "DisplayAble | null", "在模板中使用 left-label 设置左侧标签。默认省略，传 null 也不占位。左右标签可分别设置，点击任一标签都能切换开关。"],
+      ["#left-label", "{ checked, modelValue }", "自定义左侧标签，优先于 leftLabel 属性。可单独使用，也可与右侧标签或默认插槽搭配。"],
       ["SSwitch.v-model", "boolean | null", "绑定当前开关，使用默认布尔值时 true 表示开启。"],
       ["SSwitch.defaultValue", "boolean", "设置非受控模式的初始开关状态。"],
       ["SSwitch.disabled", "boolean", "禁用切换，仍保留当前状态的外观。"],
@@ -208,19 +232,20 @@ export default {
   },
   textarea: {
     exportName: "STextarea", label: "多行输入框",
-    description: "编辑多行备注、摘要和说明，使用 v-model 读取当前文本。",
+    description: "编辑多行备注、摘要和说明，可在同一边框中放入工具栏和字数统计。原生属性和事件直接绑定到 textarea。",
     api: [
       ["STextarea.v-model", "string | number", "绑定当前值，输入时触发 update:modelValue。"],
       ["STextarea.defaultValue", "string | number", "提供初始内容。"],
       ["STextarea.rows", "number", "传递给原生 textarea，设置期望的文本行数。"],
       ["STextarea.maxlength", "number", "使用浏览器原生长度限制，可结合当前字符串长度显示计数。"],
+      ...textAddons,
     ],
   },
   toggle: {
     exportName: "SToggle", label: "切换按钮",
     description: "让单个工具按钮保留按下状态，适合加粗、斜体等可独立切换的操作。",
     api: [
-      ["SToggle.v-model", "boolean | null", "true 表示已按下，再次激活会取消。"],
+      ["SToggle.v-model", "boolean | null", "为 true 时按钮以主题主色填充，再次激活会取消。"],
       ["SToggle.variant", '"default" | "outline"', "默认使用 default，outline 增加边框。"],
       ["SToggle.size", '"default" | "sm" | "lg"', "控制按钮高度和内边距。"],
     ],
@@ -228,13 +253,16 @@ export default {
   "toggle-group": {
     exportName: "SToggleGroup", label: "切换按钮组",
     description: "以紧凑的一排按钮表达单选或多选，例如提醒日期、对齐方式或显示模式。",
+    exampleTitle: "多选模式",
     api: [
-      ["SToggleGroup.type", '"single" | "multiple"', "决定组内是单选还是多选。"],
-      ["SToggleGroup.v-model", "AcceptableValue | AcceptableValue[]", "单选模式使用单个值，多选模式使用数组。"],
+      ["SToggleGroup.type", '"single" | "multiple"', "single 最多选一项，选择其他项会自动取消原来的选择。multiple 可同时选中多项。"],
+      ["SToggleGroup.v-model", "AcceptableValue | AcceptableValue[] | undefined", "单选绑定一个值，再次点击已选项会清空为 undefined。多选绑定数组。"],
       ["s-toggle-group-item.label / #label", "DisplayAble / 插槽", "可用异步标签、组件或 VNode，默认插槽也可定制显示。"],
       ["SToggleGroupItem.value", "AcceptableValue", "记录到组模型中的标识。"],
-      ["SToggleGroup.spacing", "number", "使用组件库的间距刻度指定项目间隔，默认为 0。"],
+      ["SToggleGroup.orientation", '"horizontal" | "vertical"', "默认横排。纵排时，首项顶部和末项底部使用当前风格的圆角。"],
+      ["SToggleGroup.spacing", "number", "默认 0，按钮相连，仅保留整组外侧圆角。正值使用组件库的间距刻度，各按钮分别显示圆角。"],
     ],
+    note: "ToggleGroup 用于工具栏按下状态和可清空的单选筛选。表单字段可以使用 [RadioGroup 按钮单选](/components/radio-group#button-options) 或 [CheckboxGroup 按钮多选](/components/checkbox-group#button-options)。",
   },
   calendar: {
     exportName: "SCalendar", label: "日历",

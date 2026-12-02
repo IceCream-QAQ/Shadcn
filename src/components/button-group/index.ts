@@ -8,10 +8,16 @@ export const buttonGroupVariants = cva(
   {
     variants: {
       orientation: {
-        horizontal:
-          "sv:[&>*:not(:first-child)]:rounded-l-none sv:[&>*:not(:first-child)]:border-l-0 sv:[&>*:not(:last-child)]:rounded-r-none",
-        vertical:
-          "sv:flex-col sv:[&>*:not(:first-child)]:rounded-t-none sv:[&>*:not(:first-child)]:border-t-0 sv:[&>*:not(:last-child)]:rounded-b-none",
+        horizontal: [
+          "sv:button-group-after-first:rounded-l-none! sv:button-group-after-first:border-l-0!",
+          "sv:button-group-before-last:rounded-r-none!",
+          "sv:[&>*:has(+[data-slot=button-group-separator])]:border-r-0!",
+        ],
+        vertical: [
+          "sv:flex-col sv:button-group-after-first:rounded-t-none! sv:button-group-after-first:border-t-0!",
+          "sv:button-group-before-last:rounded-b-none!",
+          "sv:[&>*:has(+[data-slot=button-group-separator])]:border-b-0!",
+        ],
       },
     },
     defaultVariants: {

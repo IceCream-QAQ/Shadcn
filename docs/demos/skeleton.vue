@@ -29,5 +29,6 @@ const loading = ref(true)
 .profile button { justify-self: start; }
 .title-bar { width: 55%; height: 1.25rem; }
 .text-bar { width: 85%; height: 1rem; margin-top: 0.5rem; }
+.title-bar, .text-bar { background-color: var(--sv-border); }
 .profile p { margin: 0.5rem 0 0; }
 </style>

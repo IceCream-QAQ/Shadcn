@@ -33,6 +33,7 @@ const forwardedProps = useForwardProps(delegatedProps)
       :class="
         cn(
           'sv:border-input sv:text-primary sv:focus-visible:border-ring sv:focus-visible:ring-ring/50 sv:aria-invalid:ring-destructive/20 sv:dark:aria-invalid:ring-destructive/40 sv:aria-invalid:border-destructive sv:dark:bg-input/30 sv:aspect-square sv:size-4 sv:shrink-0 sv:rounded-full sv:border sv:shadow-xs sv:transition-[color,box-shadow] sv:outline-none sv:focus-visible:ring-3 sv:disabled:cursor-not-allowed sv:disabled:opacity-50',
+          'sv:peer',
           props.class,
         )
       "
@@ -48,9 +49,9 @@ const forwardedProps = useForwardProps(delegatedProps)
       </RadioGroupIndicator>
     </RadioGroupItem>
   </DefineControl>
-  <label v-if="label != null || $slots.label || $slots.default" class="sv:flex sv:items-center sv:gap-2">
+  <label v-if="label != null || $slots.label || $slots.default" class="sv:flex sv:cursor-pointer sv:items-center sv:gap-2 sv:has-data-disabled:cursor-not-allowed">
     <Control />
-    <span><slot name="label" :value="value"><slot :value="value"><DisplayContent :value="label" /></slot></slot></span>
+    <span class="sv:peer-data-disabled:opacity-50"><slot name="label" :value="value"><slot :value="value"><DisplayContent :value="label" /></slot></slot></span>
   </label>
   <Control v-else />
 </template>

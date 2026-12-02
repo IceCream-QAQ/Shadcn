@@ -20,6 +20,6 @@ const pageSize = 6
 </script>
 
 <style scoped>
-.pages { display: grid; justify-items: center; gap: .75rem; }
+.pages { display: grid; width: 100%; justify-items: center; gap: .75rem; }
 output { color: var(--sv-muted-foreground); font-size: .875rem; }
 </style>

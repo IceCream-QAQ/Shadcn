@@ -1,5 +1,5 @@
 <template>
-  <s-switch v-model="enabled" aria-label="邮件通知" />
+  <s-switch v-model="enabled">邮件通知</s-switch>
 </template>
 
 <script setup lang="ts">

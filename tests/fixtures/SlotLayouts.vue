@@ -1,7 +1,7 @@
 <template>
   <section aria-label="Slot layouts">
     <s-field label="Project name" description="Public name" :error="name === '' ? 'Required' : undefined">
-      <s-input-group v-model="name"><template #prefix>Project prefix</template></s-input-group>
+      <s-input v-model="name"><template #prefix>Project prefix</template></s-input>
     </s-field>
     <s-form>
       <s-form-field name="title" label="Review title" :rules="validateTitle">
@@ -16,9 +16,14 @@
     <s-tags-input data-testid="slot-tags" :default-value="['one']" :input-props="{ 'aria-label': 'Labels' }">
       <template #tag="{ value }"><b>{{ value }}</b></template>
     </s-tags-input>
-    <s-input-otp :groups="[1, 2]" :maxlength="3" v-model="otp" aria-label="Verification code">
-      <template #cell="{ char }"><i>{{ char }}</i></template>
-    </s-input-otp>
+    <form aria-label="Verification example">
+      <s-input-otp v-model="otp" :mask="otpMasked" :groups="[1, 2]" :maxlength="3" type="tel"
+        name="code" aria-label="Verification code" @complete="completedOtp = $event">
+        <template #cell="{ char }"><i>{{ char }}</i></template>
+      </s-input-otp>
+      <button type="button" @click="otpMasked = !otpMasked">Toggle verification mask</button>
+      <output data-testid="completed-otp">{{ completedOtp }}</output>
+    </form>
     <s-pin-input v-model="pin" :length="3" :groups="[1, 2]" mask @complete="completions++">
       <template #cell="{ char }"><i>{{ char }}</i></template>
     </s-pin-input>
@@ -77,6 +82,8 @@ import { ref } from 'vue'
 const showSidebar = ref(false)
 const name = ref('')
 const otp = ref('')
+const otpMasked = ref(false)
+const completedOtp = ref('')
 const pin = ref<string[]>([])
 const completions = ref(0)
 const rejectedCompletions = ref(0)

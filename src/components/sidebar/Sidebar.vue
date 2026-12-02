@@ -76,7 +76,8 @@ function itemNode(item: SidebarItemOption) {
     data-sv-ui
     v-if="collapsible === 'none'"
     data-slot="sidebar"
-    :class="cn('sv:bg-sidebar sv:text-sidebar-foreground sv:flex sv:w-(--sv-sidebar-width) sv:flex-col', props.class)"
+    :data-side="side"
+    :class="cn('sv:bg-sidebar sv:text-sidebar-foreground sv:flex sv:w-(--sv-sidebar-width) sv:flex-col sv:data-[side=right]:order-last', props.class)"
     v-bind="$attrs"
   >
     <SidebarLayout />
@@ -107,7 +108,7 @@ function itemNode(item: SidebarItemOption) {
   <div
     data-sv-ui
     v-else
-    class="sv:group sv:peer sv:text-sidebar-foreground sv:hidden sv:md:block"
+    class="sv:group sv:peer sv:text-sidebar-foreground sv:hidden sv:md:block sv:data-[side=right]:order-last"
     data-slot="sidebar"
     :data-state="state"
     :data-collapsible="state === 'collapsed' ? collapsible : ''"

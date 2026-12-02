@@ -19,7 +19,7 @@ const props = defineProps<{
     data-sv-ui
     data-slot="field-set"
     :class="cn(
-      'sv:group/field-group sv:@container/sv-field-group sv:flex sv:flex-col sv:gap-6',
+      'sv:group/field-group sv:@container/sv-field-group sv:flex sv:w-full sv:min-w-0 sv:flex-col sv:gap-6',
       'sv:has-[>[data-slot=checkbox-group]]:gap-3 sv:has-[>[data-slot=radio-group]]:gap-3',
       props.class,
     )"

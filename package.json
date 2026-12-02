@@ -1,6 +1,6 @@
 {
   "name": "@icecreamqaq/shadcn",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "A Vue 3 shadcn-vue component library with Nova styling and standalone namespaced Tailwind CSS.",
   "type": "module",
   "license": "Apache-2.0",
@@ -53,7 +53,8 @@
     "typecheck": "vue-tsc -p tsconfig.json --noEmit",
     "prepack": "bun run build",
     "test": "bun run build && bun test tests",
-    "test:package": "bun pm pack --quiet && bun scripts/test-package.ts"
+    "test:package": "bun pm pack --quiet && bun scripts/test-package.ts",
+    "test:docs": "bun scripts/test-docs.ts"
   },
   "peerDependencies": {
     "vue": "^3.5.40"

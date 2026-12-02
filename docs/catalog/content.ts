@@ -17,7 +17,9 @@ export default {
     exportName: 'SProgress', label: '进度条',
     description: '用横向填充条显示可量化任务的完成比例，例如文件上传或内容校对。',
     api: [
-      ['SProgress.modelValue', 'number | null', '默认值为 0。将完成比例换算成 0 到 100 之间的数值作为显示进度。'],
+      ['SProgress.modelValue', 'number | null', '传入已完成的数量，默认值为 0。null 表示进度尚未确定。'],
+      ['SProgress.max', 'number', '任务总量，默认值为 100。填充比例为已完成数量除以总量。'],
+      ['SProgress.asChild / #default', 'boolean / 作用域插槽', '开启后可用插槽提供单个轨道元素，保留进度填充与无障碍属性。插槽可读取 modelValue、max 和 percentage；没有自定义元素时使用内置轨道。'],
       ['SProgress.getValueText', '(value, max) => string | undefined', '自定义辅助技术读取的进度文本。'],
       ['SProgress.class', 'HTMLAttributes["class"]', '调整轨道的宽度、高度或附加样式。'],
     ],

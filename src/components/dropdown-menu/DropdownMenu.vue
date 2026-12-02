@@ -18,6 +18,7 @@ import DropdownMenuRadioGroup from "./DropdownMenuRadioGroup.vue"
 import DropdownMenuRadioItem from "./DropdownMenuRadioItem.vue"
 import { type RenderContent } from "../../lib/render-content.js"
 import DropdownMenuTrigger from "./DropdownMenuTrigger.vue"
+import Button from "../button/Button.vue"
 import DropdownMenuContent from "./DropdownMenuContent.vue"
 import DropdownMenuItem from "./DropdownMenuItem.vue"
 import DropdownMenuSub from "./DropdownMenuSub.vue"
@@ -47,7 +48,9 @@ const Entries = ({ open }: { open: boolean }) => renderEntries(slots.default ? m
 <template>
   <DropdownMenuRoot v-slot="scope" data-sv-ui data-slot="dropdown-menu" v-bind="forwarded" @update:open="emit('update:open', $event)">
     <DropdownMenuTrigger v-if="$slots.trigger" as-child><slot name="trigger" v-bind="scope" /></DropdownMenuTrigger>
-    <DropdownMenuTrigger v-else><slot name="trigger-label"><DisplayContent :value="triggerLabel ?? 'Menu'" /></slot></DropdownMenuTrigger>
+    <DropdownMenuTrigger v-else as-child>
+      <Button type="button" variant="outline"><slot name="trigger-label"><DisplayContent :value="triggerLabel ?? 'Menu'" /></slot></Button>
+    </DropdownMenuTrigger>
     <DropdownMenuContent v-bind="contentProps"><Entries :open="scope.open" /></DropdownMenuContent>
   </DropdownMenuRoot>
 </template>

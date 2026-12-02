@@ -54,7 +54,7 @@ function Link({ option, top }: { option: MenuOption; top?: boolean }) {
   }, () => label(option))
 }
 function Links({ options }: { options: readonly MenuOption[] }): VNodeChild {
-  return h("ul", options.map(option => h("li", { key: option.key }, option.children?.length
+  return h("ul", { class: "sv:w-max sv:max-w-[min(20rem,calc(100vw-3rem))] sv:break-words" }, options.map(option => h("li", { key: option.key }, option.children?.length
     ? [label(option), option.disabled ? null : h(Links, { options: option.children })]
     : [h(Link, { option })])))
 }
@@ -63,6 +63,7 @@ const Items = ({ scope }: { scope: { modelValue?: NavigationMenuRootProps["model
   return options.map(option => h(NavigationMenuItem, { key: option.key, value: String(option.key) }, () =>
     option.children || option.content != null ? [
       h(NavigationMenuTrigger, { disabled: option.disabled }, () => label(option)),
+      props.indicator && scope.modelValue === String(option.key) ? h(NavigationMenuIndicator, { orientation: props.orientation }) : null,
       h(NavigationMenuContent, null, () => slots.content?.({ option }) ?? (option.content != null
         ? renderContent(option.content, { option }) : h(Links, { options: option.children ?? [] }))),
     ] : h(Link, { option, top: true })))
@@ -77,7 +78,7 @@ const Items = ({ scope }: { scope: { modelValue?: NavigationMenuRootProps["model
     v-bind="forwarded"
     :class="cn('sv:group/navigation-menu sv:relative sv:flex sv:max-w-max sv:flex-1 sv:items-center sv:justify-center', props.class)"
   >
-    <NavigationMenuList><Items :scope="state" /><NavigationMenuIndicator v-if="indicator" /></NavigationMenuList>
+    <NavigationMenuList><Items :scope="state" /></NavigationMenuList>
     <NavigationMenuViewport v-if="viewport" />
   </NavigationMenuRoot>
 </template>

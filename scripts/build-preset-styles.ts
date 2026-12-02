@@ -12,6 +12,38 @@ const directory = fileURLToPath(new URL("../src/styles/presets/", import.meta.ur
 const input = resolve(directory, "../preset-build.css")
 const otherStyle = `[data-sv-style]:where(:not([data-sv-style="${DEFAULT_THEME_STYLE}"]))`
 
+// Toggle and ToggleGroupItem share their pressed colors in toggleVariants.
+// Limit the registry's neutral background and hover styles to the off state.
+function togglePresetClasses(part: string, classes: string) {
+  if (part === "toggle-group-item") {
+    // Count actual toggle items and use the leading/trailing edge in either reading direction.
+    classes = classes.replaceAll(":first:", ":toggle-item-first:").replaceAll(":last:", ":toggle-item-last:")
+      .replaceAll(":rounded-l-", ":rounded-s-").replaceAll(":rounded-r-", ":rounded-e-")
+  }
+  return classes.split(/\s+/)
+    .filter(token => !/^(?:aria-pressed|data-\[state=on\]):(?:bg-muted|text-foreground)$/.test(token))
+    .map(token => token === "bg-transparent" || token.startsWith("hover:") ? "not-button-selected:" + token : token)
+    .join(" ")
+}
+
+function componentPresetClasses(part: string, classes: string) {
+  // A native listbox gets its height from the number of visible rows and has no disclosure arrow.
+  if (part === "native-select") return classes.split(/\s+/)
+    .map(token => /(?:^|:)(?:h|pr)-/.test(token) ? "not-data-[listbox]:" + token : token).join(" ")
+  // alertVariants() also styles standalone markup with a direct SVG. Extend its
+  // icon rules to the component's slot, keeping SVG sizing on the graphic.
+  if (part === "alert" || part === "alert-title" || part.startsWith("alert-variant-")) {
+    const slotRules = classes.split(/\s+/).filter(token => token.includes("svg")).map(token => token
+      .replaceAll("has-[>svg]", "has-[>[data-slot=alert-icon]:not(:empty)]")
+      .replaceAll("*:[svg]:", "*:data-[slot=alert-icon]:")
+      .replaceAll("*:[svg:not([class*=size-])]:", "[&>[data-slot=alert-icon]_svg:not([class*=size-])]:"))
+    return [classes, ...slotRules].join(" ")
+  }
+  if (part === "toggle" || part === "toggle-group-item" || part.startsWith("toggle-variant-"))
+    return togglePresetClasses(part, classes)
+  return classes
+}
+
 // The registry files are unmodified MIT-licensed sources from unovue/shadcn-vue,
 // apps/v4/registry/styles at eba11c3b87259a46826c6372bb794ef7fcc98127.
 // Share identical recipes between presets while retaining the registry's order.
@@ -26,7 +58,7 @@ async function recipes(selected: string[]) {
         throw new Error(`Unexpected registry selector in style-${selected[index]}.css`)
       const part = parent.selector.slice(4)
       const variants = parts.get(part) ?? new Map<string, string[]>()
-      const classes = rule.params.trim()
+      const classes = componentPresetClasses(part, rule.params.trim())
       const names = variants.get(classes) ?? []
       names.push(selected[index])
       variants.set(classes, names)
@@ -44,6 +76,7 @@ const radiusScale: Record<string, string> = {
 
 function prefixed(classes: string) {
   return classes.split(/\s+/).map(token => "sv:" + token
+    .replaceAll("[&>[data-slot]:not(:has(~[data-slot]))]:", "button-group-last:")
     .replaceAll("[.border-b]:", "with-border-b:")
     .replaceAll("[.border-t]:", "with-border-t:")
     .replaceAll("data-[size=default]", "preset-default-size")).join(" ")
@@ -91,11 +124,12 @@ export async function buildPresetStyles(mode: "base" | "optional" = "optional"):
     `@theme inline { ${scale} }`,
   ]
 
-  // These New York surfaces already ship with radii, borders or shadows.
-  // Clear the baked-in decoration before applying a preset's own recipe.
+  // Clear New York defaults that the registry replaces, including the left
+  // offset on menu indicators that the create presets position on the right.
   for (const [parts, reset] of [
     [["card", "alert-dialog-content", "dialog-content"], "border-0 rounded-none shadow-none"],
     [["input", "native-select", "textarea", "button", "checkbox", "tabs-list", "tabs-trigger"], "rounded-none shadow-none"],
+    [["context-menu-item-indicator", "dropdown-menu-item-indicator"], "left-auto"],
   ] as const) {
     for (const part of parts) lines.push(`${scoped(selected, presetSelector(part)!)} { @apply ${prefixed(reset)}; }`)
   }
@@ -110,6 +144,12 @@ export async function buildPresetStyles(mode: "base" | "optional" = "optional"):
     if (!selector) continue
     for (const [classes, names] of variants) {
       lines.push(`${scoped(names, selector)} { @apply ${prefixed(classes)}; }`)
+      if (part === "toggle") {
+        // Each separated item has the same corners as a standalone toggle.
+        const radius = classes.split(/\s+/).find(token => token.startsWith("rounded-"))
+        if (radius)
+          lines.push(`${scoped(names, presetSelector("toggle-group-item")! + ':not([data-spacing="0"])')} { @apply sv:${radius}; }`)
+      }
       if (part === "button") {
         const roundIcon = classes.split(/\s+/).find(token => /^rounded-(?:2xl|3xl|4xl|full)$/.test(token))
         if (roundIcon)

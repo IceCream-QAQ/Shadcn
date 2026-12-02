@@ -2,7 +2,7 @@
 import type { PaginationFirstProps } from "reka-ui"
 import type { HTMLAttributes } from "vue"
 import type { ButtonVariants } from "../button/index.js"
-import { ChevronLeftIcon } from "@lucide/vue"
+import { ChevronsLeftIcon } from "@lucide/vue"
 import { reactiveOmit } from "@vueuse/core"
 import { cn } from "../../lib/cn.js"
 import { PaginationFirst, useForwardProps } from "reka-ui"
@@ -29,7 +29,7 @@ const forwarded = useForwardProps(delegatedProps)
     v-bind="forwarded"
   >
     <slot>
-      <ChevronLeftIcon />
+      <ChevronsLeftIcon />
       <span data-sv-ui class="sv:hidden sv:sm:block">First</span>
     </slot>
   </PaginationFirst>

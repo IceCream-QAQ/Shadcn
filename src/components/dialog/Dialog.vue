@@ -13,14 +13,14 @@ import DialogScrollContent from "./DialogScrollContent.vue"
 
 defineOptions({ name: "SDialog" })
 type Scope = { open: boolean; close: () => void }
-const props = defineProps<DialogRootProps & {
+const props = withDefaults(defineProps<DialogRootProps & {
   content?: RenderContent<Scope>
   title?: RenderContent<Scope>
   description?: RenderContent<Scope>
   footer?: RenderContent<Scope>
   contentProps?: DialogContentProps & HTMLAttributes & { showCloseButton?: boolean }
   scrollable?: boolean
-}>()
+}>(), { modal: true })
 const emit = defineEmits<DialogRootEmits>()
 const forwarded = useForwardProps(reactiveOmit(props, "content", "title", "description", "footer", "contentProps", "scrollable"))
 const has = useHasContent(props)
@@ -29,7 +29,7 @@ const has = useHasContent(props)
 <template>
   <DialogRoot v-bind="forwarded" v-slot="scope" @update:open="emit('update:open', $event)">
     <DialogTrigger v-if="$slots.trigger" as-child><slot name="trigger" v-bind="scope" /></DialogTrigger>
-    <component :is="scrollable ? DialogScrollContent : DialogContent" v-bind="contentProps">
+    <component :is="scrollable && modal ? DialogScrollContent : DialogContent" v-bind="contentProps">
       <DialogHeader v-if="has('title', 'description')">
         <DialogTitle v-if="has('title')"><slot name="title" v-bind="scope"><ContentOutlet :content="title" :scope="scope" /></slot></DialogTitle>
         <DialogDescription v-if="has('description')"><slot name="description" v-bind="scope"><ContentOutlet :content="description" :scope="scope" /></slot></DialogDescription>

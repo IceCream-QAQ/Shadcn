@@ -18,14 +18,14 @@ const { carouselRef, orientation } = useCarousel()
     data-sv-ui
     ref="carouselRef"
     data-slot="carousel-content"
-    class="sv:overflow-hidden"
+    :class="cn('sv:overflow-hidden', orientation === 'vertical' && 'sv:h-full')"
   >
     <div
       data-sv-ui
       :class="
         cn(
           'sv:flex',
-          orientation === 'horizontal' ? 'sv:-ml-4' : 'sv:-mt-4 sv:flex-col',
+          orientation === 'horizontal' ? 'sv:-ml-4' : 'sv:-mt-4 sv:h-full sv:flex-col',
           props.class,
         )"
       v-bind="$attrs"

@@ -1,26 +1,48 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, unlinkSync, writeFileSync } from "node:fs"
 import { createRequire } from "node:module"
 import { dirname, join } from "node:path"
-import { catalog, componentTitle, sections } from "../catalog"
+import { catalog, componentLabel, componentTitle, sections } from "../catalog"
 import { readPublicApi, type PublicApi } from "./public-api"
+import { preparePropertyExamples, propertyAnchor } from "./property-examples"
+import type { PropertyPart } from "../property-demos/runtime"
 
 const root = dirname(createRequire(import.meta.url).resolve("@icecreamqaq/shadcn/package.json"))
 const marker = "<!-- 此页由 docs/catalog、docs/demos 和组件包类型声明生成。 -->"
 
 function html(value: string) {
-  return value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
+  return value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;")
 }
 
-function signatureTable(kind: string, title: string, members: PublicApi["components"][number]["props"]) {
+function signatureTable(kind: string, title: string, members: PublicApi["components"][number]["props"], owner: string, part?: PropertyPart) {
   if (!members.length) return ""
-  const rows = members.map(member =>
-    `<tr><td><code>${html(member.name)}</code>${kind === "props" && member.required ? " <small>必填</small>" : ""}</td><td><code>${html(member.type)}</code></td></tr>`)
-  return `<section data-kind="${kind}"><h4>${title}</h4><div class="doc-table-scroll"><table><thead><tr><th scope="col">名称</th><th scope="col">类型</th></tr></thead><tbody>${rows.join("")}</tbody></table></div></section>`
+  const rows = members.map(member => {
+    const example = part?.entries.find(entry => entry.name === member.name)
+    const label = `<code>${html(member.name)}</code>`
+    const name = example ? `<a href="#${html(example.anchor)}" title="查看「${html(example.title)}」示例">${label}</a>` : label
+    // Old property bookmarks still resolve to the declaration for reference-only fields.
+    const id = kind === "props" && !example ? ` id="${html(propertyAnchor(owner, member.name))}"` : ""
+    return `<tr${id}><td>${name}${kind === "props" && member.required ? " <small>必填</small>" : ""}</td><td><code>${html(member.type)}</code></td></tr>`
+  })
+  // VitePress's local search splits HTML at headings. Keep unanchored table headings
+  // on their own line so its heading matcher never backtracks through hundreds of links.
+  return `<section data-kind="${kind}"><h4>${title}</h4>\n<div class="doc-table-scroll"><table><thead><tr><th scope="col">名称</th><th scope="col">类型</th></tr></thead><tbody>\n${rows.join("\n")}\n</tbody></table></div></section>`
 }
 
-interface Example { title: string; source: string; generated: string }
-const extraExamples: Record<string, Example> = {
-  "input-group": { title: "多行输入与字数提示", source: "demos/variants/input-group-multiline", generated: "variants/input-group-multiline" },
+interface Example { title: string; source: string; generated: string; id?: string }
+const extraExamples: Record<string, Example | Example[]> = {
+  "radio-group": [
+    { title: "按钮单选 · options", source: "demos/variants/radio-buttons-options", generated: "variants/radio-buttons-options", id: "button-options" },
+    { title: "按钮单选 · 子组件", source: "demos/variants/radio-buttons-children", generated: "variants/radio-buttons-children", id: "button-children" },
+  ],
+  "checkbox-group": [
+    { title: "按钮多选 · options", source: "demos/variants/checkbox-buttons-options", generated: "variants/checkbox-buttons-options", id: "button-options" },
+    { title: "按钮多选 · 子组件", source: "demos/variants/checkbox-buttons-children", generated: "variants/checkbox-buttons-children", id: "button-children" },
+  ],
+  "button-group": { title: "纵向排列与分隔线", source: "demos/variants/button-group-vertical", generated: "variants/button-group-vertical" },
+  "toggle-group": { title: "单选模式", source: "demos/variants/toggle-group-single", generated: "variants/toggle-group-single", id: "single" },
+  input: { title: "前缀与清除按钮", source: "demos/variants/input-addons", generated: "variants/input-addons" },
+  "input-otp": { title: "遮挡四位 PIN", source: "demos/variants/input-otp-mask", generated: "variants/input-otp-mask", id: "masked-pin" },
+  textarea: { title: "上下附加内容与字数统计", source: "demos/variants/textarea-addons", generated: "variants/textarea-addons" },
   "code-block": { title: "按行展示代码变更", source: "demos/variants/code-block-lines", generated: "variants/code-block-lines" },
   "tabs": { title: "面板配置", source: "demos/variants/tabs-items", generated: "variants/tabs-items" },
   "accordion": { title: "用数据组织常见问题", source: "demos/variants/accordion-items", generated: "variants/accordion-items" },
@@ -42,32 +64,52 @@ const extraExamples: Record<string, Example> = {
   "data-table": { title: "从数据数组创建表格", source: "guide/examples/collections", generated: "guides/collections" },
 }
 
-function renderPage(slug: string, category: typeof sections[number], api: PublicApi) {
+function renderPage(slug: string, category: typeof sections[number], api: PublicApi, propertyParts: PropertyPart[]) {
   const doc = catalog[slug]
   if (!api.components.some(c => c.name === doc.exportName)) throw new Error(`${slug} 缺少公开组件 ${doc.exportName}`)
-  const heading = `${doc.title} ${doc.label}`
+  const label = componentLabel(doc)
+  const heading = `${doc.title} ${label}`
   // Preserve bookmarks to the original namespaced headings.
   const headingId = `${doc.exportName}-${doc.label}`.toLowerCase().replace(/\s+/g, "-")
-  const demos: Example[] = [{ title: "基础用法", source: `demos/${slug}`, generated: `demos/${slug}` }]
-  if (extraExamples[slug]) demos.push(extraExamples[slug])
+  const demos: Example[] = [{ title: doc.exampleTitle ?? (doc.deprecated ? "旧版用法" : "基础用法"), source: `demos/${slug}`, generated: `demos/${slug}` }]
+  const extra = extraExamples[slug]
+  if (extra) demos.push(...(Array.isArray(extra) ? extra : [extra]))
   const signatures = api.components.filter(c => c.props.length || c.events.length || c.slots.length)
   const primary = signatures.findIndex(c => c.name === doc.exportName)
   if (primary > 0) signatures.unshift(...signatures.splice(primary, 1))
+  const catalogDir = join(root,"docs/.vitepress/generated/property-catalog")
+  mkdirSync(catalogDir,{recursive:true})
+  const catalogPath = join(catalogDir, slug + ".json")
+  const data = JSON.stringify(propertyParts)
+  if (!existsSync(catalogPath) || readFileSync(catalogPath,"utf8") !== data) writeFileSync(catalogPath,data)
   const lines = [
-    "---", "pageClass: component-page", "title: " + JSON.stringify(heading), "description: " + JSON.stringify(doc.description), "---",
+    "---", "pageClass: component-page", "outline: [2, 3]", "title: " + JSON.stringify(heading), "description: " + JSON.stringify(doc.description), "---",
     marker, "",
     `<nav class="doc-crumb" aria-label="面包屑"><a :href="withBase('/')">组件总览</a><span aria-hidden="true">/</span><a :href="withBase('/?group=${category.id}#catalog')">${category.title}</a></nav>`,
-    "", `# ${doc.title} <span class="component-local">${doc.label}</span> {#${headingId}}`, "",
+    "", `# ${doc.title} <span class="component-local">${label}</span> {#${headingId}}`, "",
     `<p class="component-description">${html(doc.description)}</p>`, "",
+    ...(doc.deprecated ? ["::: warning 迁移指南", doc.deprecated, ":::", ""] : []),
     `<import-line name="${doc.exportName}" group="${slug}" />`, "", "## 使用示例 {#example}", "",
   ]
   demos.forEach((demo, index) => lines.push(
-    `<demo-frame title="${demo.title}" filename="${demo.source.split("/").pop()}.vue" :composition-demo="Composition${index}" :options-demo="Options${index}">`,
+    `<demo-frame title="${demo.title}" filename="${demo.source.split("/").pop()}.vue"${demo.id ? ` id="${demo.id}"` : ""} :composition-demo="Composition${index}" :options-demo="Options${index}">`,
     "<template #composition>", "", `<<< @/${demo.source}.vue`, "", "</template>",
     "<template #options>", "", `<<< @/.vitepress/generated/${demo.generated}.vue`, "", "</template>", "</demo-frame>", "",
   ))
+  if (propertyParts.length) {
+    lines.push("## 属性演示 {#property-examples}", "")
+    propertyParts.forEach((part, i) => part.entries.forEach((entry, j) => {
+      lines.push(`<property-example-card owner="${part.owner}" :entry="propertyParts[${i}].entries[${j}]"${part.owner === doc.exportName ? "" : " show-owner"}>`,
+        "", `### ${entry.title} {#${entry.anchor}}`, "", "</property-example-card>", "")
+    }))
+  }
+  function apiName(name: string) {
+    const prop = name === "v-model" ? "modelValue" : name.replace(/^v-model:/,"").replace(/-([a-z])/g, (_, c: string) => c.toUpperCase())
+    const entry = propertyParts.find(part => part.owner === doc.exportName)?.entries.find(e => e.name === name || e.name === prop)
+    return entry ? "[`" + name + "`](#" + entry.anchor + ")" : "`" + name + "`"
+  }
   lines.push("## 常用 API {#common-api}", "", '<div class="doc-table-scroll">', "", "| 成员 | 类型 | 用法 |", "| --- | --- | --- |",
-    ...doc.api.map(([name, type, description]) => [`\`${name}\``, `\`${type}\``, description]
+    ...doc.api.map(([name, type, description]) => [apiName(name), `\`${type}\``, description]
       .map(cell => cell.replaceAll("|", "\\|")).join(" | ")),
     "", "</div>", "", ...(doc.note ? [doc.note, ""] : []),
   )
@@ -77,7 +119,8 @@ function renderPage(slug: string, category: typeof sections[number], api: Public
       const count = c.props.length + c.events.length + c.slots.length
       lines.push(
         `<details class="doc-signature" data-part="${html(c.name)}"${index === 0 ? " open" : ""} v-pre><summary><code>${html(componentTitle(c.name))}</code><span>${count} 个成员</span></summary>`,
-        signatureTable("props", "属性", c.props), signatureTable("events", "事件", c.events), signatureTable("slots", "插槽", c.slots),
+        signatureTable("props", "属性", c.props, c.name, propertyParts.find(part => part.owner === c.name)),
+        signatureTable("events", "事件", c.events, c.name), signatureTable("slots", "插槽", c.slots, c.name),
         "</details>", "",
       )
     }
@@ -92,12 +135,17 @@ function renderPage(slug: string, category: typeof sections[number], api: Public
   }
   lines.push("<script setup>",
     'import { withBase } from "vitepress"',
+    'import { defineAsyncComponent } from "vue"',
     'import DemoFrame from "../.vitepress/theme/DemoFrame.vue"',
     'import ImportLine from "../.vitepress/theme/ImportLine.vue"',
     'import ApiReference from "../.vitepress/theme/ApiReference.vue"',
+    ...(propertyParts.length ? ['import PropertyExampleCard from "../.vitepress/theme/PropertyExampleCard.vue"',
+      `import propertyParts from "../.vitepress/generated/property-catalog/${slug}.json"`] : []),
     ...demos.flatMap((demo, i) => [
-      `import Composition${i} from "../${demo.source}.vue"`,
-      `import Options${i} from "../.vitepress/generated/${demo.generated}.vue"`,
+      // VitePress strips static vnode HTML from the initial Markdown hydration chunk.
+      // Demos must keep theirs when the reader resets an example or switches API styles.
+      `const Composition${i} = defineAsyncComponent(() => import("../${demo.source}.vue"))`,
+      `const Options${i} = defineAsyncComponent(() => import("../.vitepress/generated/${demo.generated}.vue"))`,
     ]),
     `const parts = ${JSON.stringify(signatures.map(c => c.name))}`, "</script>",
   )
@@ -114,11 +162,12 @@ export function generateComponentPages() {
       throw new Error(`文档分组与${name}不一致：${[...new Set([...list, ...slugs])].filter(s => !list.includes(s) || !slugs.includes(s)).join(", ")}`)
   }
   const types = readPublicApi(join(root, "dist/types"), slugs)
+  const propertyExamples = preparePropertyExamples(root, types)
   const directory = join(root, "docs/components")
   mkdirSync(directory, { recursive: true })
   for (const section of sections) for (const slug of section.slugs) {
     const path = join(directory, slug + ".md")
-    const page = renderPage(slug, section, types.get(slug)!)
+    const page = renderPage(slug, section, types.get(slug)!, propertyExamples.get(slug)!)
     if (!existsSync(path) || readFileSync(path, "utf8") !== page) writeFileSync(path, page)
   }
   for (const file of readdirSync(directory).filter(f => f.endsWith(".md") && !slugs.includes(f.slice(0, -3)))) {

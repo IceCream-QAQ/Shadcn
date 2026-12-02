@@ -18,7 +18,7 @@ const delegatedProps = reactiveOmit(props, "class")
     v-slot="slotProps"
     data-slot="pagination-content"
     v-bind="delegatedProps"
-    :class="cn('sv:flex sv:flex-row sv:items-center sv:gap-1', props.class)"
+    :class="cn('sv:flex sv:max-w-full sv:flex-wrap sv:items-center sv:justify-center sv:gap-1', props.class)"
   >
     <slot v-bind="slotProps" />
   </PaginationList>

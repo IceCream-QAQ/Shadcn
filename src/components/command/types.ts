@@ -21,6 +21,7 @@ export interface CommandProps extends ListboxRootProps {
   defaultSearch?: string
   options?: readonly CommandEntry[]
   ariaLabel?: string
+  autoFocus?: boolean
   placeholder?: string
   renderOption?: RenderContent<{ option: CommandOption }>
 }

@@ -7,5 +7,7 @@ description: 按名称和用途查找 Vue 组件，体验交互示例，查看�
 <component-directory />
 
 <script setup>
-import ComponentDirectory from "./.vitepress/theme/Directory.vue"
+import { defineAsyncComponent } from 'vue'
+
+const ComponentDirectory = defineAsyncComponent(() => import('./.vitepress/theme/Directory.vue'))
 </script>

@@ -32,7 +32,8 @@
 | Stepper | `items` 声明步骤编号、标签、完成与禁用状态 | `s-stepper-item` 的 `#label`、`#icon`、`#description` |
 | Questionnaire | `items` 声明题目与答案选项 | `s-questionnaire-item` 内放 `s-questionnaire-choice` 或 `s-questionnaire-input` |
 | Tabs、Accordion、Breadcrumb、Carousel | `items` 数组 | `s-tab-pane`、`s-accordion-item`、`s-breadcrumb-item`、`s-carousel-item` |
-| NativeSelect、Command、RadioGroup、ToggleGroup | `options` 数组 | NativeSelect 使用原生 `option`、`optgroup`，其余组件支持对应的条目声明 |
+| RadioGroup、CheckboxGroup | `options` 数组，`type="button"` 生成按钮 | `s-radio-button`、`s-checkbox-button` 声明按钮。普通表单项使用 `s-radio-group-item`、`s-checkbox` |
+| NativeSelect、Command、ToggleGroup | `options` 数组 | NativeSelect 使用原生 `option`、`optgroup`，其余组件支持对应的条目声明 |
 
 Select、NativeSelect、Combobox 和 Command 的选项可以用 `{ label, options: [...] }` 分组。Select 的 `aria-label`、`placeholder` 直接写在根组件上。选项和组的 `label` 都使用包根入口导出的 `DisplayAble` 类型。字符串、Vue 组件、VNode 和 VNode 数组都可以直接传入，也可以通过零参函数、Promise 或异步零参函数提供。数组中的节点按顺序渲染。选项的 `value` 保留原类型。对象可用 `by` 指定比较字段或比较函数。
 
@@ -124,12 +125,20 @@ Dialog、AlertDialog、Drawer、Sheet、Popover、HoverCard、Tooltip 和 Collap
 
 Field 的默认插槽放一个输入控件，`label`、`description`、`error` 可以写成属性或同名插槽。组件会复用控件的 ID 或生成一个 ID，将说明、错误与控件关联。校验表单可直接在 FormField 上使用相同区域，简单控件可放在默认插槽；复杂布局在 `#control` 中将 `componentField` 或 `field` 绑定到实际控件，字段 ID 和说明会随绑定传入。`errors` 可展示去重后的错误列表，`s-field-set` 的 `legend` 属性或 `#legend` 为字段组命名。`#error` 仅在校验失败时渲染，并提供 `message`。
 
-InputGroup、NumberField 和 TagsInput 都能自动生成可编辑的输入框。`input-props` 可传入 `placeholder`、`aria-label` 等原生属性。InputGroup 启用 `multiline` 可编辑多行，也可在 `#control` 中传递 `controlProps`。用 `#prefix`、`#suffix`、`#top`、`#bottom` 放附加内容。NumberField 用 `#decrement`、`#increment` 定制按钮，TagsInput 用 `#tag="{ value, index }"` 定制标签。
+单行文本使用 `s-input`，多行文本使用 `s-textarea`。两者都支持 `v-model` 和非受控的 `default-value`。用 `prefix`、`suffix`、`top`、`bottom` 传入 `DisplayAble`，或用同名插槽放置附加内容。四个位置可以同时使用，插槽优先，并提供 `{ value, updateValue }`。例如在输入框前展示协议，或在文本域底部统计字数。[Input 示例](/components/input) · [Textarea 示例](/components/textarea)
 
-InputOtp 根据 `maxlength` 生成字符格，PinInput 根据 `length` 生成独立输入框。传入 `:groups="[3, 3]"` 可以在六位码中间插入分隔，`#separator` 可更换外观。两者的 `#cell` 都提供从零开始的 `index` 和显示字符 `char`。Calendar 和 RangeCalendar 的 `#day` 接收日期对象 `day`、本地化数字 `dayValue` 和选中、禁用等状态。Pagination 的 `#page` 接收页码和当前页标志，`#prev`、`#next` 可更换翻页文字。设置 `show-first-last` 或提供 `#first`、`#last` 可加入首页、末页按钮。
+`id`、`name`、`rows`、`maxlength` 和 `@blur` 等原生属性、事件直接写在组件上。`class` 和 `style` 用于整个可见的输入框。有附加内容时，边框包住编辑区和附加内容。`#control="{ controlProps, value, updateValue }"` 可替换编辑器，支持 `v-model` 的组件可直接绑定 `v-bind="controlProps"`。从旧的 `s-input-group` 迁移时，把 `input-props` 中的属性展开，并用 `s-textarea` 替换 `multiline` 用法。运行时切换两种编辑器时，将同一个 `v-model` 绑定到两者即可保留草稿。
+
+NumberField 和 TagsInput 使用 `input-props` 传入内部输入框的属性。NumberField 用 `#decrement`、`#increment` 定制按钮，TagsInput 用 `#tag="{ value, index }"` 定制标签。
+
+验证码和 PIN 使用 `s-input-otp`。通过 `maxlength` 指定位数，`:groups="[3, 3]"` 将六位码分为两段，`#separator` 可更换分隔符。启用 `mask` 时，`#cell` 的 `char` 对已填格返回 `•`，空格返回 `null`。模型和完成事件保留完整字符串。旧组件 PinInput 已弃用，原有逐位数组请迁移为字符串。[InputOtp 遮挡示例](/components/input-otp#masked-pin)
+
+Calendar 和 RangeCalendar 的 `#day` 接收日期对象 `day`、本地化数字 `dayValue` 和选中、禁用等状态。Pagination 的 `#page` 接收页码和当前页标志，`#prev`、`#next` 可更换翻页文字。设置 `show-first-last` 或提供 `#first`、`#last` 可加入首页、末页按钮。
 
 <script setup>
 import DemoFrame from '../.vitepress/theme/DemoFrame.vue'
-import CompositionDemo from './examples/collections.vue'
-import OptionsDemo from '../.vitepress/generated/guides/collections.vue'
+import { defineAsyncComponent } from 'vue'
+
+const CompositionDemo = defineAsyncComponent(() => import('./examples/collections.vue'))
+const OptionsDemo = defineAsyncComponent(() => import('../.vitepress/generated/guides/collections.vue'))
 </script>

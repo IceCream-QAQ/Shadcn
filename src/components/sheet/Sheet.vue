@@ -40,7 +40,11 @@ const has = useHasContent(props)
         </SheetDescription>
       </SheetHeader>
       <slot name="content" v-bind="scope">
-        <slot v-bind="scope"><ContentOutlet :content="content" :scope="scope" /></slot>
+        <slot v-bind="scope">
+          <div v-if="content != null" data-sv-ui data-slot="sheet-body" class="sv:min-w-0 sv:px-4">
+            <ContentOutlet :content="content" :scope="scope" />
+          </div>
+        </slot>
       </slot>
       <SheetFooter v-if="has('footer')">
         <slot name="footer" v-bind="scope"><ContentOutlet :content="footer" :scope="scope" /></slot>

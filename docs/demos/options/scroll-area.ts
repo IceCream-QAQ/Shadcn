@@ -6,8 +6,14 @@ export default defineComponent({
   data() {
     return {
       files: [
-        '组件清单.md', '导航规范.pdf', '主题色板.json', '图标目录.svg',
-        '文案指南.md', '发布清单.md', '操作记录.csv', '测试报告.pdf',
+        'docs/components/组件清单.md',
+        'docs/design/navigation/导航规范.pdf',
+        'src/themes/tokens/主题色板.json',
+        'assets/icons/图标目录.svg',
+        'docs/content/文案指南.md',
+        'docs/release/发布清单.md',
+        'reports/activity/操作记录.csv',
+        'reports/components/visual-regression/mobile/测试报告.pdf',
       ],
     }
   },

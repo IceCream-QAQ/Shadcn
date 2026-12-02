@@ -13,7 +13,7 @@ const props = defineProps<{
   <div
     data-sv-ui
     data-slot="alert-title"
-    :class="cn('sv:col-start-2 sv:line-clamp-1 sv:min-h-4 sv:font-medium sv:tracking-tight', props.class)"
+    :class="cn('sv:min-w-0 sv:line-clamp-1 sv:min-h-4 sv:font-medium sv:tracking-tight', props.class)"
   >
     <slot />
   </div>

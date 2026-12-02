@@ -6,9 +6,11 @@ Vue 3 组件库，默认采用 shadcn-vue 的 Nova 风格、Inter 字体和 Neut
 
 [在线组件文档](https://shadcn.icecreamqaq.com) · [快速开始](https://shadcn.icecreamqaq.com/guide/getting-started.html) · [样式与主题](https://shadcn.icecreamqaq.com/guide/theming.html)
 
-0.2.0 将部分组件的标题、触发器和内容区合并到根组件。使用旧部件的应用需要同步更新导入和模板。[从 0.1.0 升级](https://shadcn.icecreamqaq.com/guide/getting-started.html#migrate-0-2)
+0.3.0 将 InputGroup 的单行和多行能力分别合入 Input 和 Textarea。升级时需要替换旧入口和标签，按钮式单选、多选分别使用 RadioGroup 和 CheckboxGroup。[从 0.2.0 升级](https://shadcn.icecreamqaq.com/guide/getting-started.html#migrate-0-3) · [从 0.1.0 升级](https://shadcn.icecreamqaq.com/guide/getting-started.html#migrate-0-2)
 
 文档站可按名称或用途检索 73 个组件组，并查阅从发布声明生成的 API。在侧栏「组件目录」下方可以切换选项式和组合式 API，选择会自动保存。每组都提供相应的实时预览和完整源码，模板使用小写短横线标签，区块依次为 `template`、`script` 和可选的 `style`。
+
+组件页将常用外观和交互做成独立的属性示例卡片。用卡片上的单选项比较取值，可操作预览并复制当前配置的 Vue 源码。页面目录和 API 表中带链接的属性名都能直达对应卡片，完整 API 表可检索全部公开属性。
 
 在仓库中运行 `bun run docs:dev` 可启动本地文档站。`bun run docs:build` 会检查全部示例并生成 `docs/.vitepress/dist/`，`bun run docs:preview` 可预览构建产物。
 
@@ -27,10 +29,10 @@ bun install --frozen-lockfile
 bun pm pack
 ```
 
-在 Vue 应用中安装生成的文件。以下以 `0.2.0` 为例，假设两个项目位于同一父目录。
+在 Vue 应用中安装生成的文件。以下以 `0.3.0` 为例，假设两个项目位于同一父目录。
 
 ```sh
-bun add ../Shadcn-VUE/icecreamqaq-shadcn-0.2.0.tgz
+bun add ../Shadcn-VUE/icecreamqaq-shadcn-0.3.0.tgz
 ```
 
 在应用入口引入一次样式。这个 CSS 已包含组件所需的工具类、主题、动画和 Sonner 样式，应用可以直接使用。
@@ -102,21 +104,24 @@ const variant: ButtonVariants["variant"] = "outline"
 
 ## 组件范围
 
-以下为官方注册表的全部 68 个 UI 组件组。每个名称均可用作 `@icecreamqaq/shadcn/<名称>` 的导入路径。各组的公开导出列在组件文档中。例如 Select 提供 `SSelect`、`SOption` 和 `SOptionGroup`，触发器与弹层由组件内部生成。[上游组件源码](https://github.com/unovue/shadcn-vue/tree/eba11c3b87259a46826c6372bb794ef7fcc98127/apps/v4/registry/new-york-v4/ui)
+上游注册表的 68 组 UI 组件通过以下 67 个入口提供。组合输入框已合并到 Input 和 Textarea，旧 `SInputGroup` 调用请按单行、多行分别迁移。每个表内名称均可用作 `@icecreamqaq/shadcn/<名称>` 的导入路径。[上游组件源码](https://github.com/unovue/shadcn-vue/tree/eba11c3b87259a46826c6372bb794ef7fcc98127/apps/v4/registry/new-york-v4/ui)
 
 | 类别 | 组件组 |
 | --- | --- |
-| 输入与表单 | button、button-group、checkbox、combobox、field、form、input、input-group、input-otp、label、native-select、number-field、pin-input、radio-group、select、slider、switch、tags-input、textarea、toggle、toggle-group |
+| 输入与表单 | button、button-group、checkbox、combobox、field、form、input、input-otp、label、native-select、number-field、pin-input、radio-group、select、slider、switch、tags-input、textarea、toggle、toggle-group |
 | 日期与数据 | calendar、range-calendar、chart、progress、table |
 | 导航与菜单 | breadcrumb、command、context-menu、dropdown-menu、menubar、navigation-menu、pagination、sidebar、stepper、tabs |
 | 弹层与反馈 | alert、alert-dialog、dialog、drawer、hover-card、popover、sheet、sonner、tooltip |
 | 内容与布局 | accordion、aspect-ratio、avatar、badge、card、carousel、collapsible、empty、item、kbd、resizable、scroll-area、separator、skeleton、spinner |
 | 消息与交互 | attachment、bubble、code-block、marker、message、message-scroller、questionnaire、trace |
 
-另外提供五个组件组。
+PinInput 已弃用，新的验证码与 PIN 输入请使用 `SInputOtp`。为四位 PIN 设置 `:maxlength="4"` 和 `mask`，并用字符串绑定 `v-model`。[InputOtp 遮挡示例](https://shadcn.icecreamqaq.com/components/input-otp.html#masked-pin)
+
+另外提供六个组件组。
 
 | 入口 | 用法 |
 | --- | --- |
+| `checkbox-group` | CheckboxGroup 以数组绑定多选值。它与 RadioGroup 均可用 `type="button"` 搭配 `options`，也可直接声明 `s-checkbox-button` 或 `s-radio-button`。 |
 | `menu` | 通过 `options` 或 `s-menu-item` 与 `s-sub-menu` 声明导航，选中值和展开项可分别受控。 |
 | `date-picker` | `SDatePicker` 组合 SCalendar 与 SPopover，接受 `DateValue` 类型的 `v-model`、`locale`、`min-value` 和 `max-value`。 |
 | `data-table` | `<s-data-table :table="table" />` 渲染 TanStack Vue Table v9 的 `useTable()` 实例。也可传入 `data` 和 `columns`，或使用 `s-table-column` 声明列。 |
@@ -132,6 +137,7 @@ bun install --frozen-lockfile
 bun run dev           # 打开终端显示的地址，体验示例里的弹窗、表单和主题
 bun run build         # 输出 dist/ 中的 JavaScript、声明和 CSS
 bun run typecheck
+bun run docs:build && bun run test:docs  # 在浏览器中检查构建后的文档示例和窄屏布局
 bun run test          # 检查公开入口、SSR、类名合并和 CSS 隔离
 bun run test:package  # 在临时 Vue 项目中安装实际 tarball，构建并运行浏览器验证
 ```
@@ -140,14 +146,14 @@ bun run test:package  # 在临时 Vue 项目中安装实际 tarball，构建并�
 
 ## 通过版本分支发布到 npm
 
-`Publish package and docs` 会在推送 `master` 或手动运行时执行 npm 打包、测试与发布预演。Actions 运行页可以下载通过验证的压缩包。推送 `vX.Y.Z` 分支会额外触发 npm 正式发布，分支名决定版本号。例如 `v0.2.0` 会在 runner 的工作副本中生成 `@icecreamqaq/shadcn@0.2.0`。[发布工作流](https://github.com/IceCream-QAQ/Shadcn/blob/master/.github/workflows/publish.yml)
+`Publish package and docs` 会在推送 `master` 或手动运行时执行 npm 打包、测试与发布预演。Actions 运行页可以下载通过验证的压缩包。推送 `vX.Y.Z` 分支会额外触发 npm 正式发布，分支名决定版本号。例如 `v0.3.0` 会在 runner 的工作副本中生成 `@icecreamqaq/shadcn@0.3.0`。[发布工作流](https://github.com/IceCream-QAQ/Shadcn/blob/master/.github/workflows/publish.yml)
 
 首次自动发布前，在仓库的 Actions Secrets 中添加 `NPM_TOKEN`。使用对 `@icecreamqaq` 作用域有写权限、开启 **Bypass 2FA** 的 npm granular access token。包创建后可在 npm 的 Trusted Publisher 设置中选择 GitHub Actions，填写账户 `IceCream-QAQ`、仓库 `Shadcn`、工作流文件 `publish.yml`，环境名留空，并允许 `npm publish`。配置完成后即可移除用于首次发布的 Secret，后续发布使用 OIDC。[GitHub Secrets 设置](https://github.com/IceCream-QAQ/Shadcn/settings/secrets/actions) · [npm 令牌说明](https://docs.npmjs.com/creating-and-viewing-access-tokens/) · [npm Trusted Publishing](https://docs.npmjs.com/trusted-publishers/)
 
-发布 `0.2.0` 时，在要发布的提交上运行以下命令。
+发布 `0.3.0` 时，在要发布的提交上运行以下命令。
 
 ```sh
-git push origin HEAD:refs/heads/v0.2.0
+git push origin HEAD:refs/heads/v0.3.0
 ```
 
 发布任务使用测试通过的同一份 `.tgz`。重复推送同一版本时，已发布压缩包的 SHA-512 相同就跳过上传，内容不同则报错并提示使用新版本号。

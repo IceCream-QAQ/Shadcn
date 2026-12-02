@@ -1,5 +1,5 @@
 <template>
-  <s-command :options="options" placeholder="搜索文档…" aria-label="搜索文档">
+  <s-command :options="options" :auto-focus="false" placeholder="搜索文档…" aria-label="搜索文档">
     <template #empty>没有匹配的命令</template>
   </s-command>
 </template>

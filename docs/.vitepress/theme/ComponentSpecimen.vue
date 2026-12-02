@@ -3,8 +3,8 @@
     <template v-if="slug === 'button'">
       <span class="mini-button solid">Button</span><span class="mini-button">Button</span><mouse-pointer-2 class="sample-cursor" />
     </template>
-    <template v-else-if="slug === 'input' || slug === 'input-group'">
-      <span class="mini-input"><search-icon v-if="slug === 'input-group'" /><i class="text-caret" />{{ slug === 'input-group' ? 'Search' : 'Placeholder' }}</span>
+    <template v-else-if="slug === 'input'">
+      <span class="mini-input"><search-icon /><i class="text-caret" />搜索</span>
     </template>
     <template v-else-if="['select', 'native-select', 'combobox', 'date-picker'].includes(slug)">
       <div class="mini-column pick-field">
@@ -13,13 +13,19 @@
       </div>
     </template>
     <template v-else-if="slug === 'switch'"><span class="mini-switch on"><i /></span><span class="mini-switch"><i /></span></template>
+    <template v-else-if="slug === 'checkbox-group'">
+      <div class="mini-segment"><span v-for="day in ['周一', '周二', '周三']" :key="day" :class="{ solid: day !== '周二' }">{{ day }}</span></div>
+    </template>
     <template v-else-if="slug === 'checkbox' || slug === 'radio-group'">
       <div class="mini-column choice-list"><span v-for="(label, i) in ['Option A', 'Option B']" :key="label"><i class="choice" :class="{ round: slug === 'radio-group', checked: !i }"><check v-if="!i && slug === 'checkbox'" /></i>{{ label }}</span></div>
     </template>
     <template v-else-if="slug === 'slider' || slug === 'progress'"><div class="mini-track"><i /><span v-if="slug === 'slider'" /></div></template>
     <template v-else-if="slug === 'textarea'"><div class="mini-surface text-area"><i class="line long" /><i class="line short" /><i class="resize-corner" /></div></template>
-    <template v-else-if="slug === 'button-group' || slug === 'toggle-group'">
-      <div class="mini-segment"><span v-for="(icon, index) in (slug === 'button-group' ? [AlignLeft, AlignCenter, AlignRight] : [Bold, Italic, Underline])" :key="index" :class="{ selected: index === 0 }"><component :is="icon" /></span></div>
+    <template v-else-if="slug === 'button-group'">
+      <div class="mini-segment"><span v-for="action in ['缩小', '重置', '放大']" :key="action">{{ action }}</span></div>
+    </template>
+    <template v-else-if="slug === 'toggle-group'">
+      <div class="mini-segment"><span v-for="(icon, index) in [Bold, Italic, Underline]" :key="index" :class="{ solid: index === 0 }"><component :is="icon" /></span></div>
     </template>
     <template v-else-if="slug === 'form' || slug === 'field' || slug === 'label'">
       <div class="mini-column sample-field"><b>{{ slug === 'form' ? 'Email' : 'Label' }}</b><span class="mini-input"><i class="line short" /></span><span v-if="slug === 'form'" class="tiny-submit" /></div>
@@ -29,7 +35,7 @@
     </template>
     <template v-else-if="slug === 'number-field'"><div class="mini-segment number-field"><span><minus /></span><span>12</span><span><plus /></span></div></template>
     <template v-else-if="slug === 'tags-input'"><div class="mini-input"><b class="tag">Vue <x-icon /></b><b class="tag">UI <x-icon /></b><i class="text-caret" /></div></template>
-    <template v-else-if="slug === 'toggle'"><span class="mini-button selected"><bold /></span><span class="mini-button"><italic /></span></template>
+    <template v-else-if="slug === 'toggle'"><span class="mini-button solid"><bold /></span><span class="mini-button"><italic /></span></template>
     <template v-else-if="slug === 'calendar' || slug === 'range-calendar'">
       <div class="mini-surface mini-calendar"><span><chevron-left /><b>April</b><chevron-right /></span><div class="days"><i v-for="n in 14" :key="n" :class="{ today: n === 7 || slug === 'range-calendar' && n === 4, between: slug === 'range-calendar' && n > 4 && n < 7 }">{{ n }}</i></div></div>
     </template>
@@ -76,7 +82,7 @@
 </template>
 
 <script setup lang="ts">
-import { AlignCenter, AlignLeft, AlignRight, Bold, CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, CircleCheck, Command as CommandIcon, Files, FileText, House, Inbox, Info, Italic, LoaderCircle, Minus, MousePointer2, PanelsTopLeft, Paperclip, Plus, Search as SearchIcon, Settings2, Underline, X as XIcon } from '@lucide/vue'
+import { Bold, CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, CircleCheck, Command as CommandIcon, Files, FileText, House, Inbox, Info, Italic, LoaderCircle, Minus, MousePointer2, PanelsTopLeft, Paperclip, Plus, Search as SearchIcon, Settings2, Underline, X as XIcon } from '@lucide/vue'
 defineProps<{ slug: string }>()
 </script>
 

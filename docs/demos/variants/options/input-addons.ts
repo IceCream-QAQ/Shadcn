@@ -1,9 +1,9 @@
 import { defineComponent } from "vue"
 import { SButton } from "@icecreamqaq/shadcn/button"
-import { SInputGroup } from "@icecreamqaq/shadcn/input-group"
+import { SInput } from "@icecreamqaq/shadcn/input"
 
 export default defineComponent({
-  components: { SButton, SInputGroup },
+  components: { SButton, SInput },
   data() {
     return { domain: "example.com" }
   },

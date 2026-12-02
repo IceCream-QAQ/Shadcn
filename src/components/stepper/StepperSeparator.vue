@@ -19,7 +19,7 @@ const forwarded = useForwardProps(delegatedProps)
     data-sv-ui
     v-bind="forwarded"
     :class="cn(
-      'sv:bg-muted',
+      'sv:bg-border',
       // Disabled
       'sv:group-data-[disabled]:bg-muted sv:group-data-[disabled]:opacity-50',
       // Completed

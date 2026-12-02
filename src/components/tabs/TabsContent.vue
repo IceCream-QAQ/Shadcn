@@ -16,7 +16,7 @@ const delegatedProps = reactiveOmit(props, "class")
   <TabsContent
     data-sv-ui
     data-slot="tabs-content"
-    :class="cn('sv:flex-1 sv:outline-none', props.class)"
+    :class="cn('sv:min-w-0 sv:flex-1 sv:outline-none', props.class)"
     v-bind="delegatedProps"
   >
     <slot />

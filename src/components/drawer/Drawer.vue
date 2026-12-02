@@ -40,7 +40,11 @@ const has = useHasContent(props)
         </DrawerDescription>
       </DrawerHeader>
       <slot name="content" v-bind="scope">
-        <slot v-bind="scope"><ContentOutlet :content="content" :scope="scope" /></slot>
+        <slot v-bind="scope">
+          <div v-if="content != null" data-sv-ui data-slot="drawer-body" class="sv:min-w-0 sv:px-4">
+            <ContentOutlet :content="content" :scope="scope" />
+          </div>
+        </slot>
       </slot>
       <DrawerFooter v-if="has('footer')">
         <slot name="footer" v-bind="scope"><ContentOutlet :content="footer" :scope="scope" /></slot>

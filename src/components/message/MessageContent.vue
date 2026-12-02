@@ -21,7 +21,7 @@ const props = withDefaults(defineProps<Props>(), {
     :as="as"
     :as-child="asChild"
     :class="cn(
-      'sv:gap-2.5 sv:group-data-[align=end]/message:*:data-slot:self-end sv:flex sv:w-full sv:min-w-0 sv:flex-col sv:wrap-break-word',
+      'sv:gap-2.5 sv:group-data-[align=end]/message:items-end sv:flex sv:w-full sv:min-w-0 sv:flex-col sv:wrap-break-word',
       props.class,
     )"
   >

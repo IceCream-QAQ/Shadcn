@@ -11,5 +11,5 @@ import { STabs, STabPane } from '@icecreamqaq/shadcn/tabs'
 
 <style scoped>
 .board { width: min(100%, 20rem); }
-.board [role="tabpanel"] { padding: 1rem; border: 1px solid var(--sv-border); border-radius: var(--sv-radius); font-size: .875rem; }
+.board :deep([role="tabpanel"]) { padding: 1rem; border: 1px solid var(--sv-border); border-radius: var(--sv-radius); font-size: .875rem; }
 </style>

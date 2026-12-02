@@ -4,11 +4,11 @@ import type { HTMLAttributes } from "vue"
 import { reactiveOmit } from "@vueuse/core"
 import { cn } from "../../lib/cn.js"
 import {
-  ScrollAreaCorner,
   ScrollAreaRoot,
   ScrollAreaViewport,
 } from "reka-ui"
 import ScrollBar from "./ScrollBar.vue"
+import ScrollAreaCorner from "./ScrollAreaCorner.vue"
 
 defineOptions({ name: "SScrollArea" })
 

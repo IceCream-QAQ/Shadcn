@@ -22,7 +22,7 @@ const delegatedProps = reactiveOmit(props, "class")
     :class="
       cn('sv:flex sv:touch-none sv:p-px sv:transition-colors sv:select-none',
          orientation === 'vertical'
-           && 'sv:h-full sv:w-2.5 sv:border-l sv:border-l-transparent',
+           && 'sv:h-full sv:max-h-[calc(100%_-_var(--reka-scroll-area-corner-height))] sv:w-2.5 sv:border-l sv:border-l-transparent',
          orientation === 'horizontal'
            && 'sv:h-2.5 sv:flex-col sv:border-t sv:border-t-transparent',
          props.class)"

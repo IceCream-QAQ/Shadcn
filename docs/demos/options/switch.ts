@@ -1,12 +1,8 @@
-import { defineComponent, useId } from "vue"
-import { SLabel } from "@icecreamqaq/shadcn/label"
+import { defineComponent } from "vue"
 import { SSwitch } from "@icecreamqaq/shadcn/switch"
 
 export default defineComponent({
-  components: { SLabel, SSwitch },
-  setup() {
-    return { id: useId() }
-  },
+  components: { SSwitch },
   data() {
     return { enabled: true }
   },

@@ -45,7 +45,6 @@ function syncInput(event: Event) {
       v-model="filterState.search"
       @input="syncInput"
       data-slot="command-input"
-      auto-focus
       :class="cn('sv:placeholder:text-muted-foreground sv:flex sv:h-10 sv:w-full sv:rounded-md sv:bg-transparent sv:py-3 sv:text-sm sv:outline-hidden sv:disabled:cursor-not-allowed sv:disabled:opacity-50', props.class)"
     />
   </div>

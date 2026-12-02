@@ -26,7 +26,7 @@ const forwarded = useForwardProps(reactiveOmit(props, "class", "title", "label",
 
 <template>
   <StepperItem data-sv-ui data-slot="stepper-item" v-bind="forwarded" v-slot="{ state }"
-    :class="cn('sv:group sv:flex sv:min-w-0 sv:items-center sv:gap-2 sv:data-[orientation=vertical]:flex-col sv:data-[orientation=vertical]:items-start sv:data-[disabled]:opacity-60', props.class)">
+    :class="cn('sv:group sv:flex sv:min-w-0 sv:items-center sv:gap-2 sv:data-[orientation=vertical]:flex-col sv:data-[disabled]:opacity-60', props.class)">
     <StepperTrigger data-slot="stepper-trigger">
       <StepperIndicator as="span" data-slot="stepper-indicator" aria-hidden="true">
         <slot name="icon" :step="step" :state="state"><DisplayContent v-if="icon != null" :value="icon" /><template v-else>{{ step }}</template></slot>

@@ -24,7 +24,7 @@ const forwardedProps = useForwardProps(delegatedProps)
     data-sv-ui
     data-slot="navigation-menu-trigger"
     v-bind="forwardedProps"
-    :class="cn(navigationMenuTriggerStyle(), 'sv:group', props.class)"
+    :class="cn(navigationMenuTriggerStyle(), 'sv:group sv:group-data-[orientation=vertical]/navigation-menu:w-full sv:group-data-[orientation=vertical]/navigation-menu:justify-between', props.class)"
   >
     <slot />
     <ChevronDown

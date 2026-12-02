@@ -6,7 +6,7 @@ import { useMenu, type MenuKey } from "../menu/types.js"
 import type { SidebarItemOption } from "./types.js"
 import SidebarMenuButton from "./SidebarMenuButton.vue"
 import SidebarMenuSub from "./SidebarMenuSub.vue"
-import { ChevronRight } from "@lucide/vue"
+import { ChevronRight, FileText, Folder } from "@lucide/vue"
 import { cn } from "../../lib/cn.js"
 
 import SidebarMenuAction from "./SidebarMenuAction.vue"
@@ -55,9 +55,12 @@ function activate(event: Event) {
       :is-active="menu.selected.value === item.key" :aria-current="menu.selected.value === item.key ? 'page' : undefined"
       :aria-expanded="branch() ? expanded : undefined" :aria-controls="branch() ? id : undefined" @click="activate">
       <template v-if="$slots.tooltip" #tooltip><slot name="tooltip" :item="item" /></template>
-      <slot name="icon" :item="item"><DisplayContent :value="item.icon" /></slot>
-      <span><slot name="label" :item="item"><slot :item="item"><Label /></slot></slot></span>
-      <ChevronRight v-if="branch()" aria-hidden="true" class="sv:ml-auto" :class="{ 'sv:rotate-90': expanded }" />
+      <slot name="icon" :item="item">
+        <DisplayContent v-if="item.icon != null" :value="item.icon" />
+        <component :is="branch() ? Folder : FileText" v-else aria-hidden="true" class="sv:hidden sv:group-data-[collapsible=icon]:block" />
+      </slot>
+      <span class="sv:min-w-0 sv:truncate sv:group-data-[collapsible=icon]:sr-only"><slot name="label" :item="item"><slot :item="item"><Label /></slot></slot></span>
+      <ChevronRight v-if="branch()" aria-hidden="true" class="sv:ml-auto sv:group-data-[collapsible=icon]:hidden" :class="{ 'sv:rotate-90': expanded }" />
     </SidebarMenuButton>
     <SidebarMenuBadge v-if="$slots.badge || item.badge != null"><slot name="badge" :item="item"><DisplayContent :value="item.badge" /></slot></SidebarMenuBadge>
     <SidebarMenuAction v-if="$slots.action" as-child><slot name="action" /></SidebarMenuAction>

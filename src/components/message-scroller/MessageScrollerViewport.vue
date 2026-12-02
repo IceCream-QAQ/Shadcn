@@ -66,7 +66,7 @@ onBeforeUnmount(() => {
     :data-scrollable="scrollableAttr"
     :data-autoscrolling="autoscrolling ? '' : undefined"
     :class="cn(
-      'sv:size-full sv:min-h-0 sv:min-w-0 sv:scroll-fade-b sv:scrollbar-thin sv:scrollbar-gutter-stable sv:overflow-y-auto sv:overscroll-contain sv:contain-content sv:data-autoscrolling:scrollbar-thumb-transparent sv:data-autoscrolling:scrollbar-track-transparent',
+      'sv:size-full sv:min-h-0 sv:min-w-0 sv:scroll-fade-b sv:scrollbar-thin sv:scrollbar-gutter-stable sv:overflow-y-auto sv:overscroll-contain sv:contain-content sv:[overflow-anchor:none] sv:data-autoscrolling:scrollbar-thumb-transparent sv:data-autoscrolling:scrollbar-track-transparent',
       props.class,
     )"
     @scroll="viewportScrolled"

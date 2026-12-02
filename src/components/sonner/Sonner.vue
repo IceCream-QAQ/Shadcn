@@ -3,23 +3,44 @@ import type { ToasterProps } from "vue-sonner"
 import { CircleCheckIcon, InfoIcon, Loader2Icon, OctagonXIcon, TriangleAlertIcon, XIcon } from "@lucide/vue"
 import { cn } from "../../lib/cn.js"
 import { Toaster as Sonner } from "vue-sonner"
+import { onBeforeUnmount, onMounted, ref, useTemplateRef } from "vue"
 
 defineOptions({ name: "SToaster" })
 
 const props = defineProps<ToasterProps>()
+const toaster = useTemplateRef<InstanceType<typeof Sonner>>("toaster")
+const inheritedTheme = ref<"light" | "dark">("light")
+let themeObserver: MutationObserver | undefined
+onMounted(() => {
+  // Vue may expose a fragment's text anchor as $el in a production build.
+  const anchor: Node | undefined = toaster.value?.$el
+  const element = anchor instanceof Element ? anchor : anchor?.parentElement
+  if (!element) return
+  const sync = () => { inheritedTheme.value = element.closest(".sv-dark") ? "dark" : "light" }
+  sync()
+  themeObserver = new MutationObserver(sync)
+  for (let scope: Element | null = element; scope; scope = scope.parentElement) {
+    themeObserver.observe(scope, { attributes: true, attributeFilter: ["class"] })
+  }
+})
+onBeforeUnmount(() => themeObserver?.disconnect())
 </script>
 
 <template>
   <Sonner
+    ref="toaster"
     data-sv-ui
     :class="cn('sv-toaster sv:group', props.class)"
     :style="{
-      '--normal-bg': 'var(--sv-popover)',
-      '--normal-text': 'var(--sv-popover-foreground)',
-      '--normal-border': 'var(--sv-border)',
+      ...(props.theme ? {} : {
+        '--normal-bg': 'var(--sv-popover)',
+        '--normal-text': 'var(--sv-popover-foreground)',
+        '--normal-border': 'var(--sv-border)',
+      }),
       '--border-radius': 'var(--sv-radius)',
     }"
     v-bind="props"
+    :theme="props.theme ?? inheritedTheme"
   >
     <template #success-icon>
       <slot name="success-icon">

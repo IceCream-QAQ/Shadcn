@@ -31,20 +31,21 @@ const props = withDefaults(defineProps<CalendarRootProps & { class?: HTMLAttribu
 const emits = defineEmits<CalendarRootEmits>()
 
 const delegatedProps = reactiveOmit(props, "class", "layout", "placeholder", "yearRange")
-const placeholder = useControllableState<DateValue>(() => props.placeholder, () => props.defaultPlaceholder ?? today(getLocalTimeZone()), value => emits("update:placeholder", value))
+const selection = props.modelValue === undefined ? props.defaultValue : props.modelValue
+const initialDate = toRaw(props.defaultPlaceholder ?? (Array.isArray(selection) ? selection.at(-1) : selection) ?? today(getLocalTimeZone()))
+const placeholder = useControllableState<DateValue>(() => props.placeholder, () => initialDate.copy(), value => emits("update:placeholder", value))
 function setPlaceholder(value: DateValue) { placeholder.value = value }
 
 const locale = useLocale(toRef(() => props.locale))
 const formatter = useDateFormatter(locale.value)
+const fieldNames = computed(() => new Intl.DisplayNames(locale.value, { type: "dateTimeField" }))
 watch(locale, value => formatter.setLocale(value))
 
 const yearRange = computed(() => {
+  const anchor = toRaw(props.placeholder ?? initialDate)
   return props.yearRange ?? createYearRange({
-    start: props?.minValue ?? (toRaw(props.placeholder) ?? props.defaultPlaceholder ?? today(getLocalTimeZone()))
-      .cycle("year", -100),
-
-    end: props?.maxValue ?? (toRaw(props.placeholder) ?? props.defaultPlaceholder ?? today(getLocalTimeZone()))
-      .cycle("year", 10),
+    start: props.minValue ?? anchor.cycle("year", -100),
+    end: props.maxValue ?? anchor.cycle("year", 10),
   })
 })
 
@@ -56,51 +57,21 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits)
 
 <template>
   <DefineMonthTemplate v-slot="{ date }">
-    <div data-sv-ui class="sv:**:data-[slot=native-select-icon]:right-1">
-      <div data-sv-ui class="sv:relative">
-        <div data-sv-ui class="sv:absolute sv:inset-0 sv:flex sv:h-full sv:items-center sv:text-sm sv:pl-2 sv:pointer-events-none">
-          {{ formatter.custom(toDate(date), { month: 'short', calendar: date.calendar.identifier }) }}
-        </div>
-        <NativeSelect
-          data-sv-ui
-          class="sv:text-xs sv:h-8 sv:pr-6 sv:pl-2 sv:text-transparent sv:relative"
-          :model-value="date.month"
-          @change="(e: Event) => {
-            placeholder = placeholder.set({
-              month: Number((e?.target as any)?.value),
-            })
-          }"
-        >
-          <option v-for="(month) in createYear({ dateObj: date })" :key="month.toString()" :value="month.month" :selected="date.month === month.month">
-            {{ formatter.custom(toDate(month), { month: 'short', calendar: month.calendar.identifier }) }}
-          </option>
-        </NativeSelect>
-      </div>
-    </div>
+    <NativeSelect class="sv:h-8 sv:pl-2 sv:pr-8 sv:text-xs" :aria-label="fieldNames.of('month')" :model-value="date.month"
+      @update:model-value="month => setPlaceholder(placeholder.set({ month: Number(month) }))">
+      <option v-for="month in createYear({ dateObj: date })" :key="month.toString()" :value="month.month" :selected="date.month === month.month">
+        {{ formatter.custom(toDate(month), { month: 'short', calendar: date.calendar.identifier }) }}
+      </option>
+    </NativeSelect>
   </DefineMonthTemplate>
 
   <DefineYearTemplate v-slot="{ date }">
-    <div data-sv-ui class="sv:**:data-[slot=native-select-icon]:right-1">
-      <div data-sv-ui class="sv:relative">
-        <div data-sv-ui class="sv:absolute sv:inset-0 sv:flex sv:h-full sv:items-center sv:text-sm sv:pl-2 sv:pointer-events-none">
-          {{ formatter.custom(toDate(date), { year: 'numeric', calendar: date.calendar.identifier }) }}
-        </div>
-        <NativeSelect
-          data-sv-ui
-          class="sv:text-xs sv:h-8 sv:pr-6 sv:pl-2 sv:text-transparent sv:relative"
-          :model-value="date.year"
-          @change="(e: Event) => {
-            placeholder = placeholder.set({
-              year: Number((e?.target as any)?.value),
-            })
-          }"
-        >
-          <option v-for="(year) in yearRange" :key="year.toString()" :value="year.year" :selected="date.year === year.year">
-            {{ formatter.custom(toDate(year), { year: 'numeric', calendar: year.calendar.identifier }) }}
-          </option>
-        </NativeSelect>
-      </div>
-    </div>
+    <NativeSelect class="sv:h-8 sv:pl-2 sv:pr-8 sv:text-xs" :aria-label="fieldNames.of('year')" :model-value="date.year"
+      @update:model-value="year => setPlaceholder(placeholder.set({ year: Number(year) }))">
+      <option v-for="year in yearRange" :key="year.toString()" :value="year.year" :selected="date.year === year.year">
+        {{ formatter.custom(toDate(year), { year: 'numeric', calendar: year.calendar.identifier }) }}
+      </option>
+    </NativeSelect>
   </DefineYearTemplate>
 
   <CalendarRoot

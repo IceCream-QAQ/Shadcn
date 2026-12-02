@@ -25,6 +25,17 @@
 }
 
 /* Custom variants */
+/* Native slot elements participate in button groups. Form controls hidden by Reka do not. */
+@custom-variant button-group-after-first (& > :nth-child(n+2 of :not([hidden], input[type="hidden"], select[aria-hidden="true"])));
+@custom-variant button-group-before-last (& > :nth-last-child(n+2 of :not([hidden], input[type="hidden"], select[aria-hidden="true"])));
+@custom-variant button-group-last (& > [data-slot]:nth-last-child(1 of :not([hidden], input[type="hidden"], select[aria-hidden="true"])));
+
+/* Count visible button segments, ignoring the native inputs used for form submission. */
+@custom-variant toggle-item-first (&:nth-child(1 of :is([data-slot="toggle-group-item"], [data-sv-part="toggle-group-item"]):not([hidden])));
+@custom-variant toggle-item-last (&:nth-last-child(1 of :is([data-slot="toggle-group-item"], [data-sv-part="toggle-group-item"]):not([hidden])));
+@custom-variant has-choice-buttons (&:has(> [data-sv-part="toggle-group-item"]));
+@custom-variant button-selected (&:is([data-state="on"], [data-state="checked"], [data-state="indeterminate"]));
+
 @custom-variant data-open {
   &:where([data-state="open"]),
   &:where([data-open]:not([data-open="false"])) {
@@ -74,7 +85,8 @@
 }
 
 @custom-variant data-horizontal {
-  &:where([data-orientation="horizontal"]) {
+  /* Reka omits the orientation on a default toggle group. Its visual layout is horizontal. */
+  &:where([data-orientation="horizontal"], [class~="sv:group/toggle-group"]:not([data-orientation])) {
     @slot;
   }
 }

@@ -2,7 +2,7 @@
 import type { PaginationLastProps } from "reka-ui"
 import type { HTMLAttributes } from "vue"
 import type { ButtonVariants } from "../button/index.js"
-import { ChevronRightIcon } from "@lucide/vue"
+import { ChevronsRightIcon } from "@lucide/vue"
 import { reactiveOmit } from "@vueuse/core"
 import { cn } from "../../lib/cn.js"
 import { PaginationLast, useForwardProps } from "reka-ui"
@@ -30,7 +30,7 @@ const forwarded = useForwardProps(delegatedProps)
   >
     <slot>
       <span data-sv-ui class="sv:hidden sv:sm:block">Last</span>
-      <ChevronRightIcon />
+      <ChevronsRightIcon />
     </slot>
   </PaginationLast>
 </template>

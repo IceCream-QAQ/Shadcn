@@ -34,6 +34,7 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits)
       :class="cn(
         'sv:group/drawer-content sv:bg-background sv:fixed sv:z-50 sv:flex sv:h-auto sv:flex-col',
         'sv:will-change-transform sv:transform-[translate3d(var(--drawer-swipe-movement-x,0px),var(--drawer-swipe-movement-y,0px),0)]',
+        'sv:data-[swipe-direction=up]:translate-y-[var(--drawer-snap-point-offset,0px)] sv:data-[swipe-direction=down]:translate-y-[var(--drawer-snap-point-offset,0px)] sv:data-[swipe-direction=left]:translate-x-[var(--drawer-snap-point-offset,0px)] sv:data-[swipe-direction=right]:translate-x-[var(--drawer-snap-point-offset,0px)]',
         'sv:transition-transform sv:duration-500 sv:ease-[cubic-bezier(0.32,0.72,0,1)] sv:data-swiping:duration-0 sv:data-swiping:select-none',
         'sv:data-[state=open]:animate-in sv:data-[state=closed]:animate-out',
         'sv:data-[swipe-direction=up]:inset-x-0 sv:data-[swipe-direction=up]:top-0 sv:data-[swipe-direction=up]:mb-24 sv:data-[swipe-direction=up]:max-h-[80vh] sv:data-[swipe-direction=up]:rounded-b-lg sv:data-[swipe-direction=up]:data-[state=open]:slide-in-from-top sv:data-[swipe-direction=up]:data-[state=closed]:slide-out-to-top',

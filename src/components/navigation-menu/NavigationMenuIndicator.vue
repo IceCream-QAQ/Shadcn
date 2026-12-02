@@ -1,26 +1,16 @@
 <script setup lang="ts">
-import type { NavigationMenuIndicatorProps } from "reka-ui"
-import type { HTMLAttributes } from "vue"
-import { reactiveOmit } from "@vueuse/core"
-import { cn } from "../../lib/cn.js"
-import { NavigationMenuIndicator, useForwardProps } from "reka-ui"
-
 defineOptions({ name: "SNavigationMenuIndicator" })
-
-const props = defineProps<NavigationMenuIndicatorProps & { class?: HTMLAttributes["class"] }>()
-
-const delegatedProps = reactiveOmit(props, "class")
-
-const forwardedProps = useForwardProps(delegatedProps)
+defineProps<{ orientation?: "horizontal" | "vertical" }>()
 </script>
 
 <template>
-  <NavigationMenuIndicator
-    data-sv-ui
-    data-slot="navigation-menu-indicator"
-    v-bind="forwardedProps"
-    :class="cn('sv:data-[state=visible]:animate-in sv:data-[state=hidden]:animate-out sv:data-[state=hidden]:fade-out sv:data-[state=visible]:fade-in sv:top-full sv:z-[1] sv:flex sv:h-1.5 sv:items-end sv:justify-center sv:overflow-hidden', props.class)"
+  <div
+    data-sv-ui data-slot="navigation-menu-indicator" data-state="visible" :data-orientation="orientation ?? 'horizontal'"
+    aria-hidden="true"
+    class="sv:group/nav-indicator sv:pointer-events-none sv:absolute sv:z-[1] sv:flex sv:items-end sv:justify-center sv:overflow-hidden sv:animate-in sv:fade-in
+      sv:data-[orientation=horizontal]:inset-x-0 sv:data-[orientation=horizontal]:top-full sv:data-[orientation=horizontal]:h-1.5
+      sv:data-[orientation=vertical]:inset-y-0 sv:data-[orientation=vertical]:start-full sv:data-[orientation=vertical]:w-1.5 sv:data-[orientation=vertical]:items-center"
   >
-    <div data-sv-ui class="sv:bg-border sv:relative sv:top-[60%] sv:h-2 sv:w-2 sv:rotate-45 sv:rounded-tl-sm sv:shadow-md" />
-  </NavigationMenuIndicator>
+    <div data-sv-ui class="sv:relative sv:top-[60%] sv:size-2 sv:shrink-0 sv:rotate-45 sv:rounded-tl-sm sv:bg-border sv:shadow-md sv:group-data-[orientation=vertical]/nav-indicator:top-0 sv:group-data-[orientation=vertical]/nav-indicator:start-[60%]" />
+  </div>
 </template>

@@ -28,6 +28,26 @@ export function readPublicApi(typesDir: string, slugs: string[]) {
   const checker = program.getTypeChecker()
   const result = new Map<string, PublicApi>()
   const vueAttributes = new Set(["key", "ref", "ref_for", "ref_key"])
+  // These two components explicitly forward configuration that their generated Vue
+  // declarations omit. Read the same dependency types that their implementations use.
+  function forwardedType(path: string, name: string) {
+    const source = program.getSourceFiles().find(f => f.fileName.endsWith(path))
+    const module = source && checker.getSymbolAtLocation(source)
+    const symbol = module && checker.getExportsOfModule(module).find(s => s.name === name)
+    if (!symbol) throw new Error(`无法读取透传属性 ${name} (${path})`)
+    return checker.getDeclaredTypeOfSymbol(symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol)
+  }
+  const forwarded = new Map([
+    ["SChartCrosshair", forwardedType("/@unovis/ts/components/crosshair/config.d.ts", "CrosshairConfigInterface")],
+    ["SToastToaster", forwardedType("/reka-ui/dist/index.d.ts", "ToastProviderProps")],
+  ])
+  const native: Record<string, Record<string,string>> = {
+    SButton: { type: '"button" | "submit" | "reset"', disabled: "boolean" },
+    SNativeSelect: { disabled: "boolean" }, SChartCrosshair: { data: "Datum[]" },
+  }
+  const callbackProps: Record<string,string[]> = {
+    SForm:["onSubmit","onInvalidSubmit"], SToast:["onOpenChange"],
+  }
   for (const slug of slugs) {
     const file = program.getSourceFile(join(typesDir, "components", slug, "index.d.ts"))
     const module = file && checker.getSymbolAtLocation(file)
@@ -72,10 +92,16 @@ export function readPublicApi(typesDir: string, slugs: string[]) {
       documented.add(symbol)
       const all = members(props).filter(p => !vueAttributes.has(p.name) && !p.name.startsWith("onVnode")
         && !((p.name === "class" || p.name === "style") && p.type === "unknown"))
-      const events = all.filter(p => /^on[A-Z]/.test(p.name)).map(p => ({
+      const isListener = (p: Member) => /^on[A-Z]/.test(p.name) && !callbackProps[name]?.includes(p.name)
+      const events = all.filter(isListener).map(p => ({
         ...p, name: p.name[2].toLowerCase() + p.name.slice(3),
       }))
-      api.components.push({ name, props: all.filter(p => !/^on[A-Z]/.test(p.name)), events, slots: members(slots) })
+      const publicProps = new Map(all.filter(p => !isListener(p)).map(p => [p.name, p]))
+      for (const p of members(forwarded.get(name))) publicProps.set(p.name, p)
+      for (const [key, type] of Object.entries(native[name] ?? {})) {
+        if (!publicProps.has(key)) publicProps.set(key, { name: key, type, required: false })
+      }
+      api.components.push({ name, props: [...publicProps.values()], events, slots: members(slots) })
     }
     api.components.sort((a, b) => a.name.localeCompare(b.name, "en"))
     api.values.sort()

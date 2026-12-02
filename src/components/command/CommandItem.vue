@@ -10,6 +10,7 @@ import { useCommand, useCommandGroup } from "./index.js"
 import { createDisplayRenderer, displayText, DisplayContent } from "../../lib/display.js"
 import type { DisplayAble } from "../../lib/display-able.js"
 import CommandShortcut from "./CommandShortcut.vue"
+import { Check } from "@lucide/vue"
 
 defineOptions({ name: "SCommandItem" })
 
@@ -78,6 +79,7 @@ onUnmounted(() => {
 
 <template>
   <ListboxItem
+    v-slot="{ selected }"
     data-sv-ui
     v-if="isRender"
     v-bind="forwarded"
@@ -91,6 +93,7 @@ onUnmounted(() => {
     }"
   >
     <span data-command-label><slot name="label"><slot><Label /></slot></slot></span>
-    <CommandShortcut v-if="shortcut != null || $slots.shortcut"><slot name="shortcut"><DisplayContent :value="shortcut" /></slot></CommandShortcut>
+    <Check v-if="selected" data-slot="command-item-indicator" aria-hidden="true" class="sv:ms-auto sv:size-4 sv:shrink-0" />
+    <CommandShortcut v-if="shortcut != null || $slots.shortcut" :class="selected ? 'sv:ml-0' : undefined"><slot name="shortcut"><DisplayContent :value="shortcut" /></slot></CommandShortcut>
   </ListboxItem>
 </template>

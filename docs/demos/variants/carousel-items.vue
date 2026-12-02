@@ -1,5 +1,5 @@
 <template>
-  <s-carousel :items="items" aria-label="会议日程" previous-label="上一项" next-label="下一项" class="sv:mx-12">
+  <s-carousel :items="items" aria-label="会议日程" previous-label="上一项" next-label="下一项" class="schedule">
     <template #item="{ item }"><div class="sv:rounded-md sv:bg-muted sv:p-6">{{ item.label }}</div></template>
   </s-carousel>
 </template>
@@ -12,3 +12,7 @@ const items = [
   { value: 'friday', label: '周五 · 版本发布' },
 ]
 </script>
+
+<style scoped>
+.schedule { width: min(calc(100% - 6rem), 24rem); margin-inline: auto; }
+</style>

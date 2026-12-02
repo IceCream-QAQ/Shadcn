@@ -18,7 +18,7 @@ const forwarded = useForwardProps(delegatedProps)
     data-sv-ui
     data-slot="input-otp-group"
     v-bind="forwarded"
-    :class="cn('sv:flex sv:items-center', props.class)"
+    :class="cn('sv:flex sv:min-w-0 sv:items-center', props.class)"
   >
     <slot />
   </div>

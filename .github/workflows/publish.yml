@@ -63,6 +63,10 @@ jobs:
         run: |
           bun run docs:check
           bun run vitepress build docs
+      - name: Check rendered component demos
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+        run: bun run test:docs
       - name: Archive the static site
         working-directory: docs/.vitepress/dist
         run: |

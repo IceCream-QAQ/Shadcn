@@ -35,13 +35,14 @@
 .spec .mini-button, .spec .tag, .spec .mini-input, .spec .keycap { display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
 .spec .mini-button { padding: 6px 12px; font-size: 12px; font-weight: 620; }
 .spec .solid, .spec .mini-button.solid { border-color: var(--strong); background: var(--strong); color: var(--on-strong); }
-.spec .selected, .spec .mini-button.selected { background: var(--faint); }
+.spec .selected { background: var(--faint); }
 .spec .sample-cursor { position: absolute; top: calc(50% + 6px); left: calc(50% - 14px); width: 19px; height: 19px; fill: var(--paper); color: var(--ink); filter: drop-shadow(0 1px 0 var(--paper)); }
 .spec .mini-input { justify-content: flex-start; width: 126px; min-height: 26px; padding: 4px 8px; color: color-mix(in srgb, var(--ink) 67%, var(--paper)); }
 .spec-input .mini-input { box-shadow: 0 0 0 2px var(--faint); }
 .spec .text-caret { width: 1px; height: 13px; background: var(--ink); }
 .spec .push { margin-left: auto; }
 .spec .pick-field { gap: 3px; }
+.spec-date-picker .mini-input { width: max-content; white-space: nowrap; }
 .spec .pick-list { display: grid; gap: 1px; padding: 3px; }
 .spec .pick-list span { display: flex; align-items: center; justify-content: space-between; padding: 2px 5px; font-size: 10px; }
 .spec .pick-list span:first-child { border-radius: 2px; background: var(--faint); }

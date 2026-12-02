@@ -21,7 +21,7 @@ const forwardedProps = useForwardProps(delegatedProps)
     v-bind="forwardedProps"
     :class="
       cn(
-        'sv:group sv:flex sv:flex-1 sv:list-none sv:items-center sv:justify-center sv:gap-1',
+        'sv:group sv:flex sv:flex-1 sv:list-none sv:items-center sv:justify-center sv:gap-1 sv:data-[orientation=vertical]:flex-col sv:data-[orientation=vertical]:items-stretch',
         props.class,
       )
     "

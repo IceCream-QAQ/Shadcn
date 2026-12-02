@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { ComboboxRootEmits, ComboboxRootProps } from "reka-ui"
 import { reactiveOmit } from "@vueuse/core"
-import { Check, ChevronDown } from "@lucide/vue"
+import { Check, ChevronDown, X } from "@lucide/vue"
 import { ComboboxCancel, ComboboxRoot, useFilter, useForwardProps } from "reka-ui"
 import { h, type FunctionalComponent, type VNode } from "vue"
 import { ContentOutlet, renderContent, type RenderContent } from "../../lib/render-content.js"
@@ -99,8 +99,11 @@ function unwrap(value: any) { return value instanceof OptionValue ? value.value 
       </ComboboxAnchor>
       <ComboboxList>
         <ComboboxInput v-model="query" :display-value="() => ''" :placeholder="searchPlaceholder ?? placeholder"
-          :aria-label="searchPlaceholder ?? placeholder ?? 'Search'" />
-        <ComboboxCancel v-if="clearable && query" type="button" aria-label="Clear search" @click="query = ''">×</ComboboxCancel>
+          :aria-label="searchPlaceholder ?? placeholder ?? 'Search'">
+          <ComboboxCancel v-if="clearable && query" data-sv-ui data-slot="combobox-clear" type="button" aria-label="Clear search"
+            class="sv:inline-flex sv:size-6 sv:shrink-0 sv:items-center sv:justify-center sv:rounded-sm sv:text-muted-foreground sv:hover:bg-accent sv:hover:text-foreground"
+            @click="query = ''"><X aria-hidden="true" class="sv:size-3.5" /></ComboboxCancel>
+        </ComboboxInput>
         <ComboboxViewport class="sv:max-h-72 sv:overflow-y-auto">
           <Options :entries="entries" />
           <ComboboxEmpty><slot name="empty">No results.</slot></ComboboxEmpty>

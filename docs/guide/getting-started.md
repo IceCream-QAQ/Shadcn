@@ -53,6 +53,20 @@ createApp(App).mount('#app')
 | 数据表格实例 | `@tanstack/vue-table@^9.1.2` |
 | 示例中的 Lucide 图标 | `@lucide/vue@^1.28.0` |
 
+## 从 0.2.0 升级 {#migrate-0-3}
+
+**InputGroup 的根导出和 `@icecreamqaq/shadcn/input-group` 子路径已移除。** 原来在 `input-props` 中传入的 `placeholder`、`disabled`、`rows` 等原生属性，现在直接写在编辑组件上。两种编辑器都支持 `v-model`、`default-value` 和附加内容插槽。
+
+| 原用法 | 0.3.0 写法 |
+| --- | --- |
+| `<s-input-group>` 配合 `#prefix`、`#suffix` | 从 `@icecreamqaq/shadcn/input` 导入 `SInput`，改用 `<s-input>`，前后缀可用属性或同名插槽 |
+| `<s-input-group multiline>` 配合 `#top`、`#bottom` | 从 `@icecreamqaq/shadcn/textarea` 导入 `STextarea`，改用 `<s-textarea>`，直接传入行数和上下附加区 |
+| `<s-pin-input>` 逐格绑定字符数组 | PinInput 已标记弃用。迁移到 `<s-input-otp :maxlength="4" mask>` 时，将模型改为字符串，例如 `"0427"` |
+
+旧入口中的 `inputGroupAddonVariants`、`inputGroupButtonVariants` 及对应类型随入口一起移除。自定义附加区可在上述插槽内设置样式。原来通过默认插槽替换编辑控件的写法，请改用 `#control="{ controlProps }"` 并把 `controlProps` 绑定到自定义控件。
+
+单选和多选按钮组分别使用 `<s-radio-group type="button">` 和 `<s-checkbox-group type="button">`。两者都接受 `options` 数组，也可用 `<s-radio-button>` 或 `<s-checkbox-button>` 声明子项。[输入框示例](/components/input) · [多行文本示例](/components/textarea) · [单选按钮](/components/radio-group#button-options) · [多选按钮](/components/checkbox-group#button-options)
+
 ## 从 0.1.0 升级 {#migrate-0-2}
 
 0.2.0 调整了复合组件的公开导出。升级时，将旧部件的导入和对应模板一起替换。全局注册的应用也需要更新模板标签。
@@ -76,10 +90,10 @@ bun install --frozen-lockfile
 bun pm pack
 ```
 
-例如，应用和组件库位于同一父目录时，可在应用中安装本地的 `0.2.0`。
+例如，应用和组件库位于同一父目录时，可在应用中安装本地的 `0.3.0`。
 
 ```sh
-bun add ../Shadcn-VUE/icecreamqaq-shadcn-0.2.0.tgz
+bun add ../Shadcn-VUE/icecreamqaq-shadcn-0.3.0.tgz
 ```
 
 ## 运行本文档

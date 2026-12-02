@@ -36,7 +36,7 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits)
       v-bind="{ ...$attrs, ...forwarded }"
       :class="
         cn(
-          'sv:bg-background sv:data-[state=open]:animate-in sv:data-[state=closed]:animate-out sv:data-[state=closed]:fade-out-0 sv:data-[state=open]:fade-in-0 sv:data-[state=closed]:zoom-out-95 sv:data-[state=open]:zoom-in-95 sv:fixed sv:top-[50%] sv:left-[50%] sv:z-50 sv:grid sv:w-full sv:max-w-[calc(100%-2rem)] sv:translate-x-[-50%] sv:translate-y-[-50%] sv:gap-4 sv:rounded-lg sv:border sv:p-6 sv:shadow-lg sv:duration-200 sv:sm:max-w-lg',
+          'sv:bg-background sv:data-[state=open]:animate-in sv:data-[state=closed]:animate-out sv:data-[state=closed]:fade-out-0 sv:data-[state=open]:fade-in-0 sv:data-[state=closed]:zoom-out-95 sv:data-[state=open]:zoom-in-95 sv:fixed sv:top-[50%] sv:left-[50%] sv:z-50 sv:grid sv:w-full sv:max-h-[calc(100dvh-2rem)] sv:max-w-[calc(100%-2rem)] sv:overflow-y-auto sv:translate-x-[-50%] sv:translate-y-[-50%] sv:gap-4 sv:rounded-lg sv:border sv:p-6 sv:shadow-lg sv:duration-200 sv:sm:max-w-lg',
           props.class,
         )"
     >

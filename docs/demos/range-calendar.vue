@@ -2,7 +2,8 @@
   <div class="sv:grid sv:gap-2">
     <s-range-calendar v-model="range" locale="zh-CN" calendar-label="出行日期">
       <template #day="{ dayValue, selectionStart, selectionEnd }">
-        <span :class="{ 'sv:font-bold': selectionStart || selectionEnd }">{{ dayValue }}</span>
+        <strong v-if="selectionStart || selectionEnd">{{ dayValue }}</strong>
+        <span v-else>{{ dayValue }}</span>
       </template>
     </s-range-calendar>
     <output>{{ range.start?.toString() ?? "出发日期" }} — {{ range.end?.toString() ?? "返程日期" }}</output>

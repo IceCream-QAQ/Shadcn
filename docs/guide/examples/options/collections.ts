@@ -1,8 +1,8 @@
 import { defineComponent, h } from 'vue'
-import { SAlert, SSelect, STable, STableColumn, type TableColumnOptions } from '@icecreamqaq/shadcn'
+import { SAlert, SDataTable, SSelect, STableColumn, type TableColumnOptions } from '@icecreamqaq/shadcn'
 
 export default defineComponent({
-  components: { SAlert, SSelect, STable, STableColumn },
+  components: { SAlert, SDataTable, SSelect, STableColumn },
   data() {
     const members = [{ id: 1, name: '林舟', team: 'design' }, { id: 2, name: '陈夏', team: 'dev' }]
     const columns: TableColumnOptions<typeof members[number]>[] = [

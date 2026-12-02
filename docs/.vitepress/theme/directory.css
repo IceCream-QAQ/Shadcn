@@ -94,9 +94,7 @@
 .view-grid .catalog-card:hover { border-color: var(--vp-c-text-3); box-shadow: 0 3px 10px #0000000b; }
 .catalog-sample {
   height: 6.65rem; border-bottom: 1px solid var(--vp-c-divider);
-  background-color: var(--doc-stage);
-  background-image: radial-gradient(var(--doc-dot) .6px, transparent .8px);
-  background-size: 9px 9px;
+  background-color: var(--sv-background, var(--vp-c-bg));
 }
 .catalog-caption { display: flex; align-items: baseline; gap: .45rem; flex-wrap: wrap; min-width: 0; padding: .72rem .8rem; }
 .catalog-caption strong { overflow-wrap: anywhere; font-size: .96rem; font-weight: 635; line-height: 1.25; letter-spacing: -.022em; }

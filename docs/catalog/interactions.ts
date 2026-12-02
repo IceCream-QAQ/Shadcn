@@ -27,6 +27,7 @@ export default {
     api: [
       ["options / 默认插槽", "CommandEntry[] / 子组件", "数据支持分组。模板中直接放 s-command-item 或 s-command-group，组内放条目。用 separator 为分组添加分隔线。"],
       ["placeholder / aria-label / #empty", "文本 / 插槽", "配置内置搜索框及空结果提示。"],
+      ["autoFocus", "boolean", "搜索框默认在挂载时获得焦点。内嵌在页面中时可设为 false。"],
       ["search / defaultSearch", "string", "通过 v-model:search 绑定搜索词，或仅设置初值。"],
       ["s-command-item.label / shortcut", "DisplayAble、同名插槽", "text-value 可以为富内容提供搜索文字。@select 在点击或键盘确认时触发。"],
       ["s-command-dialog.open / defaultOpen", "boolean", "用 #trigger 打开命令弹窗，默认插槽沿用 Command 的声明方式。"],

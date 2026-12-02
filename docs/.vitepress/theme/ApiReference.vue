@@ -22,7 +22,7 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref, watch } from 'vue'
+import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { Boxes, ChevronDown, Search as SearchIcon } from '@lucide/vue'
 
 defineProps<{ parts: string[] }>()
@@ -34,6 +34,18 @@ const query = ref('')
 const found = ref<number>()
 const content = ref<HTMLElement>()
 function clear() { query.value = ''; part.value = ''; kind.value = '' }
+function revealPropertyRow() {
+  if (!location.hash.startsWith('#prop-')) return
+  const row = document.getElementById(location.hash.slice(1))
+  if (!row || !content.value?.contains(row)) return
+  const panel = row.closest<HTMLDetailsElement>('details[data-part]')
+  if (!panel) return
+  if (row.closest('[hidden]')) clear()
+  void nextTick(() => {
+    panel.open = true
+    row.scrollIntoView({ block: 'start' })
+  })
+}
 
 // Enhance the generated HTML in place so every type remains readable without JavaScript
 // and VitePress local search indexes the same member names that readers see.
@@ -73,5 +85,8 @@ onMounted(() => {
     if (!filtering) prior = undefined
     found.value = count
   })
+  revealPropertyRow()
+  window.addEventListener('hashchange', revealPropertyRow)
 })
+onBeforeUnmount(() => window.removeEventListener('hashchange', revealPropertyRow))
 </script>

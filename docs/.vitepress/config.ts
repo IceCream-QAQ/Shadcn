@@ -3,7 +3,7 @@ import { copyFileSync, cpSync } from "node:fs"
 import { createRequire } from "node:module"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
-import { catalog, sections } from "../catalog"
+import { catalog, componentLabel, sections } from "../catalog"
 import { generateComponentPages } from "./generate"
 import { isExampleInput, prepareExampleVariants } from "./example-variants"
 
@@ -47,7 +47,7 @@ export default defineConfig({
       "/guide/": [guide],
       "/": sections.map(section => ({
         text: `${section.title}<span class="side-count">${section.slugs.length}</span>`,
-        items: section.slugs.map(slug => ({ text: `<span class="side-name">${catalog[slug].title}</span> <span class="side-label">${catalog[slug].label}</span>`, link: "/components/" + slug })),
+        items: section.slugs.map(slug => ({ text: `<span class="side-name">${catalog[slug].title}</span> <span class="side-label">${componentLabel(catalog[slug])}</span>`, link: "/components/" + slug })),
       })),
     },
     outline: { level: 2, label: "本页内容" },

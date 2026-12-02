@@ -1,5 +1,5 @@
 import { defineLoader } from "vitepress"
-import { catalog, sections } from "./index"
+import { catalog, componentLabel, sections } from "./index"
 
 interface DirectoryGroup {
   id: string
@@ -16,8 +16,8 @@ export default defineLoader({
     return sections.map(({ id, title, slugs }) => ({
       id, title,
       items: slugs.map(slug => {
-        const { title, exportName, label, description } = catalog[slug]
-        return { slug, title, exportName, label, description }
+        const doc = catalog[slug]
+        return { slug, title: doc.title, exportName: doc.exportName, label: componentLabel(doc), description: doc.description }
       }),
     }))
   },

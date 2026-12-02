@@ -17,13 +17,14 @@ import { provideCommandContext, type CommandSearchInput } from "./index.js"
 defineOptions({ name: "SCommand" })
 
 const props = withDefaults(defineProps<CommandProps>(), {
+  autoFocus: true,
   modelValue: undefined,
   highlightOnHover: true,
 })
 
 const emits = defineEmits<ListboxRootEmits & { "update:search": [value: string] }>()
 
-const delegatedProps = reactiveOmit(props, "class", "search", "defaultSearch", "options", "placeholder", "ariaLabel", "renderOption")
+const delegatedProps = reactiveOmit(props, "class", "search", "defaultSearch", "options", "placeholder", "ariaLabel", "autoFocus", "renderOption")
 const slots = defineSlots<{
   default?(): VNode[]
   option?(scope: { option: CommandOption }): VNode[]
@@ -124,7 +125,7 @@ provideCommandContext({
     v-bind="forwarded"
     :class="cn('sv:bg-popover sv:text-popover-foreground sv:flex sv:h-full sv:w-full sv:flex-col sv:overflow-hidden sv:rounded-md', props.class)"
   >
-    <CommandInput :placeholder="placeholder" :aria-label="ariaLabel ?? placeholder ?? 'Search'" />
+    <CommandInput :auto-focus="autoFocus" :placeholder="placeholder" :aria-label="ariaLabel ?? placeholder ?? 'Search'" />
     <CommandList>
       <CommandEmpty><slot name="empty">No results.</slot></CommandEmpty>
       <RenderNodes v-if="slots.default" :nodes="declarationNodes(slots.default(), [CommandItem, CommandGroup])" />

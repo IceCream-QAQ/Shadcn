@@ -1,15 +1,19 @@
 <template>
-  <div class="sv:flex sv:items-center sv:gap-2">
-    <s-checkbox :id="id" v-model="subscribed" />
-    <s-label :for="id">订阅每周更新</s-label>
+  <div class="sv:grid sv:gap-3">
+    <s-checkbox v-model="subscribed" label="订阅每周更新" />
+    <s-checkbox default-value="indeterminate">
+      <template #label="{ state }">
+        同步文件
+        <small v-if="state === 'indeterminate'" aria-hidden="true" class="sv:text-muted-foreground">部分已选</small>
+      </template>
+      <template #indicator="{ state }"><span aria-hidden="true">{{ state === 'indeterminate' ? '−' : '✓' }}</span></template>
+    </s-checkbox>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, useId } from "vue"
+import { ref } from "vue"
 import { SCheckbox } from "@icecreamqaq/shadcn/checkbox"
-import { SLabel } from "@icecreamqaq/shadcn/label"
 
-const id = useId()
 const subscribed = ref<boolean | "indeterminate">(true)
 </script>

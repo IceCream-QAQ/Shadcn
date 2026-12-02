@@ -22,10 +22,20 @@ const props = defineProps<{
   <div
     data-sv-ui
     data-slot="alert"
-    :class="cn(alertVariants({ variant }), props.class)"
+    :class="cn(
+      alertVariants({ variant }),
+      'sv:grid-cols-1 sv:has-[>[data-slot=alert-icon]:not(:empty)]:grid-cols-[auto_minmax(0,1fr)] sv:has-[>[data-slot=alert-icon]:not(:empty)]:gap-x-3',
+      props.class,
+    )"
     role="alert"
   >
-    <slot name="icon"><ContentOutlet :content="icon" /></slot>
+    <div
+      v-if="$slots.icon || icon != null"
+      data-sv-ui data-slot="alert-icon"
+      class="sv:row-span-2 sv:inline-flex sv:items-center sv:translate-y-0.5 sv:leading-none sv:empty:hidden sv:[&_svg:not([class*=size-])]:size-4"
+    >
+      <slot name="icon"><ContentOutlet :content="icon" /></slot>
+    </div>
     <AlertTitle v-if="$slots.title || title != null"><slot name="title"><ContentOutlet :content="title" /></slot></AlertTitle>
     <AlertDescription v-if="$slots.description || $slots.default || description != null"><slot name="description"><slot><ContentOutlet :content="description" /></slot></slot></AlertDescription>
   </div>

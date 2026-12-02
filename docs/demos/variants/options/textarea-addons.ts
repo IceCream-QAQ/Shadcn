@@ -1,7 +1,7 @@
 import { defineComponent } from 'vue'
-import { SInputGroup } from '@icecreamqaq/shadcn/input-group'
+import { STextarea } from '@icecreamqaq/shadcn/textarea'
 
 export default defineComponent({
-  components: { SInputGroup },
+  components: { STextarea },
   data() { return { notes: '核对附件与参考链接。' } },
 })

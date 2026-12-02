@@ -8,10 +8,10 @@ import { renderToString } from "vue/server-renderer"
 import * as ui from "@icecreamqaq/shadcn"
 import ShadcnVue from "@icecreamqaq/shadcn/plugin"
 
-// All registry:ui entries at the revision recorded in the README.
+// Public entry points for the registry components listed in the README.
 const registry = `accordion alert alert-dialog aspect-ratio attachment avatar badge breadcrumb bubble
 button button-group calendar card carousel chart checkbox code-block collapsible combobox command
-context-menu dialog drawer dropdown-menu empty field form hover-card input input-group input-otp item
+context-menu dialog drawer dropdown-menu empty field form hover-card input input-otp item
 kbd label marker menubar message message-scroller native-select navigation-menu number-field pagination
 pin-input popover progress questionnaire radio-group range-calendar resizable scroll-area select separator
 sheet sidebar skeleton slider sonner spinner stepper switch table tabs tags-input textarea toggle
@@ -21,7 +21,7 @@ test("all component groups ship with working JavaScript and type entries", async
   const toastRootNames = new Map([
     ["Toaster", "ToastToaster"], ["SToaster", "SToastToaster"], ["toast", "legacyToast"],
   ])
-  const groups = [...registry, "menu", "data-table", "date-picker", "toast", "typography"].sort()
+  const groups = [...registry, "checkbox-group", "menu", "data-table", "date-picker", "toast", "typography"].sort()
   expect(readdirSync("dist/components").sort()).toEqual(groups.map(name => name + ".js").sort())
   for (const group of groups) {
     const entry = await import(`@icecreamqaq/shadcn/${group}`)
@@ -52,7 +52,7 @@ test("the plugin registers every public component under S names in a single app"
   expect(ShadcnVue).toBe(ui.default)
   expect(app.component("Input")).toBe(hostInput)
   expect(createSSRApp({}).component("SInput")).toBeUndefined()
-  expect(originals).toHaveLength(116)
+  expect(originals).toHaveLength(118)
   for (const [name, component] of originals) {
     expect(app.component("S" + name)).toBe(component)
     expect(app.component("S" + name.replace("OTP", "Otp"))).toBe(component)

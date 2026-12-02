@@ -7,10 +7,10 @@ import { cn } from "../../lib/cn.js"
 import {
   DialogClose,
   DialogContent,
-  DialogOverlay,
   DialogPortal,
   useForwardPropsEmits,
 } from "reka-ui"
+import DialogOverlay from "./DialogOverlay.vue"
 
 defineOptions({
   name: "SDialogScrollContent",
@@ -27,15 +27,13 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits)
 
 <template>
   <DialogPortal>
-    <DialogOverlay
-      data-sv-ui
-      class="sv:fixed sv:inset-0 sv:z-50 sv:grid sv:place-items-center sv:overflow-y-auto sv:bg-black/80  sv:data-[state=open]:animate-in sv:data-[state=closed]:animate-out sv:data-[state=closed]:fade-out-0 sv:data-[state=open]:fade-in-0"
-    >
+    <DialogOverlay class="sv:grid sv:place-items-center sv:overflow-y-auto">
       <DialogContent
         data-sv-ui
+        data-slot="dialog-content"
         :class="
           cn(
-            'sv:relative sv:z-50 sv:grid sv:w-full sv:max-w-lg sv:my-8 sv:gap-4 sv:border sv:border-border sv:bg-background sv:p-6 sv:shadow-lg sv:duration-200 sv:sm:rounded-lg sv:md:w-full',
+            'sv:relative sv:z-50 sv:my-4 sv:grid sv:w-full sv:max-w-[calc(100%-2rem)] sv:gap-4 sv:rounded-lg sv:border sv:border-border sv:bg-background sv:p-6 sv:shadow-lg sv:duration-200 sv:sm:max-w-lg',
             props.class,
           )
         "
@@ -52,6 +50,7 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits)
 
         <DialogClose v-if="showCloseButton"
           data-sv-ui
+          data-slot="dialog-close"
           class="sv:absolute sv:top-4 sv:right-4 sv:p-0.5 sv:transition-colors sv:rounded-md sv:hover:bg-secondary"
         >
           <X data-sv-ui class="sv:w-4 sv:h-4" />

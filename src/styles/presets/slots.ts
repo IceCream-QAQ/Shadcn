@@ -3,7 +3,7 @@
 const owned = "[data-sv-ui]"
 // as-child triggers and form controls forward data-slot, while data-sv-part
 // stays on the underlying styled surface.
-const surfaces = new Set(["button", "input", "textarea", "select-trigger", "checkbox", "switch", "badge", "native-select"])
+const surfaces = new Set(["button", "input", "textarea", "select-trigger", "checkbox", "switch", "badge", "native-select", "toggle-group-item"])
 const slot = (name: string) => surfaces.has(name)
   ? `${owned}:is([data-slot="${name}"],[data-sv-part="${name}"])`
   : `${owned}[data-slot="${name}"]`
@@ -40,13 +40,15 @@ const aliases: Record<string, string> = {
   "input-group-textarea": `textarea${slot("input-group-control")}`,
   "input-group-text": child("input-group-addon", "span[data-sv-ui]:not([data-slot])"),
   "input-otp-caret-line": child("input-otp-slot", "div[data-sv-ui] > div[data-sv-ui]"),
-  kbd: `kbd${owned}`,
+  kbd: `kbd${owned}:not([data-slot="kbd-group"])`,
   "menubar-checkbox-item-indicator": child("menubar-checkbox-item", "span:first-child"),
   "menubar-radio-item-indicator": child("menubar-radio-item", "span:first-child"),
   "menubar-label": `${owned}:where([data-slot=menubar-content], [data-slot=menubar-sub-content]) [data-sv-ui]:not([data-slot])[class~="sv:font-medium"]`,
   "navigation-menu-indicator-arrow": child("navigation-menu-indicator", "div"),
   "navigation-menu-trigger-icon": child("navigation-menu-trigger", "svg:last-child"),
   "progress-track": slot("progress"),
+  "radio-group": `${slot("radio-group")}:where(:not(:has(> [data-sv-part="toggle-group-item"])))`,
+  "toggle-group": `${owned}:is([data-slot="toggle-group"], :is([data-slot="radio-group"], [data-slot="checkbox-group"]):has(> [data-sv-part="toggle-group-item"]))`,
   "questionnaire-choice-content": slot("questionnaire-choice-label"),
   "questionnaire-shortcut": slot("questionnaire-choice-shortcut"),
   "radio-group-indicator-icon": child("radio-group-indicator", "svg"),

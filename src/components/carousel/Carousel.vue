@@ -55,7 +55,7 @@ function onKeyDown(event: KeyboardEvent) {
   <div
     data-sv-ui
     data-slot="carousel"
-    :class="cn('sv:relative', props.class)"
+    :class="cn('sv:relative', orientation === 'vertical' && 'sv:h-40', props.class)"
     role="region"
     aria-roledescription="carousel"
     tabindex="0"

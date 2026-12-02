@@ -28,13 +28,9 @@ const props = withDefaults(defineProps<ToggleGroupRootProps & {
 
 const emits = defineEmits<ToggleGroupRootEmits>()
 
-provide("toggleGroup", {
-  variant: props.variant,
-  size: props.size,
-  spacing: props.spacing,
-})
+provide("toggleGroup", props)
 
-const delegatedProps = reactiveOmit(props, "options", "renderLabel", "class", "size", "variant")
+const delegatedProps = reactiveOmit(props, "options", "renderLabel", "class", "size", "variant", "spacing")
 const forwarded = useForwardPropsEmits(delegatedProps, emits)
 </script>
 
@@ -43,6 +39,7 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits)
     data-sv-ui
     v-slot="slotProps"
     data-slot="toggle-group"
+    :data-orientation="orientation"
     :data-size="size"
     :data-variant="variant"
     :data-spacing="spacing"
@@ -50,7 +47,11 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits)
       '--sv-gap': spacing,
     }"
     v-bind="forwarded"
-    :class="cn('sv:group/toggle-group sv:flex sv:w-fit sv:items-center sv:gap-[--spacing(var(--sv-gap))] sv:rounded-md sv:data-[spacing=default]:data-[variant=outline]:shadow-xs', props.class)"
+    :class="cn(
+      'sv:group/toggle-group sv:flex sv:w-fit sv:items-center sv:gap-[--spacing(var(--sv-gap))] sv:rounded-md',
+      'sv:data-[orientation=vertical]:flex-col sv:data-[orientation=vertical]:items-stretch',
+      props.class,
+    )"
   >
     <slot v-bind="slotProps">
       <ToggleGroupItem v-for="item in options" :key="item.value" :value="item.value" :disabled="item.disabled"><slot name="label" :item="item"><ContentOutlet :content="renderLabel ?? item.label" :scope="{ item }" /></slot></ToggleGroupItem>

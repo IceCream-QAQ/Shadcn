@@ -13,7 +13,7 @@ const props = defineProps<{
   <span
     data-sv-ui
     data-slot="trace-description"
-    :class="cn('sv:shrink-0 sv:text-muted-foreground/70 sv:tabular-nums', props.class)"
+    :class="cn('sv:min-w-0 sv:text-muted-foreground sv:tabular-nums sv:wrap-break-word', props.class)"
   >
     <slot />
   </span>
