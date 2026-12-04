@@ -20,7 +20,7 @@ export interface PublicApi {
   types: string[]
 }
 
-export function readPublicApi(typesDir: string, slugs: string[]) {
+export function readPublicApi(typesDir: string, slugs: string[], { includeAliases = false } = {}) {
   const program = ts.createProgram([join(typesDir, "index.d.ts")], {
     module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.Bundler,
     strict: true, skipLibCheck: true, types: [],
@@ -87,8 +87,8 @@ export function readPublicApi(typesDir: string, slugs: string[]) {
         api.values.push(name)
         continue
       }
-      // Group entries export the canonical name before its compatibility aliases.
-      if (!/^S[A-Z]/.test(name) || documented.has(symbol)) continue
+      // The docs show the canonical name once. The plugin also registers prefixed aliases.
+      if (!/^S[A-Z]/.test(name) || (!includeAliases && documented.has(symbol))) continue
       documented.add(symbol)
       const all = members(props).filter(p => !vueAttributes.has(p.name) && !p.name.startsWith("onVnode")
         && !((p.name === "class" || p.name === "style") && p.type === "unknown"))

@@ -32,6 +32,8 @@ import App from './App.vue'
 createApp(App).use(ShadcnVue).mount('#app')
 ```
 
+WebStorm 会自动读取 npm 包中的 `web-types.json`。全局注册后，在 Vue 模板中输入 `<SInput>` 或 `<s-input>` 即可使用组件补全，也可以补全属性、事件和插槽名。
+
 包根入口的默认导出也是同一个插件。按需使用时直接导入具体组件即可。原有 `Input`、`Button` 等命名导出仍可使用，函数和类型沿用 `toast`、`ButtonVariants` 等名称。库内 Vue 组件的运行时名称也使用前缀，例如按名称缓存输入框时可写 `<keep-alive include="SInput">`。
 
 ## 两种导入方式

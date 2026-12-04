@@ -29,6 +29,7 @@ async function installConsumer() {
   const installedManifest = await Bun.file(join(installed, "package.json")).json()
   assert.equal(installedManifest.name, manifest.name)
   assert.equal(installedManifest.version, manifest.version)
+  assert(await Bun.file(join(installed, installedManifest["web-types"])).exists(), "the package must include its WebStorm index")
   assert(!existsSync(join(installed, "src")), "the consumer should only receive published files")
   assert(!existsSync(join(consumer, "node_modules/tailwindcss")), "standalone consumers need no Tailwind compiler")
   await copyFile("tests/fixtures/GlobalInputs.vue", join(consumer, "GlobalInputs.vue"))

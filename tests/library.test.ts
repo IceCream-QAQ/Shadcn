@@ -7,6 +7,7 @@ import { createSSRApp, defineComponent, h, resolveComponent } from "vue"
 import { renderToString } from "vue/server-renderer"
 import * as ui from "@icecreamqaq/shadcn"
 import ShadcnVue from "@icecreamqaq/shadcn/plugin"
+import manifest from "../package.json"
 
 // Public entry points for the registry components listed in the README.
 const registry = `accordion alert alert-dialog aspect-ratio attachment avatar badge breadcrumb bubble
@@ -73,6 +74,24 @@ test("local and global registrations resolve PascalCase and kebab-case in Vue te
     expect(html).toContain('value="first"')
     expect(html).toContain('value="second"')
   }
+})
+
+test("WebStorm indexes the plugin's registered names and public template members", async () => {
+  const webTypes = await Bun.file(manifest["web-types"]).json()
+  expect(webTypes).toMatchObject({ name: manifest.name, version: manifest.version, framework: "vue" })
+  const components: { name: string; source: { symbol: string } }[] = webTypes.contributions.html["vue-components"]
+  const app = createSSRApp({}).use(ShadcnVue)
+  expect(components.map(component => component.name).sort()).toEqual(Object.keys(app._context.components).sort())
+  for (const { name, source } of components) expect(source.symbol).toBe(name)
+
+  expect(components.find(component => component.name === "SInput")).toMatchObject({
+    props: expect.arrayContaining([expect.objectContaining({ name: "modelValue" })]),
+    js: { events: expect.arrayContaining([{ name: "update:modelValue" }]) },
+    slots: expect.arrayContaining([{ name: "prefix" }]),
+  })
+  expect(components.find(component => component.name === "SOption")).toMatchObject({
+    props: expect.arrayContaining([expect.objectContaining({ name: "value", required: true })]),
+  })
 })
 
 test("class merging recognises prefixed variants and preserves host classes", async () => {
