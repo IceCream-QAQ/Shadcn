@@ -15,6 +15,29 @@ for await (const path of new Bun.Glob("dist/types/**/*.d.ts").scan(".")) {
 
 // The installer registers the S-prefixed exports of components/index, including aliases.
 const api = readPublicApi(resolve("dist/types"), ["."], { includeAliases: true }).get(".")!
+const names = api.components.map(component => component.name)
+
+// WebStorm looks for DefineComponent in a named package export. An empty Pick
+// supplies that marker while preserving the component's own props, slots and generics.
+await Bun.write(manifest.types, [
+  'export * from "./types/index.js"',
+  'export { default } from "./types/index.js"',
+  'import type * as components from "./types/components/index.js"',
+  'import type { DefineComponent } from "vue"',
+  ...names.map(name => `export declare const ${name}: typeof components.${name} & Pick<DefineComponent, never>`),
+  "",
+].join("\n"))
+
+await Bun.write(manifest.exports["./plugin"].types, [
+  'export { default } from "./types/plugin.js"',
+  'declare module "vue" {',
+  "  interface GlobalComponents {",
+  ...names.map(name => `    ${name}: typeof import("${manifest.name}")["${name}"]`),
+  "  }",
+  "}",
+  "",
+].join("\n"))
+
 const components = api.components.map(({ name, props, events, slots }) => ({
   name,
   source: { symbol: name },
@@ -29,4 +52,4 @@ const webTypes = {
   framework: "vue",
   contributions: { html: { "vue-components": components } },
 }
-await Bun.write(manifest["web-types"], JSON.stringify(webTypes, null, 2) + "\n")
+await Bun.write(manifest.exports["./web-types.json"], JSON.stringify(webTypes, null, 2) + "\n")

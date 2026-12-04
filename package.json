@@ -13,13 +13,12 @@
   "files": ["dist", "LICENSE", "THIRD-PARTY-NOTICES", "README.md"],
   "main": "./dist/index.js",
   "module": "./dist/index.js",
-  "types": "./dist/types/index.d.ts",
-  "web-types": "./dist/web-types.json",
+  "types": "./dist/index.d.ts",
   "style": "./dist/style.css",
   "sideEffects": ["**/*.css"],
   "exports": {
     ".": {
-      "types": "./dist/types/index.d.ts",
+      "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
     "./style.css": {
@@ -27,6 +26,7 @@
       "default": "./dist/style.css"
     },
     "./package.json": "./package.json",
+    "./web-types.json": "./dist/web-types.json",
     "./themes": {
       "types": "./dist/types/themes/index.d.ts",
       "import": "./dist/themes.js"
@@ -36,7 +36,7 @@
       "default": "./dist/themes.css"
     },
     "./plugin": {
-      "types": "./dist/types/plugin.d.ts",
+      "types": "./dist/plugin.d.ts",
       "import": "./dist/plugin.js"
     },
     "./*": {

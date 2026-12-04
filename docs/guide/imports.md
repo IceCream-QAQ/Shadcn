@@ -6,6 +6,8 @@
 
 组件使用 `S` 前缀。文档示例在脚本中导入 `SInput`，在模板中使用 `<s-input>`。复合名称遵循同一规则，例如 `STabPane` 对应 `<s-tab-pane>`，`SInputOtp` 对应 `<s-input-otp>`。
 
+在 WebStorm 开启自动导入时，按需使用组件的页面可以直接在模板里输入 `<SBut`。选中 `SButton` 后，WebStorm 会把 `import { SButton } from '@icecreamqaq/shadcn'` 写入当前文件的 `<script setup>`。
+
 <api-style-code>
 <template #composition>
 
@@ -32,9 +34,9 @@ import App from './App.vue'
 createApp(App).use(ShadcnVue).mount('#app')
 ```
 
-WebStorm 会自动读取 npm 包中的 `web-types.json`。全局注册后，在 Vue 模板中输入 `<SInput>` 或 `<s-input>` 即可使用组件补全，也可以补全属性、事件和插槽名。
+引入 `/plugin` 就会在该项目中启用全局组件声明。WebStorm 在页面和子组件中补全 `SButton` 时，只会插入标签。运行时注册由上例的 `app.use(ShadcnVue)` 完成。包也通过 `@icecreamqaq/shadcn/web-types.json` 提供组件、属性、事件和插槽的名称索引。
 
-包根入口的默认导出也是同一个插件。按需使用时直接导入具体组件即可。原有 `Input`、`Button` 等命名导出仍可使用，函数和类型沿用 `toast`、`ButtonVariants` 等名称。库内 Vue 组件的运行时名称也使用前缀，例如按名称缓存输入框时可写 `<keep-alive include="SInput">`。
+包根入口的默认导出也是同一个运行时插件。已有项目若从根入口导入默认插件，将这行导入改为上例的 `/plugin` 路径即可启用相同的全局补全。按需使用时直接导入具体组件即可。原有 `Input`、`Button` 等命名导出仍可使用，函数和类型沿用 `toast`、`ButtonVariants` 等名称。库内 Vue 组件的运行时名称也使用前缀，例如按名称缓存输入框时可写 `<keep-alive include="SInput">`。
 
 ## 两种导入方式
 

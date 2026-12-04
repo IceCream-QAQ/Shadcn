@@ -29,7 +29,7 @@ async function installConsumer() {
   const installedManifest = await Bun.file(join(installed, "package.json")).json()
   assert.equal(installedManifest.name, manifest.name)
   assert.equal(installedManifest.version, manifest.version)
-  assert(await Bun.file(join(installed, installedManifest["web-types"])).exists(), "the package must include its WebStorm index")
+  assert(await Bun.file(join(installed, installedManifest.exports["./web-types.json"])).exists(), "the package must include its WebStorm index")
   assert(!existsSync(join(installed, "src")), "the consumer should only receive published files")
   assert(!existsSync(join(consumer, "node_modules/tailwindcss")), "standalone consumers need no Tailwind compiler")
   await copyFile("tests/fixtures/GlobalInputs.vue", join(consumer, "GlobalInputs.vue"))
@@ -114,6 +114,19 @@ async function installConsumer() {
   ].join("\n"))
   await $`bun run vue-tsc --noEmit`.cwd(consumer).quiet()
   await $`bun run tsc --noEmit --strict --skipLibCheck --target ES2022 --module NodeNext contract.test.ts`.cwd(consumer).quiet()
+  // Check the on-demand entry in a separate program so /plugin cannot augment Vue here.
+  await writeFile(join(consumer, "on-demand.test.ts"), [
+    'import type { GlobalComponents } from "vue"',
+    'import type { SCheckboxGroup } from "@icecreamqaq/shadcn"',
+    'import type { SCheckboxGroup as SubpathGroup } from "@icecreamqaq/shadcn/checkbox-group"',
+    'type Assert<T extends true> = T',
+    'type Names = Extract<keyof typeof import("@icecreamqaq/shadcn"), `S${Capitalize<string>}`>',
+    'type LocalOnly = Assert<Extract<Names, keyof GlobalComponents> extends never ? true : false>',
+    'type Props = Parameters<typeof SCheckboxGroup<number>>[0]',
+    'type SubpathProps = Parameters<typeof SubpathGroup<number>>[0]',
+    'type SameProps = Assert<[Props, SubpathProps] extends [SubpathProps, Props] ? true : false>',
+  ].join("\n"))
+  await $`bun run tsc --noEmit --strict --skipLibCheck --target ES2022 --module NodeNext on-demand.test.ts`.cwd(consumer).quiet()
   const check = `import assert from "node:assert/strict";
     import { createSSRApp, h } from "vue"; import { renderToString } from "vue/server-renderer";
     import { SButton, Button } from "@icecreamqaq/shadcn"; import { SButton as Subpath } from "@icecreamqaq/shadcn/button";

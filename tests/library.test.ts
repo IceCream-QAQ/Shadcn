@@ -77,12 +77,23 @@ test("local and global registrations resolve PascalCase and kebab-case in Vue te
 })
 
 test("WebStorm indexes the plugin's registered names and public template members", async () => {
-  const webTypes = await Bun.file(manifest["web-types"]).json()
+  const webTypes = await Bun.file(manifest.exports["./web-types.json"]).json()
   expect(webTypes).toMatchObject({ name: manifest.name, version: manifest.version, framework: "vue" })
   const components: { name: string; source: { symbol: string } }[] = webTypes.contributions.html["vue-components"]
   const app = createSSRApp({}).use(ShadcnVue)
-  expect(components.map(component => component.name).sort()).toEqual(Object.keys(app._context.components).sort())
+  const registered = Object.keys(app._context.components).sort()
+  expect(components.map(component => component.name).sort()).toEqual(registered)
   for (const { name, source } of components) expect(source.symbol).toBe(name)
+
+  // A package-wide Web Types contribution makes local components appear global.
+  expect(manifest).not.toHaveProperty("web-types")
+  const entry = await Bun.file(manifest.types).text()
+  const candidates = [...entry.matchAll(/^export declare const (\w+):/gm)].map(match => match[1])
+  expect(candidates.sort()).toEqual(registered)
+  const plugin = await Bun.file(manifest.exports["./plugin"].types).text()
+  const globals = [...plugin.matchAll(/^\s+(\w+): typeof import\("[^"]+"\)\["(\w+)"\]/gm)]
+  expect(globals.map(match => match[1]).sort()).toEqual(registered)
+  for (const [, name, binding] of globals) expect(binding).toBe(name)
 
   expect(components.find(component => component.name === "SInput")).toMatchObject({
     props: expect.arrayContaining([expect.objectContaining({ name: "modelValue" })]),
