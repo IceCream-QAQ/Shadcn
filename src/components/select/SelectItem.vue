@@ -3,13 +3,14 @@ import type { SelectItemProps } from "reka-ui"
 import type { HTMLAttributes } from "vue"
 import { Check } from "@lucide/vue"
 import { reactiveOmit, useMutationObserver } from "@vueuse/core"
-import { computed, nextTick, shallowRef, useTemplateRef, watch } from "vue"
+import { computed, nextTick, onBeforeUnmount, shallowRef, useTemplateRef, watch } from "vue"
 import { cn } from "../../lib/cn.js"
 import { OptionValue } from "./values.js"
 import SelectItemText from "./SelectItemText.vue"
 import {
   SelectItem,
   SelectItemIndicator,
+  injectSelectRootContext,
   useForwardProps,
 } from "reka-ui"
 
@@ -19,6 +20,7 @@ const props = defineProps<SelectItemProps<any> & { class?: HTMLAttributes["class
 
 const delegatedProps = reactiveOmit(props, "class", "value", "textValue")
 const control = useTemplateRef<{ $el: HTMLElement }>("control")
+const root = injectSelectRootContext()
 const label = useTemplateRef<{ $el: HTMLElement }>("label")
 const observedText = shallowRef<string>()
 useMutationObserver(() => props.textValue == null ? label.value?.$el : undefined, () => {
@@ -37,6 +39,18 @@ watch(item, async () => {
     await nextTick()
     if (el.ownerDocument.activeElement === el.ownerDocument.body)
       control.value?.$el.focus({ preventScroll: true })
+  }
+})
+
+// If the focused option is removed while the list is open, keep keyboard
+// navigation available when the next batch of options arrives.
+onBeforeUnmount(() => {
+  const el = control.value?.$el
+  if (el && root.open.value && el === el.ownerDocument.activeElement) {
+    nextTick(() => {
+      if (root.open.value && el.ownerDocument.activeElement === el.ownerDocument.body)
+        root.triggerElement.value?.focus({ preventScroll: true })
+    })
   }
 })
 
@@ -62,7 +76,7 @@ const forwardedProps = useForwardProps(delegatedProps)
     <span data-sv-ui class="sv:absolute sv:right-2 sv:flex sv:size-3.5 sv:items-center sv:justify-center">
       <SelectItemIndicator>
         <slot name="indicator-icon">
-          <Check data-sv-ui class="sv:size-4" />
+          <Check data-sv-ui data-slot="select-item-indicator-icon" aria-hidden="true" class="sv:size-4" />
         </slot>
       </SelectItemIndicator>
     </span>

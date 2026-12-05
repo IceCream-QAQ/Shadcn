@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises"
 import { fileURLToPath } from "node:url"
 import { resolve } from "node:path"
 import tailwind from "@tailwindcss/postcss"
-import postcss, { type Declaration } from "postcss"
+import postcss, { type Declaration, type Rule } from "postcss"
 import { transform } from "lightningcss"
 import { presetSelector, translateRelations } from "../src/styles/presets/slots"
 import { DEFAULT_THEME_STYLE } from "../src/themes/catalog"
@@ -11,6 +11,35 @@ const styles = ["vega", "nova", "maia", "lyra", "mira", "luma", "sera", "rhea"]
 const directory = fileURLToPath(new URL("../src/styles/presets/", import.meta.url))
 const input = resolve(directory, "../preset-build.css")
 const otherStyle = `[data-sv-style]:where(:not([data-sv-style="${DEFAULT_THEME_STYLE}"]))`
+const baseGuard = `:not(${otherStyle}, ${otherStyle} *)`
+const nestedNova = `:where(${otherStyle}) [data-sv-style="${DEFAULT_THEME_STYLE}"]`
+
+// buttonVariants() also serves standalone markup. On a Nova button the
+// registry owns hover, including the case where only an anchor changes color.
+export function scopeLegacyButtonHover(rule: Rule) {
+  const button = presetSelector("button-variant-default")!
+  rule.selector += `:where(:not(${button}${baseGuard}, ${nestedNova} ${button}), [data-sv-class~="sv:hover:bg-primary/90"])`
+}
+
+// The templates supply New York defaults. Fill in the properties that Nova's
+// registry leaves implicit, on the actual component part.
+const popupBorder = "[--sv-popup-border-width:0px] forced-colors:[--sv-popup-border-width:1px]"
+const novaAdjustments: Record<string, string> = {
+  "button-size-default": "py-0",
+  "combobox-content": popupBorder + " w-[var(--reka-combobox-trigger-width,200px)] max-w-(--reka-combobox-content-available-width)",
+  "context-menu-content": popupBorder,
+  "dropdown-menu-content": popupBorder,
+  "menubar-content": popupBorder,
+  "popover-content": popupBorder,
+  "select-content": popupBorder + " data-[align-trigger=true]:animate-none",
+  "select-trigger": "shadow-none",
+  "select-trigger-icon": "opacity-100",
+  "select-item-indicator": "[&_[data-slot=select-item-indicator-icon]]:text-current",
+  // The viewport already pads ungrouped items and the outside of each group.
+  "select-group": "px-0 first:pt-0 last:pb-0",
+  "switch": "shadow-none data-[size=sm]:relative data-[size=sm]:after:absolute data-[size=sm]:after:inset-x-0 data-[size=sm]:after:-inset-y-1.5",
+  "tooltip-content": "max-w-[min(var(--sv-container-xs,20rem),var(--reka-tooltip-content-available-width,100vw))] text-wrap wrap-anywhere",
+}
 
 // Toggle and ToggleGroupItem share their pressed colors in toggleVariants.
 // Limit the registry's neutral background and hover styles to the off state.
@@ -58,7 +87,12 @@ async function recipes(selected: string[]) {
         throw new Error(`Unexpected registry selector in style-${selected[index]}.css`)
       const part = parent.selector.slice(4)
       const variants = parts.get(part) ?? new Map<string, string[]>()
-      const classes = componentPresetClasses(part, rule.params.trim())
+      let classes = componentPresetClasses(part, rule.params.trim())
+      if (selected[index] === "nova" && novaAdjustments[part]) {
+        if (part === "combobox-content")
+          classes = classes.replace("min-w-36", "min-w-[min(calc(var(--spacing)*36),var(--reka-combobox-content-available-width,100vw))]")
+        classes += " " + novaAdjustments[part]
+      }
       const names = variants.get(classes) ?? []
       names.push(selected[index])
       variants.set(classes, names)
@@ -99,15 +133,15 @@ function customizableRadius(property: string, value: string) {
 
 export async function buildPresetStyles(mode: "base" | "optional" = "optional"): Promise<string> {
   const selected = mode === "base" ? [DEFAULT_THEME_STYLE] : styles
+  function novaSelectors(target: string) {
+    const scope = mode === "base" ? "" : nestedNova + " "
+    const guard = mode === "base" ? baseGuard : ""
+    return [`${scope}${target}${guard}:where(:not([data-sv-class]))`, `${scope}:where(${target}[data-sv-class])${guard}`]
+  }
   function scoped(names: string[], target: string) {
-    if (mode === "base") {
-      // Test the styled element itself: a local New York scope inside an
-      // unmarked application must also opt out of Nova.
-      const guard = `:not(${otherStyle}, ${otherStyle} *)`
-      return `${target}${guard}:where(:not([data-sv-class])), :where(${target}[data-sv-class])${guard}`
-    }
+    if (mode === "base") return novaSelectors(target).join(", ")
     const scopes = names.map(name => name === DEFAULT_THEME_STYLE
-      ? `:where(${otherStyle}) [data-sv-style="${name}"]`
+      ? nestedNova
       : `[data-sv-style="${name}"]`)
     return (scopes.length === 1 ? scopes[0] : `:is(${scopes.join(",")})`) + " " + target
   }
@@ -143,7 +177,18 @@ export async function buildPresetStyles(mode: "base" | "optional" = "optional"):
     const selector = presetSelector(part)
     if (!selector) continue
     for (const [classes, names] of variants) {
-      lines.push(`${scoped(names, selector)} { @apply ${prefixed(classes)}; }`)
+      // Separate these branches before expanding :hover and descendant rules.
+      // CSS nesting would wrap a selector list in :is(), giving caller-class
+      // elements the higher specificity too.
+      const targets: string[] = []
+      if (novaAdjustments[part] || part === "button-variant-default") {
+        if (names.includes("nova")) targets.push(...novaSelectors(selector))
+        const others = names.filter(name => name !== "nova")
+        if (others.length) targets.push(scoped(others, selector) + `:where(:not(${nestedNova} *))`)
+      } else {
+        targets.push(scoped(names, selector))
+      }
+      for (const target of targets) lines.push(`${target} { @apply ${prefixed(classes)}; }`)
       if (part === "toggle") {
         // Each separated item has the same corners as a standalone toggle.
         const radius = classes.split(/\s+/).find(token => token.startsWith("rounded-"))

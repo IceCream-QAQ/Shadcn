@@ -31,7 +31,7 @@ const forwardedProps = useForwardProps(delegatedProps)
   >
     <slot />
     <SelectIcon as-child>
-      <ChevronDown data-sv-ui class="sv:size-4 sv:opacity-50" />
+      <ChevronDown data-sv-ui data-slot="select-trigger-icon" class="sv:size-4 sv:opacity-50" />
     </SelectIcon>
   </SelectTrigger>
 </template>

@@ -71,6 +71,9 @@ export const formRecipes: Record<string, Recipes> = {
   },
   SSelect: {
     ...selectSearch,
+    contentProps: c("面板定位", "先选一项，再次打开列表，观察选中项与触发器的位置。",
+      expr("靠近触发器", "{ position: 'popper' }"), expr("对齐选中项", "{ position: 'item-aligned' }"),
+      { attrs: { defaultValue: "'review'" } }),
     multiple: flag("多选状态", "连续点选草稿和审核中，比较第二次选择是否替换第一次选择。"),
     nullableValue: c("空选项的值", "保持未选择，比较隐藏原生 select 的第一个 option.value。再点“检查表单”查看实际提交数据：当前版本使用非空标识时，空选择可能不提交 status。", "", "none", { form: true, attrs: { name: "'status'" }, observe:{ selector:"select option:first-child",property:"value" } }),
     autocomplete: c("表单自动填充", "为隐藏的原生选择器设置自动填充用途，查看其 autocomplete 属性。", "off", "organization", { form: true, attrs: { name: "'status'" }, observe: { selector: "select", attribute: "autocomplete" } }),

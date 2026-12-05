@@ -8,6 +8,13 @@
 @import "./theme.css";
 
 @source "../components";
+
+@property --sv-popup-border-width {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 1px;
+}
+
 @custom-variant dark (&:where(.sv-dark, .sv-dark *));
 @custom-variant with-border-b (&[class~="sv:border-b"]);
 @custom-variant with-border-t (&[class~="sv:border-t"]);

@@ -1,6 +1,14 @@
 import assert from "node:assert/strict"
 import type { Page } from "playwright-core"
 
+async function checkNovaPopup(page: Page, slot: string) {
+  const surface = page.locator(`[data-slot="${slot}"]`)
+  assert.deepEqual(await surface.evaluate(el => {
+    const style = getComputedStyle(el)
+    return [style.borderTopWidth, style.getPropertyValue("--sv-tw-ring-shadow").includes("1px")]
+  }), ["0px", true], slot)
+}
+
 export async function testInteractions(page: Page, url: string) {
   page.setDefaultTimeout(8000)
   await page.goto(url + "?interactions")
@@ -65,6 +73,7 @@ export async function testInteractions(page: Page, url: string) {
   await review.getByRole("button", { name: "Finish review" }).click()
   await review.waitFor({ state: "hidden" })
   await fixture.getByRole("button", { name: "Flags" }).click()
+  await checkNovaPopup(page, "dropdown-menu-content")
   const flag = page.getByRole("menuitemcheckbox", { name: "Flag" })
   assert.equal(await flag.getAttribute("aria-checked"), "true")
   await flag.click()
@@ -91,6 +100,9 @@ export async function testInteractions(page: Page, url: string) {
   assert.equal(await search.inputValue(), "Ze")
   const popup = page.locator('[data-slot="combobox-list"]')
   await popup.getByRole("option", { name: "Zero", exact: true }).waitFor()
+  await checkNovaPopup(page, "combobox-list")
+  await fixture.getByLabel("Search choices", { exact: true }).evaluate(el => { el.style.width = "248px" })
+  await page.waitForFunction(() => getComputedStyle(document.querySelector('[data-slot="combobox-list"]')!).width === "248px")
   await search.fill("On")
   await popup.getByRole("option", { name: "One", exact: true }).click()
   await page.waitForFunction(() => document.querySelector('[aria-label="Search choices"]')?.textContent?.trim() === "One")
@@ -136,6 +148,20 @@ async function testPresentationControls(page: Page) {
   const group = page.getByRole("region", { name: "Presentation controls" })
   await testChoiceButtons(page)
   const formatting = group.getByRole("group", { name: "Formatting tools" })
+  const layoutButton = formatting.getByRole("button", { name: "Layout class", exact: true })
+  const customBackground = formatting.getByRole("button", { name: "Custom background", exact: true })
+  const customButton = formatting.getByRole("button", { name: "Custom appearance", exact: true })
+  for (const [button, padding, changesColor] of [[layoutButton, "0px", false], [customBackground, "0px", false], [customButton, "16px", true]] as const) {
+    await page.mouse.move(0, 0)
+    const color = await button.evaluate(el => getComputedStyle(el).backgroundColor)
+    await button.hover()
+    const hovered = await button.evaluate(async el => {
+      await Promise.all(el.getAnimations().map(animation => animation.finished))
+      return [getComputedStyle(el).paddingTop, getComputedStyle(el).backgroundColor]
+    })
+    assert.equal(hovered[0], padding)
+    assert.equal(hovered[1] !== color, changesColor)
+  }
   const primaryColors = ["rgb(33, 79, 115)", "rgb(255, 255, 255)"]
   for (const name of ["Bold text", "Italic text", "Underline text"]) {
     const button = formatting.getByRole("button", { name, exact: true })
@@ -175,6 +201,8 @@ async function testPresentationControls(page: Page) {
   assert.deepEqual(await corners(), Array.from({ length: 3 }, () => [radius, radius, radius, radius]))
   const settings = group.getByRole("form", { name: "Switch settings" })
   const digest = settings.getByRole("switch", { name: "Daily digest" })
+  assert.deepEqual(await digest.evaluate(el => [getComputedStyle(el).width, getComputedStyle(el).height,
+    getComputedStyle(el.querySelector('[data-slot="switch-thumb"]')!).width]), ["24px", "14px", "12px"])
   const submittedDigest = () => settings.evaluate(el => new FormData(el as HTMLFormElement).get("digest"))
   assert(await digest.isChecked())
   assert.equal(await submittedDigest(), "enabled")
@@ -416,6 +444,7 @@ async function testCollectionLayouts(page: Page) {
 
   const format = fixture.getByRole("menuitem", { name: "Format" })
   await format.click()
+  await checkNovaPopup(page, "menubar-content")
   await page.getByRole("menuitemradio", { name: "Long" }).click()
   await format.click()
   assert.equal(await page.getByRole("menuitemradio", { name: "Long" }).getAttribute("aria-checked"), "true")
@@ -427,6 +456,7 @@ async function testCollectionLayouts(page: Page) {
 
   const context = fixture.getByRole("button", { name: "Context actions" })
   await context.click({ button: "right" })
+  await checkNovaPopup(page, "context-menu-content")
   await page.getByRole("menuitemcheckbox", { name: "Pin file" }).click()
   assert.equal(await fixture.locator("#pin-requests").textContent(), "1")
   await context.click({ button: "right" })
@@ -505,6 +535,10 @@ async function testSelectOptions(page: Page) {
   const list = page.getByRole("listbox")
   const group = list.getByRole("group", { name: "Async group" })
   await group.getByRole("option", { name: "Resolved choice" }).locator("strong").waitFor()
+  assert(await list.getAttribute("data-side"), "Select uses popper by default")
+  await checkNovaPopup(page, "select-content")
+  assert.deepEqual(await group.evaluate(el => [getComputedStyle(el).paddingInlineStart,
+    getComputedStyle(el.closest("[data-reka-select-viewport]")!).paddingInlineStart]), ["0px", "4px"])
   const disabledGroup = list.getByRole("group", { name: "Disabled group" })
   await disabledGroup.locator("b + span", { hasText: "group" }).waitFor()
   assert(await disabledGroup.getByRole("option", { name: "Disabled choice" }).isDisabled())
@@ -557,6 +591,32 @@ async function testSelectOptions(page: Page) {
   await templateSelect.locator("b", { hasText: "Renamed" }).waitFor()
   await form.getByRole("button", { name: "Toggle label slot" }).click()
   await templateSelect.getByText("Property fallback").waitFor()
+
+  const aligned = form.getByRole("combobox", { name: "Aligned selection" })
+  const panel = page.getByRole("listbox", { name: "Aligned options" })
+  await aligned.press("Enter")
+  await panel.waitFor()
+  assert(await panel.getAttribute("data-side"), "A disabled group cannot anchor item-aligned positioning")
+  assert.equal(await panel.evaluate(el => getComputedStyle(el).borderTopWidth), "1px")
+  await page.getByTestId("toggle-availability").dispatchEvent("click")
+  const ready = panel.getByRole("option", { name: "Ready" })
+  await ready.waitFor()
+  await page.keyboard.press("ArrowDown")
+  await ready.and(page.locator(":focus")).waitFor()
+  assert(await panel.getAttribute("data-side"), "Late options must not move an open popper")
+  assert.equal(await page.getByTestId("aligned-opens").textContent(), "1")
+  await page.keyboard.press("Escape")
+  await ready.and(page.locator(":focus")).waitFor()
+  await page.keyboard.press("Escape")
+  await aligned.and(page.locator(":focus")).waitFor()
+  await aligned.press("Enter")
+  await ready.and(page.locator(":focus")).waitFor()
+  assert.equal(await panel.getAttribute("data-align-trigger"), "true")
+  assert.equal(await panel.getAttribute("data-side"), null)
+  assert.equal(await panel.evaluate(el => getComputedStyle(el).animationName), "none")
+  await page.getByTestId("toggle-availability").dispatchEvent("click")
+  await panel.and(page.locator('[data-side]')).waitFor()
+  await page.keyboard.press("Escape")
 }
 
 async function testSlotLayouts(page: Page) {
@@ -637,6 +697,11 @@ async function testSlotLayouts(page: Page) {
     await dialog.waitFor({ state: "hidden" })
   }
   await group.getByRole("button", { name: "Open details" }).click()
+  await checkNovaPopup(page, "popover-content")
+  await page.emulateMedia({ forcedColors: "active" })
+  assert.deepEqual(await page.locator('[data-slot="popover-content"]').evaluate(el =>
+    [getComputedStyle(el).borderTopWidth, getComputedStyle(el).boxShadow]), ["1px", "none"])
+  await page.emulateMedia({ forcedColors: "none" })
   await page.getByRole("button", { name: "Dismiss details" }).click()
   await group.getByRole("link", { name: "Member details" }).hover()
   await page.getByText("Member profile", { exact: true }).waitFor()
@@ -647,6 +712,8 @@ async function testSlotLayouts(page: Page) {
   assert.equal(await page.getByText("Hidden preview", { exact: true }).count(), 0)
   await group.getByRole("button", { name: "Show hint" }).hover()
   await page.getByRole("tooltip").getByText("Shortcut hint", { exact: true }).waitFor()
+  assert.deepEqual(await page.locator('[data-slot="tooltip-content"]').evaluate(el =>
+    [getComputedStyle(el).maxWidth, getComputedStyle(el).textWrap]), ["320px", "wrap"])
   await page.keyboard.press("Escape")
   const notes = group.getByRole("button", { name: "Expand notes" })
   await notes.press("Space")

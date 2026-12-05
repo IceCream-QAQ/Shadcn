@@ -1,6 +1,9 @@
 <template>
   <section aria-label="Presentation controls">
     <div role="group" aria-label="Formatting tools" style="--sv-primary: #214f73; --sv-primary-foreground: #fff">
+      <s-button class="sv:w-full">Layout class</s-button>
+      <s-button class="sv:bg-secondary">Custom background</s-button>
+      <s-button class="sv:hover:bg-accent sv:py-4">Custom appearance</s-button>
       <s-toggle :default-value="false">Bold text</s-toggle>
       <s-toggle v-model="italic" variant="outline">Italic text</s-toggle>
       <form aria-label="Decoration settings">
@@ -11,7 +14,7 @@
       </form>
     </div>
     <form aria-label="Switch settings">
-      <s-switch name="digest" value="enabled" default-value :left-label="showChannel ? 'Email' : null" :label="digestLabel" @update:model-value="switchUpdates++" />
+      <s-switch size="sm" name="digest" value="enabled" default-value :left-label="showChannel ? 'Email' : null" :label="digestLabel" @update:model-value="switchUpdates++" />
       <button type="button" @click="digestName = 'Weekly digest'">Rename digest</button>
       <button type="button" @click="showChannel = !showChannel">Toggle channel label</button>
       <s-switch :model-value="false" @update:model-value="lockedRequests++">Locked preference</s-switch>

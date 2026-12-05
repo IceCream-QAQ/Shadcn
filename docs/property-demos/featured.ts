@@ -3,8 +3,8 @@
 export const featured: Record<string, Record<string, readonly string[]>> = {
   button: { SButton: ["variant", "size", "disabled"] },
   input: { SInput: ["type", "disabled", "readonly", "prefix", "suffix", "maxlength"] },
-  select: { SSelect: ["multiple", "size", "renderOption", "renderValue"], SOption: ["disabled"] },
-  switch: { SSwitch: ["label", "leftLabel", "disabled"] },
+  select: { SSelect: ["multiple", "size", "contentProps", "renderOption", "renderValue"], SOption: ["disabled"] },
+  switch: { SSwitch: ["label", "leftLabel", "size", "disabled"] },
   checkbox: { SCheckbox: ["modelValue", "parent", "disabled"] },
   "checkbox-group": { SCheckboxGroup: ["type", "max", "orientation", "disabled"] },
   "radio-group": { SRadioGroup: ["type", "orientation", "disabled"], SRadioGroupItem: ["disabled"] },

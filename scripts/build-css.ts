@@ -4,13 +4,14 @@ import tailwind from "@tailwindcss/postcss"
 import { transform } from "lightningcss"
 import postcss, { type Rule } from "postcss"
 import { themePalettes } from "../src/themes/catalog"
-import { buildPresetStyles } from "./build-preset-styles"
+import { buildPresetStyles, scopeLegacyButtonHover } from "./build-preset-styles"
 import { callerUtilityRules } from "./class-overrides"
 import { baseStyle, fontFaceRules, styleTokens } from "./theme-css-tokens"
 
 const input = resolve("src/styles/index.css")
 const { root } = await postcss([tailwind({ optimize: false })])
   .process(await readFile(input, "utf8"), { from: input })
+root.walkRules(".sv\\:hover\\:bg-primary\\/90:hover", scopeLegacyButtonHover)
 
 // Portals mount outside the application subtree. Each styled component marks
 // its actual DOM element, so the same reset applies inside a dialog or a menu.

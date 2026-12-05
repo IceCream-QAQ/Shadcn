@@ -34,6 +34,13 @@
     </s-select>
     <button type="button" @click="caption = 'Renamed'">Rename label</button>
     <button type="button" @click="useLabelSlot = !useLabelSlot">Toggle label slot</button>
+    <s-select aria-label="Aligned selection" :content-props="{ position: 'item-aligned', 'aria-label': 'Aligned options', class: 'sv:border', onEscapeKeyDown: holdFirstEscape }"
+      @update:open="value => { if (value) alignedOpens++ }">
+      <s-option-group label="Unavailable" disabled><s-option value="blocked" label="Blocked" /></s-option-group>
+      <s-option v-if="available" value="ready" label="Ready" />
+    </s-select>
+    <button type="button" data-testid="toggle-availability" @click="available = !available">Toggle availability</button>
+    <output data-testid="aligned-opens">{{ alignedOpens }}</output>
   </form>
 </template>
 
@@ -60,4 +67,10 @@ let finishKeyboard: () => void
 const keyboardLabel = new Promise<string>(resolve => { finishKeyboard = () => resolve('Zebra') })
 const caption = ref('Slotted')
 const useLabelSlot = ref(true)
+const available = ref(false)
+const alignedOpens = ref(0)
+let escapeCount = 0
+function holdFirstEscape(event: KeyboardEvent) {
+  if (++escapeCount === 1) event.preventDefault()
+}
 </script>

@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import type { SelectRootEmits, SelectRootProps } from "reka-ui"
+import type { SelectContentEmits, SelectContentProps, SelectRootEmits, SelectRootProps } from "reka-ui"
 import { reactiveOmit } from "@vueuse/core"
 import { SelectRoot, useForwardProps } from "reka-ui"
-import { Fragment, h, type FunctionalComponent, type VNode, type VNodeChild } from "vue"
+import { Fragment, h, type EmitsToProps, type FunctionalComponent, type HTMLAttributes, type VNode, type VNodeChild } from "vue"
 import { useControllableState } from "../../lib/controllable.js"
 import { ContentOutlet, renderContent, type RenderContent } from "../../lib/render-content.js"
 import { labelSlotKey, type Entry, type OptionEntry } from "./declarations.js"
@@ -24,6 +24,7 @@ type Scope = { modelValue: any; open: boolean }
 type OptionScope = { option: SelectOption; label: ResolvedOptionLabel }
 const props = withDefaults(defineProps<SelectRootProps<any> & {
   options?: readonly SelectEntry[]
+  contentProps?: SelectContentProps & HTMLAttributes & EmitsToProps<SelectContentEmits>
   ariaLabel?: string
   placeholder?: string
   size?: "sm" | "default"
@@ -38,11 +39,33 @@ const slots = defineSlots<{
   "group-label"?(scope: { group: SelectOptionGroup; label: ResolvedOptionLabel }): VNode[]
   value?(scope: { modelValue: any }): VNode[]
 }>()
-const forwarded = useForwardProps(reactiveOmit(props, "options", "ariaLabel", "placeholder", "size", "by",
+const forwarded = useForwardProps(reactiveOmit(props, "options", "contentProps", "ariaLabel", "placeholder", "size", "by",
   "modelValue", "defaultValue", "open", "defaultOpen", "renderOption", "renderValue"))
 const open = useControllableState(() => props.open, () => props.defaultOpen ?? false, value => emit("update:open", value))
 const { publicValue, boxedValue, entriesFrom, Layout, equalBoxes, updateModel, renderLabel, SelectedLabels } =
   useOptionCollection(props, value => emit("update:modelValue", value), "s-select")
+
+function contentPosition(entries: readonly Entry[]) {
+  if (props.contentProps?.position !== "item-aligned") return "popper"
+  const hasAnchor = entries.some(entry => !entry.disabled &&
+    (!("options" in entry) || entry.options.some(option => !option.disabled)))
+  return hasAnchor ? "item-aligned" : "popper"
+}
+
+// When options arrive after opening an empty list, Reka still has focus on
+// the trigger. Hand the first arrow key to its live list instead of reopening.
+function focusOpenList(event: KeyboardEvent) {
+  if (!open.value || event.defaultPrevented) return
+  event.preventDefault()
+  const trigger = event.currentTarget as HTMLElement
+  const list = trigger.ownerDocument.getElementById(trigger.getAttribute("aria-controls") ?? "")
+  const items = list?.querySelectorAll<HTMLElement>('[role="option"]:not([data-disabled])')
+  if (items?.length) {
+    const selected = list?.querySelector<HTMLElement>('[role="option"][data-state="checked"]:not([data-disabled])')
+    const item = selected ?? items[event.key === "ArrowUp" ? items.length - 1 : 0]
+    item.focus()
+  }
+}
 
 function itemNode(option: OptionEntry, index: number, disabled = false) {
   const textValue = option.textValue ?? (!option[labelSlotKey] && typeof option.label === "string" ? option.label : undefined)
@@ -71,7 +94,7 @@ const Items: FunctionalComponent<{ entries: readonly Entry[] }> = ({ entries }) 
     <SelectRoot data-sv-ui data-slot="select" v-bind="forwarded" :open="open" :by="equalBoxes"
       :model-value="!multiple && !selected.length ? null : boxedValue"
       @update:open="open = $event" @update:model-value="updateModel($event, flat)">
-      <SelectTrigger v-bind="$attrs" :aria-label="ariaLabel" :size="size">
+      <SelectTrigger v-bind="$attrs" :aria-label="ariaLabel" :size="size" @keydown.down.up="focusOpenList">
         <SelectValue :placeholder="placeholder">
           <slot name="value" :model-value="publicValue">
             <ContentOutlet v-if="renderValue != null" :content="renderValue" :scope="{ modelValue: publicValue }" />
@@ -79,7 +102,9 @@ const Items: FunctionalComponent<{ entries: readonly Entry[] }> = ({ entries }) 
           </slot>
         </SelectValue>
       </SelectTrigger>
-      <SelectContent><Items :entries="entries" /></SelectContent>
+      <SelectContent v-bind="contentProps" :open="!!open" :position="contentPosition(entries)">
+        <Items :entries="entries" />
+      </SelectContent>
     </SelectRoot>
   </Layout>
 </template>
