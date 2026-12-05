@@ -699,9 +699,15 @@ async function testSlotLayouts(page: Page) {
   await group.getByRole("button", { name: "Open details" }).click()
   await checkNovaPopup(page, "popover-content")
   await page.emulateMedia({ forcedColors: "active" })
-  assert.deepEqual(await page.locator('[data-slot="popover-content"]').evaluate(el =>
-    [getComputedStyle(el).borderTopWidth, getComputedStyle(el).boxShadow]), ["1px", "none"])
-  await page.emulateMedia({ forcedColors: "none" })
+  try {
+    // The browser suppresses the shadow immediately, while the border width transitions.
+    await page.waitForFunction(() => {
+      const style = getComputedStyle(document.querySelector('[data-slot="popover-content"]')!)
+      return style.borderTopWidth === "1px" && style.boxShadow === "none"
+    })
+  } finally {
+    await page.emulateMedia({ forcedColors: "none" })
+  }
   await page.getByRole("button", { name: "Dismiss details" }).click()
   await group.getByRole("link", { name: "Member details" }).hover()
   await page.getByText("Member profile", { exact: true }).waitFor()
