@@ -1,5 +1,5 @@
 import assert from "node:assert/strict"
-import { existsSync } from "node:fs"
+import { existsSync, readdirSync } from "node:fs"
 import { chromium, type Locator, type Page } from "playwright-core"
 import { preview } from "vite"
 import { sections } from "../docs/catalog"
@@ -10,6 +10,12 @@ import { checkOverlayVisuals } from "./test-overlay-visuals"
 
 const desktop = { width: 1440, height: 980 }
 const phone = { width: 390, height: 844 }
+const github = "https://github.com/IceCream-QAQ/Shadcn"
+
+async function checkSourceLink(page: Page, kind: "blob" | "tree", path: string) {
+  const source = page.getByRole("link", { name: "在 GitHub 查看源码", exact: true })
+  assert.equal(await source.getAttribute("href"), `${github}/${kind}/${process.env.GITHUB_SHA || "deploy/wiki"}/${path}`)
+}
 
 async function openDemo(page: Page, base: string, slug: string) {
   const response = await page.goto(new URL(`components/${slug}.html`, base).href, { waitUntil: "domcontentloaded" })
@@ -41,6 +47,7 @@ async function checkCatalog(page: Page, base: string) {
   let examples = 0
   for (const slug of slugs) {
     await openDemo(page, base, slug)
+    await checkSourceLink(page, "tree", `src/components/${slug}`)
     await checkPropertyLinks(page,slug)
     const api = page.getByRole("switch", { name: "使用组合式 API" })
     for (const mode of ["composition", "options"]) {
@@ -156,8 +163,14 @@ async function checkCatalogTheme(page: Page) {
 
 async function checkInteractions(page: Page, base: string) {
   await page.setViewportSize(desktop)
+  for (const file of readdirSync("docs/guide").filter(name => name.endsWith(".md"))) {
+    await page.goto(new URL("guide/" + file.replace(/\.md$/, ".html"), base).href)
+    await checkSourceLink(page, "blob", "docs/guide/" + file)
+  }
   // Load the server-rendered home page directly, then unmount and remount its static illustrations.
   await page.goto(base)
+  assert.equal(await page.getByRole("link", { name: "GitHub", exact: true }).getAttribute("href"), github)
+  await checkSourceLink(page, "blob", "docs/index.md")
   await checkCatalogTheme(page)
   const legacyPin = page.locator(".catalog-card").filter({ hasText: "PinInput" })
   assert((await legacyPin.innerText()).includes("已弃用"))

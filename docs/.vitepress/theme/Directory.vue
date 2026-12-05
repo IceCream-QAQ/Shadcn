@@ -7,6 +7,7 @@
         <div class="overview-actions">
           <a class="overview-start" :href="withBase('/guide/getting-started.html')"><book-open />快速开始</a>
           <a class="overview-theme" :href="withBase('/guide/theming.html')"><swatch-book />定制主题</a>
+          <a class="overview-theme" :href="frontmatter.githubSource" target="_blank" rel="noreferrer"><code-xml aria-hidden="true" />在 GitHub 查看源码</a>
         </div>
       </div>
       <overview-playground />
@@ -53,14 +54,15 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref, watch, type Component } from 'vue'
-import { withBase } from 'vitepress'
+import { useData, withBase } from 'vitepress'
 import { useEventListener, useStorage } from '@vueuse/core'
-import { Bell, BookOpen, ChartNoAxesColumn, LayoutGrid, List as ListIcon, MessagesSquare, PanelsTopLeft, Search as SearchIcon, SearchX, SlidersHorizontal, SwatchBook, Waypoints } from '@lucide/vue'
+import { Bell, BookOpen, ChartNoAxesColumn, CodeXml, LayoutGrid, List as ListIcon, MessagesSquare, PanelsTopLeft, Search as SearchIcon, SearchX, SlidersHorizontal, SwatchBook, Waypoints } from '@lucide/vue'
 import { data as groups } from '../../catalog/directory.data'
 import OverviewPlayground from './OverviewPlayground.vue'
 import ComponentSpecimen from './ComponentSpecimen.vue'
 import { preferenceKey } from './preference-key'
 
+const { frontmatter } = useData()
 const groupIcons: Record<string, Component> = { forms: SlidersHorizontal, data: ChartNoAxesColumn, navigation: Waypoints, feedback: Bell, layout: PanelsTopLeft, messages: MessagesSquare }
 const total = groups.reduce((sum, group) => sum + group.items.length, 0)
 const query = ref('')

@@ -16,6 +16,8 @@ const publicDir = fileURLToPath(new URL("../public/", import.meta.url))
 copyFileSync(themeSheet, join(publicDir, "component-presets.css"))
 cpSync(join(dirname(themeSheet), "theme-fonts"), join(publicDir, "theme-fonts"), { recursive: true })
 
+const github = "https://github.com/IceCream-QAQ/Shadcn"
+const sourceRef = process.env.GITHUB_SHA || "deploy/wiki"
 const guide = { text: "使用指南", items: [
   { text: "快速开始", link: "/guide/getting-started" },
   { text: "样式与主题", link: "/guide/theming" },
@@ -28,6 +30,14 @@ export default defineConfig({
   description: "Vue 组件库中文文档、交互示例与 TypeScript API 参考。",
   head: [["link", { rel: "icon", href: "/favicon.ico" }]],
   transformHead: () => [["script", {}, "if(document.documentElement.classList.contains('dark'))document.documentElement.classList.add('sv-dark')"]],
+  transformPageData({ filePath, frontmatter }) {
+    if (!filePath || frontmatter.layout === false) return
+    // Component markdown is generated locally. Its tracked source lives in the component group.
+    const slug = /^components\/([^/]+)\.md$/.exec(filePath)?.[1]
+    frontmatter.githubSource = slug
+      ? `${github}/tree/${sourceRef}/src/components/${slug}`
+      : `${github}/blob/${sourceRef}/docs/${filePath}`
+  },
   markdown: { theme: { light: "github-light", dark: "github-dark" } },
   vite: {
     plugins: [{
@@ -42,7 +52,9 @@ export default defineConfig({
       { text: "组件", link: "/", activeMatch: "^/(?:$|components/)" },
       { text: "指南", link: "/guide/getting-started", activeMatch: "^/guide/(?!theming)" },
       { text: "主题", link: "/guide/theming" },
+      { text: "GitHub", link: github },
     ],
+    editLink: { pattern: ({ frontmatter }) => frontmatter.githubSource, text: "在 GitHub 查看源码" },
     sidebar: {
       "/guide/": [guide],
       "/": sections.map(section => ({
