@@ -100,10 +100,65 @@ async function checkButtonGroups(page: Page, base: string) {
   assert(await floors.getByRole("button", { name: "上一层" }).isDisabled())
 }
 
+async function checkCatalogTheme(page: Page) {
+  const style = (selector: string, property: string) => page.locator(selector).first()
+    .evaluate((el, prop) => getComputedStyle(el).getPropertyValue(prop), property)
+  const heading = ".spec-typography .type-sample"
+  const segment = ".spec-checkbox-group .mini-segment"
+  const fill = ".spec-slider .mini-track i"
+  const popover = ".spec-popover .pop-label"
+  const defaultFont = await style(heading, "font-family")
+  const defaultPrimary = await style(fill, "background-color")
+  const defaultShadow = await style(popover, "box-shadow")
+
+  await page.getByRole("button", { name: "选择内置风格" }).click()
+  await page.locator("button[data-preset=lyra]").click()
+  await page.waitForFunction(() => !!document.querySelector<HTMLLinkElement>("link[data-sv-theme-presets]")?.sheet)
+  assert.match(await style(".spec-button > :first-child", "font-family"), /JetBrains Mono/)
+  assert.match(await style(heading, "font-family"), /JetBrains Mono/)
+  assert.equal(await style(segment, "border-top-left-radius"), "0px")
+  await page.getByRole("button", { name: /内置配色/ }).click()
+  await page.locator("button[data-palette=blue]").click()
+  const blue = await style(fill, "background-color")
+  assert.notEqual(blue, defaultPrimary)
+
+  await page.getByRole("button", { name: "主参数调节" }).click()
+  const editor = page.getByRole("dialog", { name: "风格调色盘" })
+  await editor.getByLabel("主题色 HEX", { exact: true }).fill("#123456")
+  await editor.getByLabel("浮层背景 HEX", { exact: true }).fill("#fedcba")
+  await editor.locator("summary").filter({ hasText: "图表配色" }).click()
+  await editor.getByLabel("系列 1 HEX", { exact: true }).fill("#abcdef")
+  assert.equal(await style(fill, "background-color"), "rgb(18, 52, 86)")
+  assert.equal(await style(popover, "background-color"), "rgb(254, 220, 186)")
+  assert.equal(await style(".spec-chart .bars i", "background-color"), "rgb(171, 205, 239)")
+  await editor.getByRole("button", { name: "深色", exact: true }).click()
+  assert.notEqual(await style(fill, "background-color"), "rgb(18, 52, 86)")
+  await editor.getByRole("button", { name: "浅色", exact: true }).click()
+  assert.equal(await style(fill, "background-color"), "rgb(18, 52, 86)")
+
+  await editor.getByRole("tab", { name: "圆角" }).click()
+  await editor.getByRole("button", { name: "24 px" }).click()
+  assert(parseFloat(await style(segment, "border-top-left-radius")) > 0)
+  await editor.getByRole("tab", { name: "阴影" }).click()
+  await editor.getByRole("button", { name: "明显" }).click()
+  assert.notEqual(await style(popover, "box-shadow"), defaultShadow)
+  const padding = await style(segment + " span", "padding-left")
+  await editor.getByRole("tab", { name: "尺寸" }).click()
+  await editor.getByRole("button", { name: "宽松" }).click()
+  assert(parseFloat(await style(segment + " span", "padding-left")) > parseFloat(padding))
+
+  await page.getByRole("button", { name: "重置为默认主题" }).click()
+  assert.equal(await style(heading, "font-family"), defaultFont)
+  assert.equal(await style(fill, "background-color"), defaultPrimary)
+  assert.equal(await style(popover, "box-shadow"), defaultShadow)
+  await editor.getByRole("button", { name: "关闭风格调色盘" }).click()
+}
+
 async function checkInteractions(page: Page, base: string) {
   await page.setViewportSize(desktop)
   // Load the server-rendered home page directly, then unmount and remount its static illustrations.
   await page.goto(base)
+  await checkCatalogTheme(page)
   const legacyPin = page.locator(".catalog-card").filter({ hasText: "PinInput" })
   assert((await legacyPin.innerText()).includes("已弃用"))
   const thumbnail = page.locator(".spec-questionnaire .sample-question .choice")

@@ -36,7 +36,7 @@
         <h3 :id="'group-' + group.id"><component :is="groupIcons[group.id]" aria-hidden="true" />{{ group.title }} <span>{{ group.items.length }}</span></h3>
         <div class="catalog-items" :class="'view-' + view">
           <a v-for="item in group.items" :key="item.slug" class="catalog-card" :href="withBase('/components/' + item.slug + '.html')">
-            <div v-if="view === 'grid'" class="catalog-sample" aria-hidden="true"><component-specimen :slug="item.slug" /></div>
+            <div v-if="view === 'grid'" class="catalog-sample" aria-hidden="true" inert><component-specimen :slug="item.slug" /></div>
             <div class="catalog-caption"><strong>{{ item.title }}</strong><span>{{ item.label }}</span></div>
             <p v-if="view === 'list'">{{ item.description }}</p>
           </a>
