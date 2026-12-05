@@ -99,7 +99,7 @@ bun run docs:dev
 <details>
 <summary>维护者指南 · npm 发布与文档部署</summary>
 
-GitHub Actions 使用 Bun 构建和测试安装包及 VitePress 文档。推送 `master` 会部署 EdgeOne 预览站。推送 `vX.Y.Z` 版本分支会发布对应版本的 npm 包，并向 EdgeOne 正式站上传预先构建的 `edgeone-docs.zip`。手动运行工作流可以下载测试通过的制品。[发布工作流](./.github/workflows/publish.yml)
+GitHub Actions 使用 Bun 构建和测试安装包及 VitePress 文档。推送 `master` 会部署 EdgeOne 预览站。单独上线文档时，将要发布的更改合入 `deploy/wiki` 并执行 `git push origin deploy/wiki`，工作流会验证文档示例并部署到 EdgeOne 正式站。推送 `vX.Y.Z` 版本分支会发布对应版本的 npm 包，并向 EdgeOne 正式站上传预先构建的 `edgeone-docs.zip`。手动运行工作流可以下载测试通过的制品。[发布工作流](./.github/workflows/publish.yml)
 
 文档部署使用「直接上传」类型的 EdgeOne Pages 项目，项目名填入 Actions 变量 `EDGEONE_PROJECT_NAME`，令牌填入 Secret `EDGEONE_API_TOKEN`。npm Trusted Publisher 对应 `IceCream-QAQ/Shadcn` 的 `publish.yml` 工作流。使用令牌发布时，Secret `NPM_TOKEN` 需要具备作用域写权限和 Bypass 2FA 能力。[npm Trusted Publishing](https://docs.npmjs.com/trusted-publishers/) · [EdgeOne 直接上传](https://pages.edgeone.ai/document/direct-upload)
 

@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - master
+      - deploy/wiki
       - 'v[0-9]+.[0-9]+.[0-9]+'
   workflow_dispatch:
 
@@ -45,8 +46,10 @@ jobs:
             version="${GITHUB_REF_NAME#v}"
             docs_environment=production
             npm version "$version" --no-git-tag-version --allow-same-version --ignore-scripts
+          elif [[ "$GITHUB_REF" == refs/heads/deploy/wiki ]]; then
+            docs_environment=production
           elif [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF_NAME" != master ]]; then
-            echo "::error::Expected a stable version branch such as v0.1.0."
+            echo "::error::Expected master, deploy/wiki or a stable version branch such as v0.1.0."
             exit 1
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
@@ -54,7 +57,11 @@ jobs:
           echo "docs-environment=$docs_environment" >> "$GITHUB_OUTPUT"
 
       - run: bun install --frozen-lockfile
+      - name: Build component library for the documentation site
+        if: github.ref == 'refs/heads/deploy/wiki'
+        run: bun run build
       - name: Build, pack and test an independent Vue app
+        if: github.ref != 'refs/heads/deploy/wiki'
         env:
           CHROME_PATH: /usr/bin/google-chrome
         run: bun run test:package
@@ -84,11 +91,13 @@ jobs:
           compression-level: 0
           retention-days: 7
       - name: Rehearse npm publication
+        if: github.ref != 'refs/heads/deploy/wiki'
         env:
           TARBALL: ${{ steps.release.outputs.tarball }}
         run: npm publish "./$TARBALL" --dry-run --offline --ignore-scripts --access public --registry=https://registry.npmjs.org/
       - name: Save tested tarball
         id: upload
+        if: github.ref != 'refs/heads/deploy/wiki'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: npm-${{ steps.release.outputs.version }}-attempt-${{ github.run_attempt }}
