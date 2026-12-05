@@ -90,10 +90,10 @@ bun install --frozen-lockfile
 bun pm pack
 ```
 
-例如，应用和组件库位于同一父目录时，可在应用中安装本地的 `0.3.0`。
+例如，应用和组件库位于同一父目录时，可在应用中安装本地的 `0.4.0`。
 
 ```sh
-bun add ../Shadcn-VUE/icecreamqaq-shadcn-0.3.0.tgz
+bun add ../Shadcn-VUE/icecreamqaq-shadcn-0.4.0.tgz
 ```
 
 ## 运行本文档

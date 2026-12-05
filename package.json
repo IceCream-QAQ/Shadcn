@@ -1,6 +1,6 @@
 {
   "name": "@icecreamqaq/shadcn",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "A Vue 3 shadcn-vue component library with Nova styling and standalone namespaced Tailwind CSS.",
   "type": "module",
   "license": "Apache-2.0",
