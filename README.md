@@ -4,9 +4,9 @@
 
 基于 shadcn-vue 的 **Vue 3 组件库**，默认采用 Nova 风格。73 组组件覆盖表单、数据表格、导航和消息界面，支持按需导入。npm 包自带 TypeScript 声明和使用 `sv:` 命名空间的预编译样式。
 
-**[浏览组件](https://shadcn.icecreamqaq.com/#catalog)** · [快速开始](https://shadcn.icecreamqaq.com/guide/getting-started.html) · [主题与配色](https://shadcn.icecreamqaq.com/guide/theming.html)
+**[浏览组件](https://shadcn.icecreamqaq.com/components/)** · [快速开始](https://shadcn.icecreamqaq.com/guide/getting-started.html) · [主题与配色](https://shadcn.icecreamqaq.com/guide/theming.html)
 
-[![Nova 风格的浅色成员表格和深色通知设置，展示了徽标、开关和按钮式单选。](./.github/assets/nova-preview.png)](https://shadcn.icecreamqaq.com/#catalog)
+[![Nova 风格的浅色成员表格和深色通知设置，展示了徽标、开关和按钮式单选。](./.github/assets/nova-preview.png)](https://shadcn.icecreamqaq.com/components/)
 
 ## 快速开始
 

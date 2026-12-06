@@ -1,13 +1,15 @@
 ---
 layout: page
-title: 组件总览
-description: 按名称和用途查找 Vue 组件，体验交互示例，查看用法与类型。
+sidebar: false
+pageClass: docs-home-page
+title: Shadcn for Vue · 组件文档
+description: 试用 Vue 3 组件与场景示例，按用途浏览组件目录，查阅源码与 TypeScript API。
 ---
 
-<component-directory />
+<docs-home />
 
 <script setup>
 import { defineAsyncComponent } from 'vue'
 
-const ComponentDirectory = defineAsyncComponent(() => import('./.vitepress/theme/Directory.vue'))
+const DocsHome = defineAsyncComponent(() => import('./.vitepress/theme/DocsHome.vue'))
 </script>

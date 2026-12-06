@@ -8,7 +8,7 @@
 import { SBreadcrumb } from '@icecreamqaq/shadcn/breadcrumb'
 
 const items = [
-  { value: 'docs', label: '组件总览', href: '/' },
+  { value: 'docs', label: '组件总览', href: '/components/' },
   { value: 'path', label: '面包屑' },
 ]
 </script>

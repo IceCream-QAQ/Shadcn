@@ -85,7 +85,7 @@ function renderPage(slug: string, category: typeof sections[number], api: Public
   const lines = [
     "---", "pageClass: component-page", "outline: [2, 3]", "title: " + JSON.stringify(heading), "description: " + JSON.stringify(doc.description), "---",
     marker, "",
-    `<nav class="doc-crumb" aria-label="面包屑"><a :href="withBase('/')">组件总览</a><span aria-hidden="true">/</span><a :href="withBase('/?group=${category.id}#catalog')">${category.title}</a></nav>`,
+    `<nav class="doc-crumb" aria-label="面包屑"><a :href="withBase('/components/')">组件总览</a><span aria-hidden="true">/</span><a :href="withBase('/components/?group=${category.id}#catalog')">${category.title}</a></nav>`,
     "", `# ${doc.title} <span class="component-local">${label}</span> {#${headingId}}`, "",
     `<p class="component-description">${html(doc.description)}</p>`, "",
     ...(doc.deprecated ? ["::: warning 迁移指南", doc.deprecated, ":::", ""] : []),

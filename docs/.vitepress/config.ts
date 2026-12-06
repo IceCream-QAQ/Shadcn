@@ -28,6 +28,10 @@ export default defineConfig({
   description: "Vue 组件库中文文档、交互示例与 TypeScript API 参考。",
   head: [["link", { rel: "icon", href: "/favicon.ico" }]],
   transformHead: () => [["script", {}, "if(document.documentElement.classList.contains('dark'))document.documentElement.classList.add('sv-dark')"]],
+  transformPageData({ filePath, frontmatter }) {
+    if (filePath === "index.md")
+      frontmatter.githubSource = `https://github.com/IceCream-QAQ/Shadcn/blob/${process.env.GITHUB_SHA || "master"}/docs/index.md`
+  },
   markdown: { theme: { light: "github-light", dark: "github-dark" } },
   vite: {
     plugins: [{
@@ -39,7 +43,7 @@ export default defineConfig({
   },
   themeConfig: {
     nav: [
-      { text: "组件", link: "/", activeMatch: "^/(?:$|components/)" },
+      { text: "组件", link: "/components/", activeMatch: "^/components/" },
       { text: "指南", link: "/guide/getting-started", activeMatch: "^/guide/(?!theming)" },
       { text: "主题", link: "/guide/theming" },
     ],
@@ -55,7 +59,7 @@ export default defineConfig({
     sidebarMenuLabel: "文档导航", returnToTopLabel: "返回顶部", skipToContentLabel: "跳至正文",
     darkModeSwitchLabel: "外观", darkModeSwitchTitle: "切换外观",
     lightModeSwitchTitle: "切换到浅色模式",
-    notFound: { title: "找不到此文档", quote: "可以在组件目录按名称查找。", linkText: "返回组件目录" },
+    notFound: { title: "找不到此文档", quote: "可以在组件目录按名称查找。", linkText: "返回首页", linkLabel: "返回文档首页" },
     search: { provider: "local", options: {
       translations: {
         button: { buttonText: "搜索文档", buttonAriaLabel: "搜索文档" },
