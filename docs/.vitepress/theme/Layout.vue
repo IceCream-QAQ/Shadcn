@@ -4,7 +4,7 @@
     <template #nav-bar-title-after><span class="doc-version">v{{ version }}</span></template>
     <template #sidebar-nav-before>
       <div class="doc-sidebar-intro">
-        <a class="doc-sidebar-home" :href="withBase('/')" :aria-current="page.relativePath === 'index.md' ? 'page' : undefined"><layout-grid :size="16" aria-hidden="true" />组件目录</a>
+        <a class="doc-sidebar-home" :href="withBase('/components/')" :aria-current="page.relativePath === 'components/index.md' ? 'page' : undefined"><layout-grid :size="16" aria-hidden="true" />组件目录</a>
         <div class="doc-api-control" role="group" aria-label="示例 API 风格">
           <label :for="switchId" :class="{ 'is-current': !composition }" @click.prevent="composition = false">选项式</label>
           <button :id="switchId" type="button" role="switch" class="doc-api-switch"

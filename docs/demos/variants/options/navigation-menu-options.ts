@@ -6,7 +6,7 @@ const options: MenuOption[] = [
     { key: 'start', label: '快速开始', href: '/guide/getting-started' },
     { key: 'state', label: '状态与渲染', href: '/guide/component-api' },
   ] },
-  { key: 'home', label: '组件总览', href: '/' },
+  { key: 'home', label: '组件总览', href: '/components/' },
 ]
 
 export default defineComponent({

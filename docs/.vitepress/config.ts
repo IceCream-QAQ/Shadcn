@@ -34,7 +34,7 @@ export default defineConfig({
     if (!filePath || frontmatter.layout === false) return
     // Component markdown is generated locally. Its tracked source lives in the component group.
     const slug = /^components\/([^/]+)\.md$/.exec(filePath)?.[1]
-    frontmatter.githubSource = slug
+    frontmatter.githubSource = slug && slug !== "index"
       ? `${github}/tree/${sourceRef}/src/components/${slug}`
       : `${github}/blob/${sourceRef}/docs/${filePath}`
   },
@@ -49,7 +49,7 @@ export default defineConfig({
   },
   themeConfig: {
     nav: [
-      { text: "组件", link: "/", activeMatch: "^/(?:$|components/)" },
+      { text: "组件", link: "/components/", activeMatch: "^/components/" },
       { text: "指南", link: "/guide/getting-started", activeMatch: "^/guide/(?!theming)" },
       { text: "主题", link: "/guide/theming" },
       { text: "GitHub", link: github },
@@ -67,7 +67,7 @@ export default defineConfig({
     sidebarMenuLabel: "文档导航", returnToTopLabel: "返回顶部", skipToContentLabel: "跳至正文",
     darkModeSwitchLabel: "外观", darkModeSwitchTitle: "切换外观",
     lightModeSwitchTitle: "切换到浅色模式",
-    notFound: { title: "找不到此文档", quote: "可以在组件目录按名称查找。", linkText: "返回组件目录" },
+    notFound: { title: "找不到此文档", quote: "可以在组件目录按名称查找。", linkText: "返回首页", linkLabel: "返回文档首页" },
     search: { provider: "local", options: {
       translations: {
         button: { buttonText: "搜索文档", buttonAriaLabel: "搜索文档" },
