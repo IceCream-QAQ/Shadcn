@@ -29,7 +29,7 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits)
     <SliderTrack
       data-sv-ui
       data-slot="slider-track"
-      class="sv:bg-muted sv:relative sv:grow sv:overflow-hidden sv:rounded-full sv:data-[orientation=horizontal]:h-1.5 sv:data-[orientation=horizontal]:w-full sv:data-[orientation=vertical]:h-full sv:data-[orientation=vertical]:w-1.5"
+      class="sv:bg-muted sv:relative sv:grow sv:overflow-hidden sv:rounded-[var(--sv-slider-track-radius,calc(infinity*1px))] sv:data-[orientation=horizontal]:h-1.5 sv:data-[orientation=horizontal]:w-full sv:data-[orientation=vertical]:h-full sv:data-[orientation=vertical]:w-1.5"
     >
       <SliderRange
         data-sv-ui
@@ -43,7 +43,7 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits)
       v-for="(_, key) in modelValue"
       :key="key"
       data-slot="slider-thumb"
-      class="sv:bg-white sv:border-primary sv:ring-ring/50 sv:block sv:size-4 sv:shrink-0 sv:rounded-full sv:border sv:shadow-sm sv:transition-[color,box-shadow] sv:hover:ring-4 sv:focus-visible:ring-4 sv:focus-visible:outline-hidden sv:disabled:pointer-events-none sv:disabled:opacity-50"
+      class="sv:bg-white sv:border-primary sv:ring-ring/50 sv:block sv:size-4 sv:shrink-0 sv:rounded-[var(--sv-slider-thumb-radius,calc(infinity*1px))] sv:border-[length:var(--sv-slider-thumb-border-width,1px)] sv:shadow-sm sv:transition-[color,box-shadow] sv:hover:ring-4 sv:focus-visible:ring-4 sv:focus-visible:outline-hidden sv:disabled:pointer-events-none sv:disabled:opacity-50"
     />
   </SliderRoot>
 </template>

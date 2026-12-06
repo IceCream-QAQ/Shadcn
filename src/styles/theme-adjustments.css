@@ -12,6 +12,10 @@
 [data-sv-custom-radius] {
   --sv-radius: var(--sv-custom-radius);
 }
+/* Existing custom Sera presets keep the full rounding of these controls. */
+[data-sv-style="sera"][data-sv-custom-radius] {
+  --sv-round-control-radius: calc(infinity * 1px);
+}
 [data-sv-custom-type] {
   --sv-text-xs: calc(.75rem * var(--sv-custom-type-scale));
   --sv-text-sm: calc(.875rem * var(--sv-custom-type-scale));

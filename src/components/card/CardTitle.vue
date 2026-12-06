@@ -13,7 +13,11 @@ const props = defineProps<{
   <h3
     data-sv-ui
     data-slot="card-title"
-    :class="cn('sv:leading-none sv:font-semibold', props.class)"
+    :class="cn(
+      'sv:text-[length:var(--sv-card-title-size,inherit)]/[var(--sv-card-title-leading,1)] sv:font-semibold',
+      'sv:in-[[data-slot=card][data-size=sm]]:text-[length:var(--sv-card-title-small-size,inherit)]/[var(--sv-card-title-leading,1)]',
+      props.class,
+    )"
   >
     <slot />
   </h3>

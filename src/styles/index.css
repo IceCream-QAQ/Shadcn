@@ -15,6 +15,13 @@
   initial-value: 1px;
 }
 
+:where([data-sv-ui]:is([data-slot="popover-content"], [data-slot="select-content"], [data-slot="dropdown-menu-content"])) {
+  --sv-popup-border-width: var(--sv-preset-popup-border-width, 1px);
+  @media (forced-colors: active) {
+    --sv-popup-border-width: 1px;
+  }
+}
+
 @custom-variant dark (&:where(.sv-dark, .sv-dark *));
 @custom-variant with-border-b (&[class~="sv:border-b"]);
 @custom-variant with-border-t (&[class~="sv:border-t"]);

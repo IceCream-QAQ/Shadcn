@@ -9,6 +9,7 @@ import { chromium } from "playwright-core"
 import postcss from "postcss"
 import manifest from "../package.json"
 import { testInteractions } from "./test-interactions"
+import { checkPresetRendering } from "./test-preset-rendering"
 
 const consumer = await mkdtemp(join(tmpdir(), "shadcn-vue-consumer-"))
 const archive = `${manifest.name.replace(/^@/, "").replace("/", "-")}-${manifest.version}.tgz`
@@ -33,6 +34,7 @@ async function installConsumer() {
   assert(!existsSync(join(installed, "src")), "the consumer should only receive published files")
   assert(!existsSync(join(consumer, "node_modules/tailwindcss")), "standalone consumers need no Tailwind compiler")
   await copyFile("tests/fixtures/GlobalInputs.vue", join(consumer, "GlobalInputs.vue"))
+  await copyFile("tests/fixtures/PresetControls.vue", join(consumer, "PresetControls.vue"))
   await copyFile("tests/fixtures/InteractionModes.vue", join(consumer, "InteractionModes.vue"))
   await copyFile("tests/fixtures/PresentationControls.vue", join(consumer, "PresentationControls.vue"))
   await copyFile("tests/fixtures/SlotLayouts.vue", join(consumer, "SlotLayouts.vue"))
@@ -51,6 +53,10 @@ async function installConsumer() {
     'if (location.search === "?theme" || location.search === "?new-york") void import("./optional-theme")',
     'const probe = document.createElement("section")', 'document.body.append(probe)',
     'createApp(GlobalInputs).use(ShadcnVue).mount(probe)', '',
+    'if (location.search === "?presets") {',
+    '  const section = document.body.appendChild(document.createElement("section"))',
+    '  void import("./PresetControls.vue").then(({ default: Demo }) => createApp(Demo).use(ShadcnVue).mount(section))',
+    '}',
     'if (location.search === "?interactions") {',
     '  const section = document.body.appendChild(document.createElement("section"))',
     '  void import("./InteractionModes.vue").then(({ default: Demo }) => createApp(Demo).use(ShadcnVue).mount(section))',
@@ -258,6 +264,7 @@ async function testBrowser() {
       assert.equal(await dialog.evaluate(el => getComputedStyle(el).borderTopLeftRadius), "17px")
       assert.deepEqual(errors, [])
       await testInteractions(page, server.url.href)
+      await checkPresetRendering(page, server.url.href)
       assert.deepEqual(errors, [])
     } finally {
       await browser.close()

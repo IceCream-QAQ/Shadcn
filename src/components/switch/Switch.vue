@@ -76,7 +76,7 @@ const forwarded = useForwardProps(reactiveOmit(props, "class", "size", "label", 
       <SwitchThumb
         data-sv-ui
         data-slot="switch-thumb"
-        :class="cn('sv:bg-background sv:dark:data-[state=unchecked]:bg-foreground sv:dark:data-[state=checked]:bg-primary-foreground sv:pointer-events-none sv:block sv:rounded-full sv:ring-0 sv:transition-transform sv:data-[state=checked]:translate-x-[calc(100%-2px)] sv:data-[state=unchecked]:translate-x-0', size === 'sm' ? 'sv:size-3' : 'sv:size-4')"
+        :class="cn('sv:bg-background sv:dark:data-[state=unchecked]:bg-foreground sv:dark:data-[state=checked]:bg-primary-foreground sv:pointer-events-none sv:block sv:rounded-[var(--sv-switch-thumb-radius,calc(infinity*1px))] sv:ring-0 sv:transition-transform sv:data-[state=checked]:translate-x-[calc(100%-2px)] sv:data-[state=unchecked]:translate-x-0', size === 'sm' ? 'sv:size-3' : 'sv:size-4')"
       >
         <slot name="thumb" v-bind="slotProps" />
       </SwitchThumb>

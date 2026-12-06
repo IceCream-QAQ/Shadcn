@@ -161,6 +161,21 @@ async function checkCatalogTheme(page: Page) {
   await editor.getByRole("button", { name: "关闭风格调色盘" }).click()
 }
 
+async function checkEditorTheme(page: Page, base: string) {
+  await openDemo(page, base, "input")
+  await page.getByRole("button", { name: "主参数调节" }).click()
+  const editor = page.getByRole("dialog", { name: "风格调色盘" })
+  await editor.getByRole("button", { name: "深色", exact: true }).click()
+  await editor.getByLabel("正文 HEX", { exact: true }).fill("#e2369c")
+  await page.waitForFunction(() => {
+    const input = document.querySelector(".demo-surface input")
+    return input && getComputedStyle(input).color === "rgb(226, 54, 156)"
+  })
+  await editor.getByRole("button", { name: "浅色", exact: true }).click()
+  await page.getByRole("button", { name: "重置为默认主题" }).click()
+  await editor.getByRole("button", { name: "关闭风格调色盘" }).click()
+}
+
 async function checkInteractions(page: Page, base: string) {
   await page.setViewportSize(desktop)
   for (const file of readdirSync("docs/guide").filter(name => name.endsWith(".md"))) {
@@ -182,6 +197,7 @@ async function checkInteractions(page: Page, base: string) {
   await thumbnail.first().waitFor()
   assert.equal(await thumbnail.count(), 2)
 
+  await checkEditorTheme(page, base)
   await checkButtonGroups(page, base)
 
   await openDemo(page, base, "toggle-group")

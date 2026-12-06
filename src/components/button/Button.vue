@@ -28,7 +28,11 @@ const props = withDefaults(defineProps<Props>(), {
     :data-size="size"
     :as="as"
     :as-child="asChild"
-    :class="cn(buttonVariants({ variant, size }), props.class)"
+    :class="cn(
+      buttonVariants({ variant, size }),
+      (size === undefined || size === 'default') && 'sv:py-[calc(var(--sv-spacing)*var(--sv-button-padding-y-units,0))]',
+      props.class,
+    )"
   >
     <slot />
   </Primitive>

@@ -4,6 +4,7 @@ import tailwind from "@tailwindcss/postcss"
 import { transform } from "lightningcss"
 import postcss, { type Rule } from "postcss"
 import { themePalettes } from "../src/themes/catalog"
+import { presetSelector } from "../src/styles/presets/slots"
 import { buildPresetStyles, scopeLegacyButtonHover } from "./build-preset-styles"
 import { callerUtilityRules } from "./class-overrides"
 import { baseStyle, fontFaceRules, styleTokens } from "./theme-css-tokens"
@@ -12,6 +13,27 @@ const input = resolve("src/styles/index.css")
 const { root } = await postcss([tailwind({ optimize: false })])
   .process(await readFile(input, "utf8"), { from: input })
 root.walkRules(".sv\\:hover\\:bg-primary\\/90:hover", scopeLegacyButtonHover)
+
+// Keep Tailwind's shadow color and ring composition. Only the baked-in shadow
+// on these parts is a New York fallback; an explicit caller utility wins.
+for (const [part, utility] of [
+  ["switch", "shadow-xs"],
+  ["select-trigger", "shadow-xs"],
+  ["slider-thumb", "shadow-sm"],
+  ["tabs-trigger", "data-[state=active]:shadow-sm"],
+] as const) {
+  const selector = part === "tabs-trigger"
+    ? '.sv\\:data-\\[state\\=active\\]\\:shadow-sm[data-state="active"]'
+    : `.sv\\:${utility}`
+  root.walkRules(selector, rule => {
+    rule.walkDecls("--tw-shadow", shadow => {
+      rule.after({
+        selector: `${rule.selector}:where(${presetSelector(part)}):not(:where([data-sv-class~="sv:${utility}"]))`,
+        nodes: [{ prop: shadow.prop, value: `var(--sv-${part}-shadow,${shadow.value})` }],
+      })
+    })
+  })
+}
 
 // Portals mount outside the application subtree. Each styled component marks
 // its actual DOM element, so the same reset applies inside a dialog or a menu.
@@ -41,6 +63,11 @@ root.walkAtRules("layer", layer => {
   if (layer.params === "sv-base") {
     layer.append({ selector: owned, nodes: [{ prop: "border-color", value: "var(--sv-border)" }] })
     layer.append({ selector: outermost, nodes: [{ prop: "color", value: "var(--sv-foreground)" }] })
+    // Native editors otherwise inherit the host's text color from preflight.
+    layer.append({
+      selector: `:where(input,textarea)${outermost}:is([data-sv-part=input],[data-sv-part=textarea])`,
+      nodes: [{ prop: "color", value: "var(--sv-foreground)" }],
+    })
   }
 })
 

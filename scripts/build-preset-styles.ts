@@ -25,19 +25,14 @@ export function scopeLegacyButtonHover(rule: Rule) {
 // registry leaves implicit, on the actual component part.
 const popupBorder = "[--sv-popup-border-width:0px] forced-colors:[--sv-popup-border-width:1px]"
 const novaAdjustments: Record<string, string> = {
-  "button-size-default": "py-0",
   "combobox-content": popupBorder + " w-[var(--reka-combobox-trigger-width,200px)] max-w-(--reka-combobox-content-available-width)",
   "context-menu-content": popupBorder,
-  "dropdown-menu-content": popupBorder,
   "menubar-content": popupBorder,
-  "popover-content": popupBorder,
-  "select-content": popupBorder + " data-[align-trigger=true]:animate-none",
-  "select-trigger": "shadow-none",
-  "select-trigger-icon": "opacity-100",
+  "select-content": "data-[align-trigger=true]:animate-none",
   "select-item-indicator": "[&_[data-slot=select-item-indicator-icon]]:text-current",
   // The viewport already pads ungrouped items and the outside of each group.
   "select-group": "px-0 first:pt-0 last:pb-0",
-  "switch": "shadow-none data-[size=sm]:relative data-[size=sm]:after:absolute data-[size=sm]:after:inset-x-0 data-[size=sm]:after:-inset-y-1.5",
+  "switch": "data-[size=sm]:relative data-[size=sm]:after:absolute data-[size=sm]:after:inset-x-0 data-[size=sm]:after:-inset-y-1.5",
   "tooltip-content": "max-w-[min(var(--sv-container-xs,20rem),var(--reka-tooltip-content-available-width,100vw))] text-wrap wrap-anywhere",
 }
 
@@ -56,6 +51,9 @@ function togglePresetClasses(part: string, classes: string) {
 }
 
 function componentPresetClasses(part: string, classes: string) {
+  // An arbitrary badge font size leaves New York's text-xs line height behind.
+  if (part === "badge")
+    return classes.replace("text-[0.625rem]", "text-[0.625rem]/[var(--sv-tw-leading,1.5)]")
   // A native listbox gets its height from the number of visible rows and has no disclosure arrow.
   if (part === "native-select") return classes.split(/\s+/)
     .map(token => /(?:^|:)(?:h|pr)-/.test(token) ? "not-data-[listbox]:" + token : token).join(" ")
@@ -78,8 +76,11 @@ function componentPresetClasses(part: string, classes: string) {
 // Share identical recipes between presets while retaining the registry's order.
 async function recipes(selected: string[]) {
   const parts = new Map<string, Map<string, string[]>>()
+  const defaultsByStyle = new Map<string, Record<string, string>>()
   const files = await Promise.all(selected.map(name => readFile(resolve(directory, `registry/style-${name}.css`), "utf8")))
   files.forEach((css, index) => {
+    const defaults: Record<string, string> = {}
+    defaultsByStyle.set(selected[index], defaults)
     const root = postcss.parse(css)
     root.walkAtRules("apply", rule => {
       const parent = rule.parent
@@ -93,19 +94,91 @@ async function recipes(selected: string[]) {
           classes = classes.replace("min-w-36", "min-w-[min(calc(var(--spacing)*36),var(--reka-combobox-content-available-width,100vw))]")
         classes += " " + novaAdjustments[part]
       }
+      classes = collectPartDefaults(part, classes, defaults)
       const names = variants.get(classes) ?? []
       names.push(selected[index])
       variants.set(classes, names)
       parts.set(part, variants)
     })
   })
-  return parts
+  return { parts, defaultsByStyle }
 }
 
 // Raw corner references in the create registry use its multiplicative radius
 // scale, including inside min() and calc(). Use the package's semantic radius.
 const radiusScale: Record<string, string> = {
   xs: "0.4", sm: "0.6", md: "0.8", lg: "1", xl: "1.4", "2xl": "1.8", "3xl": "2.2", "4xl": "2.6",
+}
+
+// Title metrics inherit from the nearest preset even when different card
+// styles are nested. Keep the registry's compact-card size on the same path.
+function cardTitleTypography(classes: string, defaults: Record<string, string>) {
+  const tokens = classes.split(/\s+/)
+  const size = tokens.find(token => /^text-(xs|sm|base|lg|xl|\d+xl)$/.test(token))
+  if (!size) throw new Error(`Missing registry card-title size: ${classes}`)
+  const leading = tokens.find(token => token.startsWith("leading-"))
+  const compact = tokens.find(token => token.startsWith("group-data-[size=sm]/card:text-"))
+  const smallSize = compact?.split(":").pop() ?? size
+  const lineHeight = leading ?? size + "--line-height"
+  defaults["--sv-card-title-size"] = `var(--sv-${size})`
+  defaults["--sv-card-title-small-size"] = `var(--sv-${smallSize})`
+  defaults["--sv-card-title-leading"] = `var(--sv-${lineHeight})`
+  return tokens.filter(token => token !== size && token !== leading && token !== compact).join(" ")
+}
+
+function controlRounding(part: string, classes: string, defaults: Record<string, string>) {
+  const tokens = classes.split(/\s+/)
+  const rounded = tokens.find(token => token.startsWith("rounded-"))
+  let radius = "var(--sv-round-control-radius)"
+  if (rounded === "rounded-full") radius = "calc(infinity * 1px)"
+  else if (rounded) {
+    radius = rounded === "rounded-none" ? "0px" : `var(--radius-${rounded.slice(8)})`
+    if (part === "slider-track") radius = `var(--sv-custom-radius,${radius})`
+  }
+  defaults[`--sv-${part}-radius`] = radius
+  return tokens.filter(token => token !== rounded).join(" ")
+}
+
+// Put static part defaults on the theme root. Conditional utilities (focus,
+// hover, invalid, orientation, etc.) continue to match the component itself.
+function collectPartDefaults(part: string, recipe: string, defaults: Record<string, string>) {
+  if (part === "card-title") return cardTitleTypography(recipe, defaults)
+  let tokens = recipe.split(/\s+/)
+  if (part === "dropdown-menu-content") {
+    const padding = tokens.find(token => /^p-[\d.]+$/.test(token))
+    defaults["--sv-dropdown-padding-units"] = padding?.slice(2) ?? "0"
+    return tokens.filter(token => token !== padding).join(" ")
+  }
+  if (part === "tabs-trigger") {
+    const activeShadow = "group-data-[variant=default]/tabs-list:data-active:shadow-sm"
+    defaults["--sv-tabs-trigger-shadow"] = tokens.includes(activeShadow) ? "var(--sv-custom-shadow)" : "var(--sv-custom-shadow,0 0 #0000)"
+    return tokens.filter(token => token !== activeShadow).join(" ")
+  }
+  if (part === "switch" || part === "select-trigger" || part === "slider-thumb") {
+    const shadow = tokens.find(token => /^shadow-(?:xs|sm|md)$/.test(token))
+    const fallback = shadow ? "var(--sv-custom-shadow)" : "var(--sv-custom-shadow,0 0 #0000)"
+    defaults[`--sv-${part}-shadow`] = fallback
+    // An outer md thumb shadow must yield to a nested preset's sm or zero.
+    if (part === "slider-thumb") {
+      defaults["--sv-slider-thumb-preset-elevation"] =
+        shadow === "shadow-sm" ? "var(--sv-custom-shadow,var(--sv-shadow-sm))" : fallback
+    }
+    const templateShadow = part === "slider-thumb" ? "shadow-sm" : "shadow-xs"
+    tokens = tokens.filter(token => token !== templateShadow)
+  }
+  if (part === "slider-thumb") {
+    defaults["--sv-slider-thumb-border-width"] = tokens.includes("border") ? "1px" : "0px"
+    defaults["--sv-slider-thumb-border-style"] = tokens.includes("border-none") ? "none" : "solid"
+    defaults["--sv-slider-thumb-ring-width"] = tokens.includes("ring-1") ? "1px" : "0px"
+    tokens = tokens.filter(token => token !== "border").map(token => {
+      if (token === "border-none") return "[border-style:var(--sv-slider-thumb-border-style,solid)]"
+      if (token === "ring-1") return "ring-[length:var(--sv-slider-thumb-ring-width,0px)]"
+      return token
+    })
+  }
+  const classes = tokens.join(" ")
+  return part === "switch-thumb" || part === "slider-track" || part === "slider-thumb"
+    ? controlRounding(part, classes, defaults) : classes
 }
 
 function prefixed(classes: string) {
@@ -157,12 +230,27 @@ export async function buildPresetStyles(mode: "base" | "optional" = "optional"):
     '@custom-variant preset-default-size (&:is([data-size=default], :not([data-size])));',
     `@theme inline { ${scale} }`,
   ]
+  const { parts, defaultsByStyle } = await recipes(selected)
+  if (mode === "optional") {
+    // A nested legacy scope falls back to the utilities in the Vue templates.
+    const legacy: Record<string, string> = {}
+    for (const defaults of defaultsByStyle.values())
+      for (const name of Object.keys(defaults)) legacy[name] = "initial"
+    legacy["--sv-slider-thumb-preset-elevation"] = "var(--sv-shadow-sm)"
+    defaultsByStyle.set("new-york", legacy)
+  }
+  for (const [style, defaults] of defaultsByStyle) {
+    const scope = mode === "base" ? ":root,:host" : `[data-sv-style="${style}"]`
+    const declarations = Object.entries(defaults).map(([name, value]) => `${name}:${value};`)
+    lines.push(`${scope} { ${declarations.join("\n")} }`)
+  }
 
   // Clear New York defaults that the registry replaces, including the left
   // offset on menu indicators that the create presets position on the right.
   for (const [parts, reset] of [
     [["card", "alert-dialog-content", "dialog-content"], "border-0 rounded-none shadow-none"],
-    [["input", "native-select", "textarea", "button", "checkbox", "tabs-list", "tabs-trigger"], "rounded-none shadow-none"],
+    [["input", "native-select", "textarea", "button", "checkbox", "tabs-list"], "rounded-none shadow-none"],
+    [["tabs-trigger"], "rounded-none data-[state=inactive]:shadow-none"],
     [["context-menu-item-indicator", "dropdown-menu-item-indicator"], "left-auto"],
   ] as const) {
     for (const part of parts) lines.push(`${scoped(selected, presetSelector(part)!)} { @apply ${prefixed(reset)}; }`)
@@ -173,7 +261,7 @@ export async function buildPresetStyles(mode: "base" | "optional" = "optional"):
     lines.push(`${scoped(selected, outermost)} { font-family:var(--sv-font-sans); }`)
   }
 
-  for (const [part, variants] of await recipes(selected)) {
+  for (const [part, variants] of parts) {
     const selector = presetSelector(part)
     if (!selector) continue
     for (const [classes, names] of variants) {
@@ -239,8 +327,11 @@ export async function buildPresetStyles(mode: "base" | "optional" = "optional"):
       decl.value = decl.value.replace(/[\w-]+/g, token => frames.get(token) ?? token)
     if (!intrinsicRadii.has(decl) && customizableRadius(decl.prop, decl.value))
       decl.value = `var(--sv-custom-radius,${decl.value})`
-    if (decl.prop === "--sv-tw-shadow")
+    if (decl.prop === "--sv-tw-shadow") {
       decl.value = `var(--sv-custom-shadow,${decl.value})`
+      if (decl.parent?.type === "rule" && decl.parent.selector.includes('[data-slot="slider-thumb"]'))
+        decl.value = `var(--sv-slider-thumb-preset-elevation,${decl.value})`
+    }
   })
   return transform({
     filename: input,
