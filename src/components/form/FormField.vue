@@ -54,7 +54,8 @@ function edited(value: any) {
   <Field :ref="forwardRef" v-bind="{ ...$attrs, ...(modelValue !== undefined || initial !== undefined ? { modelValue: modelValue === undefined ? initial : modelValue } : {}) }"
     :as="hasLayout() ? undefined : as" :name="name" :rules="rules" @update:model-value="edited">
     <template v-if="hasLayout() || slots.default" #default="scope">
-      <FieldLayout v-if="hasLayout()" :control-id="controlId ?? (typeof $attrs.id === 'string' ? $attrs.id : undefined)" :errors="scope.errors">
+      <FieldLayout v-if="hasLayout()" :control-id="controlId ?? (typeof $attrs.id === 'string' ? $attrs.id : undefined)" :errors="scope.errors"
+        :required="$attrs.required === undefined ? undefined : $attrs.required === true || $attrs.required === ''">
         <template v-if="has('label')" #label>
           <slot name="label" v-bind="scope"><ContentOutlet :content="label" :scope="scope" /></slot>
         </template>

@@ -55,7 +55,7 @@ const Panes = ({ scope }: { scope: { modelValue?: TabsRootProps["modelValue"] } 
     data-sv-ui
     data-slot="tabs"
     v-bind="forwarded"
-    :class="cn('sv:flex sv:flex-col sv:gap-2 sv:data-[orientation=vertical]:flex-row sv:data-[orientation=vertical]:items-start', props.class)"
+    :class="cn('sv:flex sv:min-w-0 sv:flex-col sv:gap-2 sv:data-[orientation=vertical]:flex-row sv:data-[orientation=vertical]:items-start', props.class)"
   >
     <Panes :scope="state" />
   </TabsRoot>

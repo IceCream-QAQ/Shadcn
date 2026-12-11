@@ -20,7 +20,7 @@ defineOptions({
 const props = withDefaults(defineProps<DialogContentProps & { class?: HTMLAttributes["class"], showCloseButton?: boolean }>(), {
   showCloseButton: true,
 })
-const emits = defineEmits<DialogContentEmits>()
+const emits = defineEmits<DialogContentEmits & { partClosed: [part: "content" | "overlay"] }>()
 
 const delegatedProps = reactiveOmit(props, "class", "showCloseButton")
 
@@ -29,11 +29,12 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits)
 
 <template>
   <DialogPortal>
-    <DialogOverlay />
+    <DialogOverlay @after-leave="emits('partClosed', 'overlay')" />
     <DialogContent
       data-sv-ui
       data-slot="dialog-content"
       v-bind="{ ...$attrs, ...forwarded }"
+      @after-leave="emits('partClosed', 'content')"
       :class="
         cn(
           'sv:bg-background sv:data-[state=open]:animate-in sv:data-[state=closed]:animate-out sv:data-[state=closed]:fade-out-0 sv:data-[state=open]:fade-in-0 sv:data-[state=closed]:zoom-out-95 sv:data-[state=open]:zoom-in-95 sv:fixed sv:top-[50%] sv:left-[50%] sv:z-50 sv:grid sv:w-full sv:max-h-[calc(100dvh-2rem)] sv:max-w-[calc(100%-2rem)] sv:overflow-y-auto sv:translate-x-[-50%] sv:translate-y-[-50%] sv:gap-4 sv:rounded-lg sv:border sv:p-6 sv:shadow-lg sv:duration-200 sv:sm:max-w-lg',

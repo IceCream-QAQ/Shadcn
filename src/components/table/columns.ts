@@ -10,8 +10,10 @@ import TableBody from "./TableBody.vue"
 import TableCell from "./TableCell.vue"
 import TableRow from "./TableRow.vue"
 import TableEmpty from "./TableEmpty.vue"
+import OverflowCell from "./OverflowCell.vue"
+import { cellLayout, type TableColumnLayout } from "./layout.js"
 
-export interface TableColumnOptions<Row = Record<string, any>> {
+export interface TableColumnOptions<Row = Record<string, any>> extends TableColumnLayout {
   prop?: Extract<keyof Row, string>
   key?: string
   label?: DisplayAble
@@ -20,6 +22,7 @@ export interface TableColumnOptions<Row = Record<string, any>> {
   accessor?: (row: Row) => unknown
   renderCell?: RenderContent<TableCellScope<Row>>
   renderHeader?: RenderContent<TableHeaderScope<Row>>
+  renderOverflow?: RenderContent<TableCellScope<Row>>
 }
 export interface TableCellScope<Row> {
   row: Row
@@ -40,6 +43,8 @@ export interface TableDataProps<Row> {
   sort?: TableSort | null
   defaultSort?: TableSort | null
   empty?: RenderContent
+  stickyHeader?: boolean
+  maxHeight?: number | string
 }
 export interface TableSlots<Row> {
   default?: () => VNodeChild
@@ -48,6 +53,7 @@ export interface TableSlots<Row> {
   caption?: () => VNodeChild
   footer?: (scope: TableFooterScope<Row>) => VNodeChild
   empty?: () => VNodeChild
+  overflow?: (scope: TableCellScope<Row>) => VNodeChild
 }
 
 function declaredColumns<Row>(children: VNodeChild): TableColumnOptions<Row>[] {
@@ -56,14 +62,18 @@ function declaredColumns<Row>(children: VNodeChild): TableColumnOptions<Row>[] {
   if (children.type === Fragment) return declaredColumns<Row>(children.children as VNodeChild)
   if (children.type !== TableColumn) return []
   const props = children.props ?? {}
-  const slots = children.children as { default?: TableSlots<Row>["cell"]; header?: TableSlots<Row>["header"]; label?: TableSlots<Row>["header"]; cell?: TableSlots<Row>["cell"]; columns?: () => VNodeChild } | null
+  const slots = children.children as { default?: TableSlots<Row>["cell"]; header?: TableSlots<Row>["header"]; label?: TableSlots<Row>["header"]; cell?: TableSlots<Row>["cell"]; overflow?: TableSlots<Row>["overflow"]; columns?: () => VNodeChild } | null
   const cell = slots?.cell ?? slots?.default
   const header = slots?.header ?? slots?.label
+  const overflow = props.showOverflowTooltip ?? props["show-overflow-tooltip"]
   return [{
     ...props,
     key: props.key === undefined ? undefined : String(props.key),
     children: slots?.columns ? declaredColumns<Row>(slots.columns()) : props.children,
     sortable: props.sortable === "" || props.sortable,
+    minWidth: props.minWidth ?? props["min-width"],
+    showOverflowTooltip: overflow === "" || overflow,
+    renderOverflow: slots?.overflow ? (scope: TableCellScope<Row>) => slots.overflow!(scope) : props.renderOverflow ?? props["render-overflow"],
     renderCell: cell ? (scope: TableCellScope<Row>) => cell(scope) : props.renderCell ?? props["render-cell"],
     renderHeader: header ? (scope: TableHeaderScope<Row>) => header(scope) : props.renderHeader ?? props["render-header"],
   }]
@@ -76,17 +86,19 @@ function compare(a: unknown, b: unknown) {
   return typeof a === "number" && typeof b === "number" ? a - b : String(a ?? "").localeCompare(String(b ?? ""))
 }
 
-interface Header<Row> { column: TableColumnOptions<Row>; key: string; span: number; group: boolean }
+interface Header<Row> { column: TableColumnOptions<Row>; layout: TableColumnLayout; first: number; key: string; span: number; group: boolean }
 function columnLayout<Row>(columns: readonly TableColumnOptions<Row>[]) {
   const levels: Header<Row>[][] = []
   const leaves: Header<Row>[] = []
-  function visit(column: TableColumnOptions<Row>, depth: number, path: string) {
-    const cell = { column, key: column.key ?? column.prop ?? path, span: 1, group: !!column.children?.length }
+  function visit(column: TableColumnOptions<Row>, depth: number, path: string, parent?: TableColumnLayout) {
+    const layout = { width: column.width, minWidth: column.minWidth, align: column.align ?? parent?.align,
+      fixed: column.fixed ?? parent?.fixed, showOverflowTooltip: column.showOverflowTooltip ?? parent?.showOverflowTooltip }
+    const cell = { column, layout, first: leaves.length, key: column.key ?? column.prop ?? path, span: 1, group: !!column.children?.length }
     const level = levels[depth] ??= []
     level.push(cell)
     if (cell.group) {
       const start = leaves.length
-      column.children!.forEach((child, index) => visit(child, depth + 1, path + "." + index))
+      column.children!.forEach((child, index) => visit(child, depth + 1, path + "." + index, layout))
       cell.span = leaves.length - start
     } else leaves.push(cell)
   }
@@ -97,13 +109,14 @@ function columnLayout<Row>(columns: readonly TableColumnOptions<Row>[]) {
 // Collect declarations during render, including v-if and v-for fragments. Order is identical in SSR and in the browser.
 export function tableSections<Row>(props: TableDataProps<Row>, slots: TableSlots<Row>, sort: TableSort | null, setSort: (next: TableSort | null) => void, declarations: VNodeChild): VNode[] {
   const { levels, leaves } = columnLayout([...props.columns ?? [], ...declaredColumns<Row>(declarations)])
+  const layouts = leaves.map(leaf => leaf.layout)
   let rows = props.data ?? []
   const orderBy = leaves.find(({ column, key }) => column.sortable && key === sort?.key)?.column
   if (orderBy && sort) {
     const direction = sort.order === "asc" ? 1 : -1
     rows = [...rows].sort((a, b) => direction * compare(cellValue(orderBy, a), cellValue(orderBy, b)))
   }
-  function header({ column, key, span, group }: Header<Row>, depth: number) {
+  function header({ column, layout, first, key, span, group }: Header<Row>, depth: number) {
     const sortable = !group && column.sortable
     const order = sort?.key === key ? sort.order : undefined
     const scope = { column }
@@ -112,19 +125,23 @@ export function tableSections<Row>(props: TableDataProps<Row>, slots: TableSlots
     const toggle = () => setSort(order === "desc" ? null : { key, order: order === "asc" ? "desc" : "asc" })
     return h(TableHead, {
       key, scope: group ? "colgroup" : "col", colspan: group ? span : undefined,
+      ...cellLayout(layout, layouts, first, span, !group),
       rowspan: !group && depth + 1 < levels.length ? levels.length - depth : undefined,
       "aria-sort": sortable ? (order === "asc" ? "ascending" : order === "desc" ? "descending" : "none") : undefined,
     }, () => sortable ? h("button", { type: "button", onClick: toggle }, [content, h("span", { "aria-hidden": true }, order === "asc" ? " ↑" : order === "desc" ? " ↓" : " ↕")]) : content)
   }
   function rowView(row: Row, rowIndex: number) {
     const key = typeof props.rowKey === "function" ? props.rowKey(row) : props.rowKey ? row[props.rowKey] as PropertyKey : rowIndex
-    return h(TableRow, { key }, () => leaves.map(({ column, key }) => {
+    return h(TableRow, { key }, () => leaves.map(({ column, layout, first, key }) => {
       const value = cellValue(column, row)
       const scope = { row, rowIndex, column, value }
       const span = props.cellSpan?.(scope)
       if (span?.rowspan === 0 || span?.colspan === 0) return null
-      return h(TableCell, { key, ...span }, () => column.renderCell != null
-        ? renderContent(column.renderCell, scope) : slots.cell?.(scope) ?? String(value ?? ""))
+      const content = () => column.renderCell != null ? renderContent(column.renderCell, scope) : slots.cell?.(scope) ?? String(value ?? "")
+      const overflow = column.renderOverflow != null ? () => renderContent(column.renderOverflow, scope)
+        : slots.overflow ? () => slots.overflow!(scope) : undefined
+      return h(TableCell, { key, ...span, ...cellLayout(layout, layouts, first, span?.colspan) }, () =>
+        layout.showOverflowTooltip ? h(OverflowCell, null, { default: content, overflow }) : content())
     }))
   }
   return [

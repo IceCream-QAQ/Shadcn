@@ -9,6 +9,9 @@ import { chromium } from "playwright-core"
 import postcss from "postcss"
 import manifest from "../package.json"
 import { testInteractions } from "./test-interactions"
+import { checkMediaControls } from "./test-media-components"
+import { checkCoreCapabilities } from "./test-core-capabilities"
+import { checkRemainingApi } from "./test-remaining-api"
 import { checkPresetRendering } from "./test-preset-rendering"
 
 const consumer = await mkdtemp(join(tmpdir(), "shadcn-vue-consumer-"))
@@ -41,6 +44,9 @@ async function installConsumer() {
   await copyFile("tests/fixtures/SelectOptions.vue", join(consumer, "SelectOptions.vue"))
   await copyFile("tests/fixtures/CollectionLayouts.vue", join(consumer, "CollectionLayouts.vue"))
   await copyFile("tests/fixtures/CompactComponents.vue", join(consumer, "CompactComponents.vue"))
+  await copyFile("tests/fixtures/MediaControls.vue", join(consumer, "MediaControls.vue"))
+  await copyFile("tests/fixtures/CoreCapabilities.vue", join(consumer, "CoreCapabilities.vue"))
+  await copyFile("tests/fixtures/RemainingApi.vue", join(consumer, "RemainingApi.vue"))
   await copyFile("tests/fixtures/downloaded-theme.json", join(consumer, "saved-theme.json"))
   await writeFile(join(consumer, "optional-theme.ts"), [
     'import "@icecreamqaq/shadcn/themes.css"',
@@ -60,6 +66,18 @@ async function installConsumer() {
     'if (location.search === "?interactions") {',
     '  const section = document.body.appendChild(document.createElement("section"))',
     '  void import("./InteractionModes.vue").then(({ default: Demo }) => createApp(Demo).use(ShadcnVue).mount(section))',
+    '}',
+    'if (location.search === "?media-controls") {',
+    '  const section = document.body.appendChild(document.createElement("section"))',
+    '  void import("./MediaControls.vue").then(({ default: Demo }) => createApp(Demo).mount(section))',
+    '}',
+    'if (location.search === "?core-capabilities") {',
+    '  const section = document.body.appendChild(document.createElement("section"))',
+    '  void import("./CoreCapabilities.vue").then(({ default: Demo }) => createApp(Demo).mount(section))',
+    '}',
+    'if (location.search === "?remaining-api") {',
+    '  const section = document.body.appendChild(document.createElement("section"))',
+    '  void import("./RemainingApi.vue").then(({ default: Demo }) => createApp(Demo).mount(section))',
     '}',
   ].join("\n"))
   await writeFile(join(consumer, "contract.test.ts"), [
@@ -264,6 +282,12 @@ async function testBrowser() {
       assert.equal(await dialog.evaluate(el => getComputedStyle(el).borderTopLeftRadius), "17px")
       assert.deepEqual(errors, [])
       await testInteractions(page, server.url.href)
+      await page.goto(server.url.href + "?media-controls")
+      await checkMediaControls(page)
+      await page.goto(server.url.href + "?core-capabilities")
+      await checkCoreCapabilities(page)
+      await page.goto(server.url.href + "?remaining-api")
+      await checkRemainingApi(page)
       await checkPresetRendering(page, server.url.href)
       assert.deepEqual(errors, [])
     } finally {

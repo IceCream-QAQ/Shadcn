@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import type { SelectContentEmits, SelectContentProps, SelectRootEmits, SelectRootProps } from "reka-ui"
 import { reactiveOmit } from "@vueuse/core"
-import { SelectRoot, useForwardProps } from "reka-ui"
-import { Fragment, h, type EmitsToProps, type FunctionalComponent, type HTMLAttributes, type VNode, type VNodeChild } from "vue"
+import { SelectRoot, Slot, VisuallyHidden, useForwardProps } from "reka-ui"
+import { Fragment, h, nextTick, useTemplateRef, type EmitsToProps, type FunctionalComponent, type HTMLAttributes, type VNode, type VNodeChild } from "vue"
+import ClearButton from "../input/ClearButton.vue"
 import { useControllableState } from "../../lib/controllable.js"
 import { ContentOutlet, renderContent, type RenderContent } from "../../lib/render-content.js"
 import { labelSlotKey, type Entry, type OptionEntry } from "./declarations.js"
@@ -30,8 +31,11 @@ const props = withDefaults(defineProps<SelectRootProps<any> & {
   size?: "sm" | "default"
   renderOption?: RenderContent<OptionScope>
   renderValue?: RenderContent<{ modelValue: any }>
-}>(), { open: undefined })
-const emit = defineEmits<SelectRootEmits<any>>()
+  clearable?: boolean
+  clearLabel?: string
+  clearValue?: string | number | symbol | null
+}>(), { open: undefined, clearValue: null })
+const emit = defineEmits<SelectRootEmits<any> & { "before-clear": [event: MouseEvent]; clear: [event: MouseEvent] }>()
 const slots = defineSlots<{
   default?(scope: Scope): VNode[]
   options?(): VNode[]
@@ -40,10 +44,19 @@ const slots = defineSlots<{
   value?(scope: { modelValue: any }): VNode[]
 }>()
 const forwarded = useForwardProps(reactiveOmit(props, "options", "contentProps", "ariaLabel", "placeholder", "size", "by",
-  "modelValue", "defaultValue", "open", "defaultOpen", "renderOption", "renderValue"))
+  "modelValue", "defaultValue", "open", "defaultOpen", "renderOption", "renderValue", "clearable", "clearLabel", "clearValue"))
 const open = useControllableState(() => props.open, () => props.defaultOpen ?? false, value => emit("update:open", value))
 const { publicValue, boxedValue, entriesFrom, Layout, equalBoxes, updateModel, renderLabel, SelectedLabels } =
-  useOptionCollection(props, value => emit("update:modelValue", value), "s-select")
+  useOptionCollection(props, value => emit("update:modelValue", value), "s-select", value => !!props.clearable && Object.is(value, props.clearValue))
+const trigger = useTemplateRef<InstanceType<typeof SelectTrigger>>("trigger")
+function clear(event: MouseEvent) {
+  if (props.disabled) return
+  emit("before-clear", event)
+  if (event.defaultPrevented) return
+  updateModel(props.multiple ? [] : props.clearValue)
+  emit("clear", event)
+  nextTick(() => trigger.value?.$el?.focus({ preventScroll: true }))
+}
 
 function contentPosition(entries: readonly Entry[]) {
   if (props.contentProps?.position !== "item-aligned") return "popper"
@@ -94,17 +107,26 @@ const Items: FunctionalComponent<{ entries: readonly Entry[] }> = ({ entries }) 
     <SelectRoot data-sv-ui data-slot="select" v-bind="forwarded" :open="open" :by="equalBoxes"
       :model-value="!multiple && !selected.length ? null : boxedValue"
       @update:open="open = $event" @update:model-value="updateModel($event, flat)">
-      <SelectTrigger v-bind="$attrs" :aria-label="ariaLabel" :size="size" @keydown.down.up="focusOpenList">
-        <SelectValue :placeholder="placeholder">
-          <slot name="value" :model-value="publicValue">
-            <ContentOutlet v-if="renderValue != null" :content="renderValue" :scope="{ modelValue: publicValue }" />
-            <SelectedLabels v-else :selected="selected" />
-          </slot>
-        </SelectValue>
-      </SelectTrigger>
+      <component :is="clearable ? 'div' : Slot" v-bind="clearable ? { 'data-sv-ui': '', 'data-slot': 'select-control', class: 'sv:inline-flex sv:min-w-0 sv:items-center sv:gap-1' } : {}">
+        <SelectTrigger ref="trigger" v-bind="$attrs" :aria-label="ariaLabel" :size="size" @keydown.down.up="focusOpenList">
+          <SelectValue :placeholder="placeholder">
+            <slot name="value" :model-value="publicValue">
+              <ContentOutlet v-if="renderValue != null" :content="renderValue" :scope="{ modelValue: publicValue }" />
+              <SelectedLabels v-else :selected="selected" />
+            </slot>
+          </SelectValue>
+        </SelectTrigger>
+        <ClearButton v-if="clearable && (Array.isArray(boxedValue) ? boxedValue.length : boxedValue != null)" data-slot="select-clear"
+          :label="clearLabel ?? 'Clear selection'" :disabled="disabled" @click="clear" />
+      </component>
       <SelectContent v-bind="contentProps" :open="!!open" :position="contentPosition(entries)">
         <Items :entries="entries" />
       </SelectContent>
+      <!-- Reka provides the form select for named fields. An unnamed field still participates in validation. -->
+      <VisuallyHidden v-if="required && !name" as-child feature="fully-hidden">
+        <input required tabindex="-1" aria-hidden="true" :value="selected.length ? 'selected' : ''" :disabled="disabled"
+          :form="typeof $attrs.form === 'string' ? $attrs.form : undefined" @invalid.prevent="trigger?.$el?.focus()" />
+      </VisuallyHidden>
     </SelectRoot>
   </Layout>
 </template>

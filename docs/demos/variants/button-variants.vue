@@ -3,8 +3,9 @@
     <label>尺寸
       <select v-model="size"><option value="sm">小</option><option value="default">标准</option><option value="lg">大</option></select>
     </label>
+    <label><input v-model="loading" type="checkbox" />加载中</label>
     <div class="buttons">
-      <s-button v-for="variant in variants" :key="variant" :variant="variant" :size="size" type="button">{{ variant }}</s-button>
+      <s-button v-for="variant in variants" :key="variant" :variant="variant" :size="size" :loading="loading" type="button">{{ variant }}</s-button>
     </div>
   </div>
 </template>
@@ -14,6 +15,7 @@ import { ref } from 'vue'
 import { SButton } from '@icecreamqaq/shadcn/button'
 
 const size = ref<'sm' | 'default' | 'lg'>('default')
+const loading = ref(false)
 const variants = ['default', 'secondary', 'outline', 'destructive', 'ghost', 'link'] as const
 </script>
 

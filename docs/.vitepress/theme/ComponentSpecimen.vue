@@ -102,6 +102,12 @@
     <template v-else-if="slug === 'spinner'"><loader-circle class="mini-spinner" /></template>
     <template v-else-if="slug === 'typography'"><strong class="type-sample">Aa</strong><span class="type-lines"><i class="line" /><i class="line short" /></span></template>
     <template v-else-if="slug === 'attachment'"><div class="mini-surface mini-attachment"><paperclip /><span>design.pdf</span></div></template>
+    <template v-else-if="slug === 'upload'"><div class="mini-surface mini-attachment"><upload-icon /><span>选择文件</span></div></template>
+    <template v-else-if="slug === 'image-viewer'"><chevron-left /><img :src="withBase('/examples/range-calendar.png')" width="82" height="76" alt="" /><chevron-right /></template>
+    <template v-else-if="slug === 'tour'"><div class="mini-column mini-pop"><span class="pop-label">选择产品 · 1 / 2</span><span class="pop-anchor" /></div></template>
+    <template v-else-if="slug === 'watermark'">
+      <s-watermark text="评审稿" :tile-width="66" :tile-height="32"><div class="mini-surface text-area"><i class="line long" /><i class="line short" /></div></s-watermark>
+    </template>
     <template v-else-if="['bubble', 'message', 'message-scroller'].includes(slug)"><div class="mini-chat"><i v-if="slug !== 'bubble'" /><span><i class="line" /></span><b v-if="slug === 'message-scroller'"><i class="line" /></b></div></template>
     <template v-else-if="slug === 'code-block'"><div class="mini-code"><span>&lt;template&gt;</span><b>&lt;s-button /&gt;</b><span>&lt;/template&gt;</span></div></template>
     <template v-else-if="slug === 'marker'"><div class="mini-marker"><i />今天<i /></div></template>
@@ -110,7 +116,7 @@
 </template>
 
 <script setup lang="ts">
-import { Bold, CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, CircleCheck, Command as CommandIcon, Files, FileText, House, Inbox, Info, Italic, LoaderCircle, Minus, MousePointer2, PanelsTopLeft, Paperclip, Plus, Search as SearchIcon, Settings2, Underline, X as XIcon } from '@lucide/vue'
+import { Bold, CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, CircleCheck, Command as CommandIcon, Files, FileText, House, Inbox, Info, Italic, LoaderCircle, Minus, MousePointer2, PanelsTopLeft, Paperclip, Plus, Search as SearchIcon, Settings2, Underline, Upload as UploadIcon, X as XIcon } from '@lucide/vue'
 import { SBadge } from '@icecreamqaq/shadcn/badge'
 import { SButton } from '@icecreamqaq/shadcn/button'
 import { SButtonGroup } from '@icecreamqaq/shadcn/button-group'
@@ -119,6 +125,8 @@ import { SKbd } from '@icecreamqaq/shadcn/kbd'
 import { SProgress } from '@icecreamqaq/shadcn/progress'
 import { SSwitch } from '@icecreamqaq/shadcn/switch'
 import { SToggle } from '@icecreamqaq/shadcn/toggle'
+import { SWatermark } from '@icecreamqaq/shadcn/watermark'
+import { withBase } from 'vitepress'
 defineProps<{ slug: string }>()
 </script>
 

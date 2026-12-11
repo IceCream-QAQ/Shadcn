@@ -1,4 +1,10 @@
 @theme inline {
+  --color-success: var(--sv-success);
+  --color-warning: var(--sv-warning);
+  --color-info: var(--sv-info);
+  --color-success-foreground: var(--sv-success-foreground);
+  --color-warning-foreground: var(--sv-warning-foreground);
+  --color-info-foreground: var(--sv-info-foreground);
   --color-background: var(--sv-background);
   --color-foreground: var(--sv-foreground);
   --color-card: var(--sv-card);

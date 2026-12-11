@@ -1,5 +1,5 @@
 <template>
-  <s-dialog v-model:open="open" title="重命名项目" description="新名称会显示在团队的项目列表中。">
+  <s-dialog v-model:open="open" title="重命名项目" description="新名称会显示在团队的项目列表中。" :width="480" :dismiss-on-outside="false" @closed="draft = ''">
     <template #trigger><s-button variant="outline" @click="draft = name">重命名 · {{ name }}</s-button></template>
     <form :id="inputId + '-form'" class="sv:grid sv:gap-4" @submit.prevent="save">
       <s-label :for="inputId">项目名称</s-label>

@@ -25,8 +25,14 @@ export interface ThemeStyle {
 // Our standalone palette choices use its default Neutral base for missing tokens.
 export const themePalettes: ThemePalette[] = paletteDefinitions.map(({ overrides, ...metadata }) => ({
   ...metadata,
-  light: { ...neutralColors.light, ...overrides.light },
-  dark: { ...neutralColors.dark, ...overrides.dark },
+  light: {
+    success: "#18744a", "success-foreground": "#ffffff", warning: "#925700", "warning-foreground": "#ffffff",
+    info: "#2161a5", "info-foreground": "#ffffff", ...neutralColors.light, ...overrides.light,
+  },
+  dark: {
+    success: "#6bd59a", "success-foreground": "#10241a", warning: "#edbd61", "warning-foreground": "#302108",
+    info: "#85bbfa", "info-foreground": "#102338", ...neutralColors.dark, ...overrides.dark,
+  },
 }))
 
 const systemSans = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"'

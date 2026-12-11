@@ -9,6 +9,35 @@
 
 @source "../components";
 
+[data-sv-ui][data-slot="field"][data-label-column] > [data-slot="field-label"] {
+  width: 100%;
+  min-width: 0;
+  display: block;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+[data-sv-ui][data-slot="field-required"] { margin-inline-end: 0.25em; }
+[data-slot="field-set"] [data-sv-ui][data-slot="field"][data-label-column="horizontal"] {
+  display: grid;
+  grid-template-columns: var(--sv-field-label-width) minmax(0, 1fr);
+  column-gap: var(--sv-field-column-gap, calc(var(--sv-spacing) * 3));
+}
+[data-sv-ui][data-label-column="horizontal"] > [data-slot="field-content"] { grid-column: 2; min-width: 0; }
+[data-sv-ui][data-slot="field-actions"][data-label-column="horizontal"] {
+  padding-inline-start: calc(var(--sv-field-label-width) + var(--sv-field-column-gap, var(--sv-spacing) * 3));
+}
+@container sv-field-group (min-width: 28rem) {
+  [data-slot="field-set"] [data-sv-ui][data-slot="field"][data-label-column="responsive"] {
+    display: grid;
+    grid-template-columns: var(--sv-field-label-width) minmax(0, 1fr);
+    column-gap: var(--sv-field-column-gap, calc(var(--sv-spacing) * 3));
+  }
+  [data-sv-ui][data-label-column="responsive"] > [data-slot="field-content"] { grid-column: 2; min-width: 0; }
+  [data-sv-ui][data-slot="field-actions"][data-label-column="responsive"] {
+    padding-inline-start: calc(var(--sv-field-label-width) + var(--sv-field-column-gap, var(--sv-spacing) * 3));
+  }
+}
+
 @property --sv-popup-border-width {
   syntax: "<length>";
   inherits: false;

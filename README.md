@@ -2,7 +2,7 @@
 
 [![npm 版本](https://img.shields.io/npm/v/@icecreamqaq/shadcn?label=npm)](https://www.npmjs.com/package/@icecreamqaq/shadcn) [![构建与测试](https://github.com/IceCream-QAQ/Shadcn/actions/workflows/publish.yml/badge.svg?branch=master)](https://github.com/IceCream-QAQ/Shadcn/actions/workflows/publish.yml) [![Apache 2.0 许可证](https://img.shields.io/badge/license-Apache--2.0-555)](./LICENSE)
 
-基于 shadcn-vue 的 **Vue 3 组件库**，默认采用 Nova 风格。73 组组件覆盖表单、数据表格、导航和消息界面，支持按需导入。npm 包自带 TypeScript 声明和使用 `sv:` 命名空间的预编译样式。
+基于 shadcn-vue 的 **Vue 3 组件库**，默认采用 Nova 风格。77 组组件覆盖表单、数据表格、导航和消息界面，支持按需导入。npm 包自带 TypeScript 声明和使用 `sv:` 命名空间的预编译样式。
 
 **[浏览组件](https://shadcn.icecreamqaq.com/components/)** · [快速开始](https://shadcn.icecreamqaq.com/guide/getting-started.html) · [主题与配色](https://shadcn.icecreamqaq.com/guide/theming.html)
 

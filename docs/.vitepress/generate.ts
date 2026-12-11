@@ -30,6 +30,11 @@ function signatureTable(kind: string, title: string, members: PublicApi["compone
 
 interface Example { title: string; source: string; generated: string; id?: string }
 const extraExamples: Record<string, Example | Example[]> = {
+  popover: { title: "在操作按钮旁确认", source: "demos/variants/popconfirm", generated: "variants/popconfirm" },
+  spinner: { title: "区域加载遮罩", source: "demos/variants/loading-mask", generated: "variants/loading-mask" },
+  "date-picker": { title: "筛选日期区间", source: "demos/variants/date-range-filter", generated: "variants/date-range-filter" },
+  "alert-dialog": { title: "在普通函数中等待用户选择", source: "demos/variants/await-dialog", generated: "variants/await-dialog" },
+  switch: { title: "等待确认后切换", source: "demos/variants/async-switch", generated: "variants/async-switch" },
   "radio-group": [
     { title: "按钮单选 · options", source: "demos/variants/radio-buttons-options", generated: "variants/radio-buttons-options", id: "button-options" },
     { title: "按钮单选 · 子组件", source: "demos/variants/radio-buttons-children", generated: "variants/radio-buttons-children", id: "button-children" },

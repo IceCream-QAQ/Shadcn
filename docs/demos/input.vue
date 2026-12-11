@@ -1,7 +1,7 @@
 <template>
   <div class="sv:grid sv:gap-2">
     <s-label :for="id">工作邮箱</s-label>
-    <s-input :id="id" v-model="email" type="email" autocomplete="email" placeholder="name@example.com" />
+    <s-input :id="id" v-model="email" type="email" autocomplete="email" placeholder="name@example.com" clearable clear-label="清除邮箱" />
   </div>
 </template>
 

@@ -1,12 +1,25 @@
 import type { ComponentDoc } from "./types"
 
 const textAddons: ComponentDoc["api"] = [
+  ["clearable / @clear", "boolean / MouseEvent", "清空按钮与自定义后缀并用。先请求更新为空字符串，再触发 clear 通知筛选列表。可在 before-clear 中用 preventDefault() 拦截。只读和禁用时隐藏清空按钮。"],
+  ["showCount / #count", "boolean / { count, max, value, updateValue }", "按原生 maxlength 的 UTF-16 长度计数。单行显示在尾部，多行显示在底部，作用域插槽可定制读数。"],
   ["prefix / suffix / top / bottom", "DisplayAble", "在编辑区的左、右、上、下放文字、组件或 VNode，也接受函数和 Promise。"],
   ["#prefix / #suffix / #top / #bottom", "{ value, updateValue }", "同名插槽优先。点击附加文字可聚焦编辑区，插槽里的按钮可独立操作。"],
   ["#control", "{ controlProps, value, updateValue }", "替换编辑器。将 controlProps 传给支持 v-model 的组件，或用 value 和 updateValue 自行绑定值。"],
 ]
 
 export default {
+  upload: {
+    exportName: "SUpload", label: "文件上传",
+    description: "选择文件并交给调用方上传。支持限制数量、取消在途请求、失败重试和移除已上传文件。",
+    api: [
+      ["request", "UploadRequest<T>", "传入异步函数，接收 File 和带 AbortSignal 的上下文，返回含 id、name 的资源记录。取消或卸载后组件会忽略迟到的结果。"],
+      ["modelValue / defaultValue", "readonly T[]", "模型只包含上传成功的资源。name 使原生表单逐个提交资源 id，readonly 保留提交值，disabled 跳过提交。"],
+      ["multiple / accept / limit", "boolean / string / number", "允许一次选择多个文件，按 MIME 或扩展名筛选，并限制累计数量。@reject 返回被拒绝的文件和原因。"],
+      ["@pending-change / #trigger", "boolean / { pending }", "可根据上传中状态禁用外部提交操作。触发器插槽提供选择器的标签内容，实际焦点和事件属于原生文件输入。"],
+      ["@error / @success", "(error, file) / (result, file)", "请求失败后可以重试或重新选择同一文件。成功后按选择顺序更新模型。"],
+    ],
+  },
   button: {
     exportName: "SButton", label: "按钮",
     description: "用于保存、提交、取消等即时操作。通过外观与尺寸区分同一页面上的主要和次要操作。",
@@ -15,6 +28,7 @@ export default {
       ["SButton.size", 'ButtonVariants["size"]', "Nova 默认按钮高 2rem。文字按钮还提供 xs、sm、lg，图标按钮提供 icon 及三个对应尺寸。"],
       ["SButton.asChild", "boolean", "将行为与样式交给唯一的子元素，适合让链接保留其原生导航语义。"],
       ["SButton.disabled", "boolean", "使用默认 button 元素时，禁用鼠标和键盘激活。"],
+      ["SButton.loading", "boolean", "显示加载指示并阻止重复操作。按钮保留可访问名称，加载结束后恢复调用方的图标和禁用状态。也支持 as-child 链接。"],
     ],
     note: "在表单内显式设置 type，使用 submit 提交表单，使用 button 执行局部操作。",
   },
@@ -58,6 +72,8 @@ export default {
     exportName: "SField", label: "表单字段",
     description: "将标签、控件、说明和错误提示排为一个字段，适合自己维护输入值与校验逻辑。",
     api: [
+      ["SFieldSet.labelWidth / orientation / #actions", "number | string / FieldVariants / 插槽", "为组内字段设置统一标签宽度，数值单位为像素。默认按容器宽度响应，在窄屏把标签放到控件上方，操作行与控件对齐。"],
+      ["SField.required", "boolean", "显示必填标记并将 required 交给控件。自定义编辑器可从 #control 的 controlProps 接收相同属性。"],
       ["SField.label / description / error", "内容属性或同名插槽", "默认插槽放一个控件。组件会关联标签、说明与错误信息，可用 control-id 指定控件 ID。"],
       ["SField.orientation", '"vertical" | "horizontal" | "responsive"', "默认纵向排列。responsive 会根据 外层 FieldSet 的宽度切换布局。"],
       ["SField.data-invalid", "boolean", "标记字段的错误状态，控件可同时设置 aria-invalid。"],
@@ -128,6 +144,7 @@ export default {
     exportName: "SNumberField", label: "数值输入框",
     description: "通过直接输入、键盘方向键或加减按钮调整数值，适合数量、步长和限额设置。",
     api: [
+      ["formatOptions / unit / #unit", "Intl.NumberFormatOptions / DisplayAble / 插槽", "数字本身带单位时可用 { style: 'unit', unit: 'second', unitDisplay: 'short' }。要让单位在空值时也可见，传 unit 或同名插槽，模型和提交值仍为数字。"],
       ["SNumberField.#decrement / #increment", "slot", "默认生成输入框与加减按钮。插槽可更换按钮图标，input-props 可设置输入框的可访问名称。"],
       ["SNumberField.v-model", "number | null | undefined", "正常输入为数值，清空控件时会发出 undefined。"],
       ["SNumberField.min / max", "number", "限定两个端点，加减按钮到达相应边界时会禁用。"],
@@ -179,6 +196,7 @@ export default {
     exportName: "SSelect", label: "下拉选择框",
     description: "在自定义下拉列表中选择一个选项，收起后由触发器显示当前值。",
     api: [
+      ["clearable / clearValue / @clear", "boolean / 空值 / MouseEvent", "单选默认清为 null，多选清为新数组。数字 0 和空字符串仍可选，需要选择 null 时可另设 clearValue。before-clear 可拦截操作，clear 在模型更新请求之后触发。"],
       ['SSelect.options', 'readonly SelectEntry[]', '传入选项和分组数组。模板写法支持直接声明 s-option、s-option-group，组内只放 s-option。'],
       ['SSelect.renderOption / #option', '{ option, label }', '自定义选项内容。option 是原始选项，label 是已取得的字符串、组件、VNode 或 VNode 数组。'],
       ['SSelect.#group-label', '{ group, label }', '统一定制分组标题。在 options 数据写法中也可读取分组配置和已解析的标签。'],
@@ -210,6 +228,7 @@ export default {
     exportName: "SSwitch", label: "开关",
     description: "立即启用或关闭一项设置，适合自动保存、提醒和可见性等二元选择。",
     api: [
+      ["beforeChange / @change-error", "(next, current) => boolean | void | Promise<boolean | void>", "等待检查时保留选中状态和表单值。返回 false 或抛出异常会保留原值，异常通过 change-error 交给调用方。标签与 thumb 插槽可读取 pending。"],
       ["label", "DisplayAble", "开关右侧显示可点击的标签。支持字符串、Vue 组件、VNode、VNode 数组及其函数或 Promise 形式。"],
       ["#label / 默认插槽", "{ checked, modelValue }", "自定义标签时优先使用 #label，其次是默认插槽，最后使用 label 属性。点击标签与点击开关具有相同效果。"],
       ["leftLabel", "DisplayAble | null", "在模板中使用 left-label 设置左侧标签。默认省略，传 null 也不占位。左右标签可分别设置，点击任一标签都能切换开关。"],
@@ -236,6 +255,7 @@ export default {
     exportName: "STextarea", label: "多行输入框",
     description: "编辑多行备注、摘要和说明，可在同一边框中放入工具栏和字数统计。原生属性和事件直接绑定到 textarea。",
     api: [
+      ["autosize", "boolean | { minRows?, maxRows? }", "原生编辑器随文本换行增长，达到 maxRows 后在框内滚动。可设置 { minRows: 6, maxRows: 14 }。自定义 #control 时由自定义编辑器管理高度。"],
       ["STextarea.v-model", "string | number", "绑定当前值，输入时触发 update:modelValue。"],
       ["STextarea.defaultValue", "string | number", "提供初始内容。"],
       ["STextarea.rows", "number", "传递给原生 textarea，设置期望的文本行数。"],
@@ -296,6 +316,8 @@ export default {
     exportName: "SDatePicker", label: "日期选择器",
     description: "从按钮打开日历，选择完成后关闭弹层，并按指定地区格式显示日期。",
     api: [
+      ["SDateRangePicker.modelValue / defaultValue", "DatePickerRange | null", "区间含 start 和 end 两个 DateValue。只选起点时保留草稿，选完两端后更新模型。清空返回 null。弹层可独立绑定 v-model:open。"],
+      ["SDateRangePicker.shortcuts / clearable", "readonly DateRangeShortcut[] / boolean", "默认快捷项包含今天在内的近 7、30、90 天。可传空数组隐藏快捷项，或为每项提供 label 与区间值、取值函数。min-value 和 max-value 同时约束手选与快捷项。"],
       ["SDatePicker.v-model", "DateValue | undefined", "绑定单个日期。按钮默认显示本地化的长日期。"],
       ["SDatePicker.v-model:open", "boolean", "控制弹层显隐，默认关闭。"],
       ["SDatePicker.locale / placeholder", "string", "默认地区为 en-US，空值文案为 Pick a date，可以分别覆盖。"],

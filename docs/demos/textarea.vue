@@ -1,8 +1,7 @@
 <template>
   <div class="summary sv:grid sv:gap-2">
     <s-label :for="id">更新摘要</s-label>
-    <s-textarea :id="id" v-model="summary" :maxlength="120" :rows="3" placeholder="记录这次改动…" />
-    <output>{{ summary.length }} / 120</output>
+    <s-textarea :id="id" v-model="summary" :maxlength="120" :autosize="{ minRows: 6, maxRows: 14 }" show-count placeholder="记录这次改动…" />
   </div>
 </template>
 

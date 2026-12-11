@@ -1,6 +1,25 @@
 import type { ComponentDoc } from './types'
 
 export default {
+  watermark: {
+    exportName: 'SWatermark', label: '文字水印',
+    description: '在内容上重复显示身份或文档标记。用户可以继续点击链接、操作表单和滚动页面。',
+    api: [
+      ['text / visible', 'string / boolean', '传入水印文字，用 visible 控制水印层。默认插槽中的内容始终可以操作。'],
+      ['fullscreen', 'boolean', '覆盖浏览器视口。默认覆盖组件包裹的区域。'],
+      ['tileWidth / tileHeight / rotate', 'number', '设置每个重复单元的宽、高与文字旋转角度。'],
+    ],
+  },
+  'image-viewer': {
+    exportName: 'SImageViewer', label: '多图查看器',
+    description: '点击缩略图查看原图。可以切图、缩放、拖动、旋转和复位，编辑模式提供移除操作。',
+    api: [
+      ['images / defaultImages', 'readonly ViewerImage[]', '支持 URL 或带 src、alt 和可选 key 的对象。使用 v-model:images 接收编辑结果，或用 default-images 初始化内部列表。'],
+      ['open / index', 'boolean / number', '开关与从零开始的图片索引分别支持 v-model 和 default-open、default-index。左右方向键切图，Escape 关闭。'],
+      ['editable / @remove', 'boolean / (event, image, index)', '默认只读。启用 editable 后可移除当前图，监听器可以用 event.preventDefault() 保留图片。'],
+      ['#thumbnail', '{ image, index }', '设置缩略图按钮内的内容，按钮负责打开对应图片。'],
+    ],
+  },
   chart: {
     exportName: 'SChartContainer', label: '图表',
     description: '为图表系列提供颜色、图例和提示信息。示例把一组工作日访问量绘制成柱状图。',
@@ -17,6 +36,7 @@ export default {
     exportName: 'SProgress', label: '进度条',
     description: '用横向填充条显示可量化任务的完成比例，例如文件上传或内容校对。',
     api: [
+      ["showText / #text / status", "boolean / 作用域插槽 / 状态", "同排显示由 modelValue 和 max 推导的百分比，不确定进度显示破折号。#text 接收与自定义轨道相同的数值。status 支持 success、warning、info 和 destructive，exception 也使用错误色。"],
       ['SProgress.modelValue', 'number | null', '传入已完成的数量，默认值为 0。null 表示进度尚未确定。'],
       ['SProgress.max', 'number', '任务总量，默认值为 100。填充比例为已完成数量除以总量。'],
       ['SProgress.asChild / #default', 'boolean / 作用域插槽', '开启后可用插槽提供单个轨道元素，保留进度填充与无障碍属性。插槽可读取 modelValue、max 和 percentage；没有自定义元素时使用内置轨道。'],
@@ -28,6 +48,9 @@ export default {
     exportName: 'STable', label: '表格',
     description: '以原生表格结构展示记录。宽表格可以在组件的外层容器中横向滚动。',
     api: [
+      ["列的 width / minWidth / align / fixed", "TableColumnLayout", "宽度支持像素数或 CSS 长度，表头与单元格共用对齐方式。fixed 支持 left、right、start、end，多列固定时按实际列宽计算偏移。"],
+      ["showOverflowTooltip / #overflow", "boolean / { row, column, value, rowIndex }", "只在内容被截断时提供悬停和键盘提示。默认读取单元格的实际文本，可在列或根组件传 #overflow 定制内容。配置列也可传 renderOverflow。"],
+      ["stickyHeader / maxHeight", "boolean / number | string", "限定滚动区高度并固定表头。宽表的空状态在当前可见区域内居中。"],
       ["STable.data / columns", "Row[]、TableColumnOptions<Row>[]", "传入行数据，使用 columns 或 s-table-column 定义列。通过列的 children 或 #columns 生成多级表头。"],
       ["STableColumn.prop / label / sortable", "数据键、DisplayAble、boolean", "label 支持同名插槽，也可以使用 #header。sortable 生成可通过键盘操作的排序按钮。"],
       ["STableColumn.#cell / #default", "{ row, rowIndex, column, value }", "定制这一列的单元格。表格级 #cell 和 #header 可统一定制所有列。"],
@@ -42,6 +65,7 @@ export default {
     api: [
       ['SDataTable.data / columns', 'Row[] / TableColumnOptions<Row>[]', '普通数据可以直接传入，也可以在默认插槽中声明 STableColumn。'],
       ['SDataTable.table', 'Table<TFeatures, TData>', '使用已有表实例时传入 TanStack Vue Table v9 的 useTable() 结果。'],
+      ['columnDef.meta / #overflow', 'TableColumnLayout / 作用域插槽', '表实例可在列的 meta 指定宽度、对齐、固定侧和截断提示。启用 TanStack 列尺寸、固定或可见性功能后，渲染跟随实例状态。'],
       ['SDataTable.empty', 'slot', '当当前行模型没有记录时，显示该插槽的内容。'],
       ['columnDef.header / cell', 'ColumnDef', '由表实例提供表头与单元格的渲染定义，SDataTable 使用 FlexRender 展示。'],
     ],
@@ -68,6 +92,7 @@ export default {
     exportName: 'SBadge', label: '徽标',
     description: '用短标签标记记录的状态或类别，可通过变体区分草稿、已发布和失败。',
     api: [
+      ["variant", "success | warning | info", "使用成功、警告、信息配色。每组背景与文字分别使用对应的 --sv-* 和 --sv-*-foreground 主题变量。"],
       ['SBadge.variant', '"default" | "secondary" | "destructive" | "outline"', '选择徽标的配色与边框，默认使用 default。'],
       ['SBadge.asChild', 'boolean', '将徽标的属性与样式传给唯一子元素，例如作为标签链接的 a 元素。'],
       ['badgeVariants()', 'variant → string', '按给定的变体返回徽标的命名空间类名。'],
@@ -146,6 +171,7 @@ export default {
     exportName: 'SSpinner', label: '加载指示器',
     description: '用旋转图标提示后台任务正在进行，适合无法预估完成比例的操作。',
     api: [
+      ["SLoadingMask.loading / text / #text", "boolean / DisplayAble / 插槽", "包裹区域后通过 loading 控制遮罩。加载期间内容保留在 DOM，并暂停鼠标和键盘交互。单独放在定位容器中时可作为绝对定位遮罩。按钮提交可直接使用 SButton.loading。"],
       ['SSpinner.class', 'HTMLAttributes["class"]', '追加图标的尺寸或颜色类。默认大小为 1rem。'],
       ['SSpinner.aria-label', 'string', '覆盖自带的 Loading 标签。旁边已有可朗读文本时，可将图标设为 aria-hidden。'],
     ],

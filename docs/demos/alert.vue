@@ -1,6 +1,6 @@
 <template>
   <div class="sv:grid sv:gap-3">
-    <s-alert :variant="archived ? 'destructive' : 'default'" :title="archived ? '文档已归档' : '文档开放编辑'">
+    <s-alert :key="String(archived)" closable close-label="关闭提示" :variant="archived ? 'destructive' : 'default'" :title="archived ? '文档已归档' : '文档开放编辑'">
       <template #description>
         {{ archived ? '归档期间仅可查看，恢复后可以继续编辑。' : '团队成员可以编辑此文档并查看修改记录。' }}
       </template>

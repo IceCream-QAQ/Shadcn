@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import type { ProgressRootProps } from "reka-ui"
-import { computed, type HTMLAttributes, type VNode } from "vue"
+import { computed, h, mergeProps, useAttrs, type HTMLAttributes, type VNode } from "vue"
 import { reactiveOmit } from "@vueuse/core"
 import { cn } from "../../lib/cn.js"
+import { slotNodes } from "../../lib/declaration-nodes.js"
 import {
   ProgressIndicator,
   ProgressRoot,
@@ -10,50 +11,58 @@ import {
   Slot,
 } from "reka-ui"
 
-defineOptions({ name: "SProgress" })
+defineOptions({ name: "SProgress", inheritAttrs: false })
+type ProgressScope = { modelValue: number | null | undefined; max: number; percentage: number }
 
 const props = withDefaults(
-  defineProps<ProgressRootProps & { class?: HTMLAttributes["class"] }>(),
+  defineProps<ProgressRootProps & {
+    class?: HTMLAttributes["class"]
+    showText?: boolean
+    status?: "default" | "success" | "warning" | "info" | "destructive" | "exception"
+  }>(),
   {
     modelValue: 0,
   },
 )
 
-defineSlots<{ default?(scope: { modelValue: number | null | undefined; max: number; percentage: number }): VNode[] }>()
-const delegatedProps = reactiveOmit(props, "as", "asChild", "class")
+const slots = defineSlots<{ default?(scope: ProgressScope): VNode[]; text?(scope: ProgressScope): VNode[] }>()
+const attrs = useAttrs()
+const delegatedProps = reactiveOmit(props, "as", "asChild", "class", "showText", "status")
 const maximum = computed(() => typeof props.max === "number" && props.max > 0 ? props.max : 100)
 function percentage(value: number | null | undefined) {
   return value === maximum.value ? 100 : (value ?? 0) / maximum.value * 100
 }
+const color = computed(() => props.status && props.status !== "default" ? `var(--sv-${props.status === "exception" ? "destructive" : props.status})` : undefined)
+function track(scope: ProgressScope) {
+  const nodes = props.asChild ? slotNodes(slots.default?.(scope)) : []
+  if (nodes.length) {
+    return h(Slot, { style: { "--sv-progress-fill": scope.percentage + "%",
+      backgroundImage: `linear-gradient(to right, ${color.value ?? "var(--sv-primary)"} var(--sv-progress-fill), transparent var(--sv-progress-fill))` } }, () => nodes)
+  }
+  return h(Primitive, { as: props.as ?? "div" }, () => h(ProgressIndicator, {
+    "data-sv-ui": "", "data-slot": "progress-indicator", class: "sv:bg-primary sv:h-full sv:w-full sv:flex-1 sv:transition-all",
+    style: { transform: `translateX(${scope.percentage - 100}%)`, backgroundColor: color.value },
+  }))
+}
+const View = () => {
+  const labeled = props.showText || !!slots.text
+  const progress = h(ProgressRoot, mergeProps({
+    asChild: true, "data-sv-ui": "", "data-slot": "progress", "data-sv-class": props.class || undefined, "data-status": props.status,
+    class: cn("sv:bg-primary/20 sv:relative sv:block sv:h-2 sv:w-full sv:overflow-hidden sv:rounded-full", props.class),
+  }, delegatedProps, attrs), {
+    default: ({ modelValue }: Pick<ProgressScope, "modelValue">) => {
+      const scope = { modelValue, max: maximum.value, percentage: percentage(modelValue) }
+      // Reka delegates its ARIA, attributes and ref to the first slot element. The text is its sibling.
+      const bar = track(scope)
+      if (!labeled) return [bar]
+      return [bar, h("span", { "data-sv-ui": "", "data-slot": "progress-text", class: "sv:shrink-0 sv:text-sm sv:tabular-nums" },
+        slots.text?.(scope) ?? (modelValue == null ? "—" : Math.round(scope.percentage) + "%"))]
+    },
+  })
+  return labeled ? h("div", { "data-sv-ui": "", "data-slot": "progress-with-text", class: "sv:flex sv:min-w-0 sv:items-center sv:gap-2" }, [progress]) : progress
+}
 </script>
 
 <template>
-  <ProgressRoot
-    as-child
-    v-slot="{ modelValue }"
-    data-sv-ui
-    data-slot="progress"
-    v-bind="delegatedProps"
-    :class="
-      cn(
-        'sv:bg-primary/20 sv:relative sv:block sv:h-2 sv:w-full sv:overflow-hidden sv:rounded-full',
-        props.class,
-      )
-    "
-  >
-    <Slot v-if="asChild && $slots.default"
-      :style="{ '--sv-progress-fill': percentage(modelValue) + '%', backgroundImage: 'linear-gradient(to right, var(--sv-primary) var(--sv-progress-fill), transparent var(--sv-progress-fill))' }">
-      <slot :model-value="modelValue" :max="maximum" :percentage="percentage(modelValue)">
-        <Primitive :as="as ?? 'div'" />
-      </slot>
-    </Slot>
-    <Primitive v-else :as="as ?? 'div'">
-      <ProgressIndicator
-        data-sv-ui
-        data-slot="progress-indicator"
-        class="sv:bg-primary sv:h-full sv:w-full sv:flex-1 sv:transition-all"
-        :style="{ transform: `translateX(${percentage(modelValue) - 100}%)` }"
-      />
-    </Primitive>
-  </ProgressRoot>
+  <View />
 </template>

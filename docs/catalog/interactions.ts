@@ -1,6 +1,16 @@
 import type { ComponentDoc } from './types'
 
 export default {
+  tour: {
+    exportName: 'STour', label: '定位引导',
+    description: '逐步突出页面上的目标元素，并在旁边说明当前操作。',
+    api: [
+      ['steps / s-tour-step', 'TourStepOptions[] / 声明节点', '可传步骤数组或依次声明 s-tour-step。声明插槽优先，target 支持元素、Vue 模板引用、取值函数或 CSS 选择器。目标尚未挂载时提示显示在视口中央。'],
+      ['open / step', 'boolean / number', '使用 v-model:open 和 v-model:step 接管开关与从零开始的步骤，或通过 default-open、default-step 指定初值。'],
+      ['#trigger', '{ open }', '提供一个可聚焦的按钮。弹层触发事件与无障碍属性委托给这个元素。'],
+      ['@finish', '(event: MouseEvent) => void', '在最后一步点击完成时触发。可以阻止默认关闭，或在此保存当前用户的完成记录。'],
+    ],
+  },
   menu: {
     exportName: 'SMenu', label: '菜单',
     description: '展示多级导航。选中项和展开项可以独立绑定，数据数组和模板子菜单使用相同的交互。',
@@ -78,6 +88,7 @@ export default {
     exportName: 'SPagination', label: '分页',
     description: '根据总条数和每页数量计算页码，用前后翻页按钮或页码定位结果。',
     api: [
+      ["showTotal / #total / pageSizes", "boolean / 作用域插槽 / number[]", "显示总数和页容量选择器。#total 接收 total、page 和 itemsPerPage。用 v-model:items-per-page 接管容量，或用 default-items-per-page 初始化；接受用户的新容量后请求切回第一页。"],
       ["page / defaultPage", "number", "通过 v-model:page 同步当前页，页码从 1 开始。"],
       ["total / itemsPerPage", "number", "指定总条数和每页条数。"],
       ["#page / #prev / #next", "插槽", "页码插槽接收 page 和 active，前后按钮接收当前分页状态。"],
@@ -112,6 +123,7 @@ export default {
     exportName: 'STabs', label: '选项卡',
     description: '在同一区域内切换相关内容，每个标签关联一个内容面板。',
     api: [
+      ["选中页签与滚动", "自动", "初始值、深链接、标签增删或容器尺寸变化时，标签栏会把当前项滚到可见位置，并保留页面原有的滚动位置与焦点。"],
       ["items / s-tab-pane", "PanelItem[] / 子组件", "每个面板提供 value、label 和正文。组件自动关联标签与面板。"],
       ["modelValue / defaultValue", "string | number", "绑定当前标签或指定初始标签。"],
       ["s-tab-pane.label / #label / #content", "DisplayAble / 插槽", "默认插槽也可放正文。disabled 禁用标签，force-mount 保持内容挂载。"],
@@ -122,6 +134,7 @@ export default {
     exportName: 'SAlert', label: '提示框',
     description: '在页面中就地呈现需要留意的状态和说明，例如编辑权限或归档结果。',
     api: [
+      ["closable / visible / defaultVisible / @close", "boolean / MouseEvent", "启用关闭按钮，使用 v-model:visible 接管显示状态。close 事件先于默认关闭动作，preventDefault() 可以保留提示。"],
       ['SAlert.variant', '"default" | "destructive"', '默认用于普通提示，destructive 用于强调风险或错误。'],
       ['title / description', 'RenderContent', '提供提示标题与说明，可以用 #title、#description 覆盖。'],
       ['#icon', 'slot', '提供提示图标，也可以传入 icon 属性。'],
@@ -132,6 +145,9 @@ export default {
     exportName: 'SAlertDialog', label: '确认对话框',
     description: '执行需要确认的操作前展示影响范围，并给用户明确的取消与确认选项。',
     api: [
+      ["SDialogProvider / useDialog()", "应用内弹窗宿主 / DialogActions", "在组件树中放置一个宿主，子组件在 setup 中调用 useDialog()。await confirm() 得到布尔结果，await alert() 等待提示关闭。多个请求按调用顺序显示。"],
+      ["createDialogService()", "DialogService", "需要在路由或普通函数中调用时，为每个 Vue 应用创建一个服务并传给宿主的 service。宿主卸载会结束队列，待确认的操作返回 false。"],
+      ["showCancel", "boolean", "声明式弹窗默认显示取消按钮，设为 false 时只保留确认操作。"],
       ["open / defaultOpen / #trigger", "boolean / 插槽", "使用触发按钮或程序控制打开状态。"],
       ["title / description / content / footer", "RenderContent、同名插槽", "给弹窗提供名称、说明、正文与页脚，插槽接收 open、close。"],
       ["confirmLabel / cancelLabel", "RenderContent", "设置内置确认及取消按钮文字，也可以用 #confirm-label、#cancel-label。默认焦点在取消按钮。"],
@@ -142,6 +158,8 @@ export default {
     exportName: 'SDialog', label: '对话框',
     description: '在当前页面上方完成独立任务，例如填写表单、重命名或编辑设置。',
     api: [
+      ["dismissOnOutside / dismissOnEscape / showCloseButton", "boolean", "分别控制外部交互、Escape 和右上角的关闭按钮。content-props 的底层事件监听器仍然生效。"],
+      ["width / maxWidth / centered / @closed", "number | string / boolean / 事件", "指定宽度时仍受视口约束。centered 对齐标题和页脚操作。closed 在实际离场完成后触发，适合清理数据。关闭请求被拒绝或重新打开打断离场时，保留当前内容。"],
       ["open / defaultOpen / #trigger", "boolean / 插槽", "通过触发器、初值或 v-model:open 打开对话框。"],
       ["title / description / content / footer", "RenderContent、同名插槽", "默认插槽可放正文，#footer 可以调用 close()。"],
       ["scrollable / contentProps", "boolean / 对象", "内容较长时启用滚动布局。content-props 中可设置 showCloseButton 和浮层属性。"],
@@ -173,6 +191,7 @@ export default {
     exportName: 'SPopover', label: '弹出面板',
     description: '在触发器旁展示轻量设置或额外信息，用户可以在浮层内完成操作。',
     api: [
+      ["SPopconfirm", "定位确认框", "用 #trigger 指定单个操作按钮，通过 title、description、confirmLabel、cancelLabel 或同名插槽设置内容。支持 v-model:open 与 default-open。confirm、cancel 传原始点击事件，可用 preventDefault() 保持打开。"],
       ['SPopover.#trigger / #content', '作用域插槽', '用 #trigger 放单个可交互元素，正文可以用默认插槽、#content 或 content 属性。content-props 传给内容部件。'],
       ['SPopover.open', 'boolean', '使用 v-model:open 控制显示和关闭。'],
       ['contentProps.align', '"start" | "center" | "end"', '沿触发器对齐，默认 center。'],

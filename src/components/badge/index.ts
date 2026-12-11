@@ -8,6 +8,9 @@ export const badgeVariants = cva(
   {
     variants: {
       variant: {
+        success: "sv:border-transparent sv:bg-success sv:text-success-foreground",
+        warning: "sv:border-transparent sv:bg-warning sv:text-warning-foreground",
+        info: "sv:border-transparent sv:bg-info sv:text-info-foreground",
         default:
           "sv:border-transparent sv:bg-primary sv:text-primary-foreground sv:[a&]:hover:bg-primary/90",
         secondary:

@@ -1,7 +1,7 @@
 <template>
   <div class="pages">
-    <output>第 {{ (page - 1) * pageSize + 1 }}–{{ Math.min(page * pageSize, total) }} 条，共 {{ total }} 条</output>
-    <s-pagination v-model:page="page" :total="total" :items-per-page="pageSize" :sibling-count="0" show-edges>
+    <s-pagination v-model:page="page" :total="total" v-model:items-per-page="pageSize" :page-sizes="[6, 12, 18]" page-size-label="每页条数" :sibling-count="0" show-edges>
+      <template #total="{ total: count }">共 {{ count }} 条</template>
       <template #first>首页</template>
       <template #prev>上一页</template>
       <template #next>下一页</template>
@@ -16,7 +16,7 @@ import { SPagination } from '@icecreamqaq/shadcn/pagination'
 
 const page = ref(1)
 const total = 36
-const pageSize = 6
+const pageSize = ref(6)
 </script>
 
 <style scoped>

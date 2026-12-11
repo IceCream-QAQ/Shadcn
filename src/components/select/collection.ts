@@ -15,14 +15,14 @@ interface ChoiceProps {
 }
 type Collection = { entries: readonly Entry[]; flat: OptionEntry[]; selected: OptionEntry[] }
 
-export function useOptionCollection(props: ChoiceProps, update: (value: any) => void, owner: string) {
+export function useOptionCollection(props: ChoiceProps, update: (value: any) => void, owner: string, isClearValue?: (value: any) => boolean) {
   const empty = Symbol("no selection")
   const model = useControllableState<any>(() => props.modelValue,
     () => props.defaultValue === undefined ? (props.multiple ? [] : empty) : props.defaultValue, update)
   const publicValue = computed(() => model.value === empty ? undefined : model.value)
   const boxedValue = computed(() => {
     if (props.multiple) return Array.isArray(model.value) ? model.value.map(value => new OptionValue(value)) : []
-    return model.value === empty ? null : new OptionValue(model.value)
+    return model.value === empty || isClearValue?.(model.value) ? null : new OptionValue(model.value)
   })
   const reported = new Set<boolean>()
   function entriesFrom(nodes?: VNode[]): readonly Entry[] {
@@ -35,7 +35,7 @@ export function useOptionCollection(props: ChoiceProps, update: (value: any) => 
   }
   const Layout: FunctionalComponent<{ entries: readonly Entry[] }, {}, { default(collection: Collection): VNodeChild }> = ({ entries }, { slots }) => {
     const flat = entries.flatMap(entry => "options" in entry ? entry.options : [entry])
-    const values: any[] = model.value === empty ? [] : props.multiple && Array.isArray(model.value) ? model.value : [model.value]
+    const values: any[] = boxedValue.value === null ? [] : props.multiple && Array.isArray(model.value) ? model.value : [model.value]
     const selected = values.flatMap(value => flat.find(option => sameValue(option.value, value, props.by)) ?? [])
     return slots.default({ entries, flat, selected })
   }

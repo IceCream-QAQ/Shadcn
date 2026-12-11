@@ -6,6 +6,7 @@ export default defineComponent({
   data() {
     return {
       size: 'default' as 'sm' | 'default' | 'lg',
+      loading: false,
       variants: ['default', 'secondary', 'outline', 'destructive', 'ghost', 'link'] as const,
     }
   },

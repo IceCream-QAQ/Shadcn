@@ -185,6 +185,8 @@ const tokenLabels: Record<string, string> = {
   popover: '浮层背景', 'popover-foreground': '浮层文字', secondary: '次要背景', 'secondary-foreground': '次要文字',
   muted: '柔和背景', 'muted-foreground': '辅助文字', accent: '强调背景', 'accent-foreground': '强调文字',
   border: '边框', input: '输入框边框', ring: '焦点环', destructive: '危险色', 'destructive-foreground': '危险色文字',
+  success: '成功色', 'success-foreground': '成功状态文字', warning: '警告色', 'warning-foreground': '警告状态文字',
+  info: '信息色', 'info-foreground': '信息状态文字',
   'chart-1': '系列 1', 'chart-2': '系列 2', 'chart-3': '系列 3', 'chart-4': '系列 4', 'chart-5': '系列 5',
   sidebar: '侧栏背景', 'sidebar-foreground': '侧栏正文', 'sidebar-primary': '侧栏主色', 'sidebar-primary-foreground': '侧栏主色文字',
   'sidebar-accent': '侧栏强调背景', 'sidebar-accent-foreground': '侧栏强调文字', 'sidebar-border': '侧栏边框', 'sidebar-ring': '侧栏焦点环',
@@ -194,6 +196,7 @@ const colorGroups = computed(() => {
   const groups = [
     { title: '文字与背景', open: true, tokens: ['primary-foreground', 'background', 'foreground', 'card', 'card-foreground', 'popover', 'popover-foreground'] },
     { title: '交互与边框', tokens: ['secondary', 'secondary-foreground', 'muted', 'muted-foreground', 'accent', 'accent-foreground', 'ring', 'border', 'input', 'destructive', 'destructive-foreground'] },
+    { title: '语义状态', tokens: ['success', 'success-foreground', 'warning', 'warning-foreground', 'info', 'info-foreground'] },
     { title: '图表配色', tokens: available.filter(key => key.startsWith('chart-')) },
     { title: '侧栏配色', tokens: available.filter(key => key.startsWith('sidebar')) },
   ]

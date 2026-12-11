@@ -1,7 +1,7 @@
 <template>
   <div class="sv:grid sv:gap-2">
     <s-label :for="id">参会人数</s-label>
-    <s-number-field :id="id" v-model="seats" :min="1" :max="12" :step="1" locale="zh-CN" />
+    <s-number-field :id="id" v-model="seats" :min="1" :max="12" :step="1" locale="zh-CN" unit="人" />
   </div>
 </template>
 

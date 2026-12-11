@@ -1,5 +1,5 @@
 import {
-  defineComponent, getCurrentInstance, h, normalizeClass, onBeforeUpdate, onUpdated, vModelText, withDirectives,
+  defineComponent, getCurrentInstance, h, nextTick, normalizeClass, onBeforeUpdate, onUpdated, vModelText, withDirectives,
   type ComponentObjectPropsOptions, type DefineSetupFnComponent, type HTMLAttributes, type InputHTMLAttributes, type SlotsType, type TextareaHTMLAttributes, type VNode,
 } from "vue"
 import { cn } from "../../lib/cn.js"
@@ -7,6 +7,9 @@ import { useNativeModel } from "../../lib/controllable.js"
 import type { DisplayAble } from "../../lib/display-able.js"
 import { DisplayContent } from "../../lib/display.js"
 import { addonPositions, renderTextControlFrame, type AddonPosition } from "./text-control-frame.js"
+import { slotNodes } from "../../lib/declaration-nodes.js"
+import ClearButton from "./ClearButton.vue"
+import { autosizeTextarea, textareaBounds, type TextareaAutosize } from "../textarea/autosize.js"
 
 type NativeAttributes = { input: InputHTMLAttributes; textarea: TextareaHTMLAttributes }
 type TextValue = string | number
@@ -15,12 +18,15 @@ type EditorProps = AddonProps & {
   modelValue?: TextValue
   defaultValue?: TextValue
   class?: HTMLAttributes["class"]
+  clearable?: boolean
+  clearLabel?: string
+  showCount?: boolean
 }
 type TextProps<A> = EditorProps & Omit<A, keyof EditorProps>
 // Only these props are consumed. Vue leaves all native attributes and listeners in attrs.
 const editorProps = {
   modelValue: [String, Number], defaultValue: [String, Number], class: null,
-  prefix: null, suffix: null, top: null, bottom: null,
+  prefix: null, suffix: null, top: null, bottom: null, clearable: Boolean, clearLabel: String, showCount: Boolean,
 } satisfies ComponentObjectPropsOptions<EditorProps>
 type ValueScope = { value: TextValue; updateValue: (value: TextValue) => void }
 type ControlBindings<A> = Omit<A, keyof AddonProps> & {
@@ -29,10 +35,12 @@ type ControlBindings<A> = Omit<A, keyof AddonProps> & {
 }
 type TextSlots<A> = Partial<Record<AddonPosition, (scope: ValueScope) => VNode[]>> & {
   control?(scope: ValueScope & { controlProps: ControlBindings<A> }): VNode[]
+  count?(scope: ValueScope & { count: number; max: number | undefined }): VNode[]
 }
-type TextEmits = { "update:modelValue": (value: TextValue) => void }
+type TextEmits = { "update:modelValue": (value: TextValue) => void; "before-clear": (event: MouseEvent) => void; clear: (event: MouseEvent) => void }
+type PropsFor<Tag extends keyof NativeAttributes> = TextProps<NativeAttributes[Tag]> & (Tag extends "textarea" ? { autosize?: TextareaAutosize } : {})
 export type TextControlComponent<Tag extends keyof NativeAttributes> =
-  DefineSetupFnComponent<TextProps<NativeAttributes[Tag]>, TextEmits, SlotsType<TextSlots<NativeAttributes[Tag]>>>
+  DefineSetupFnComponent<PropsFor<Tag>, TextEmits, SlotsType<TextSlots<NativeAttributes[Tag]>>>
 
 const baseClass = "sv:border-input sv:placeholder:text-muted-foreground sv:selection:bg-primary sv:selection:text-primary-foreground sv:dark:bg-input/30 sv:w-full sv:min-w-0 sv:rounded-md sv:border sv:bg-transparent sv:px-3 sv:text-base sv:shadow-xs sv:transition-[color,box-shadow] sv:outline-none sv:focus-visible:border-ring sv:focus-visible:ring-ring/50 sv:focus-visible:ring-3 sv:aria-invalid:border-destructive sv:aria-invalid:ring-destructive/20 sv:dark:aria-invalid:ring-destructive/40 sv:disabled:cursor-not-allowed sv:disabled:opacity-50 sv:md:text-sm"
 const nativeClass = {
@@ -43,16 +51,29 @@ const innerClass = "sv:rounded-none sv:border-0 sv:shadow-none sv:bg-transparent
 
 export function createTextControl<Tag extends keyof NativeAttributes>(tag: Tag): TextControlComponent<Tag> {
   type Attrs = NativeAttributes[Tag]
-  return defineComponent<TextProps<Attrs>, TextEmits, "update:modelValue", SlotsType<TextSlots<Attrs>>>((props, { attrs, emit, slots }) => {
+  return defineComponent<PropsFor<Tag>, TextEmits, keyof TextEmits, SlotsType<TextSlots<Attrs>>>((props, { attrs, emit, slots }) => {
     const model = useNativeModel(() => props.modelValue, () => props.defaultValue ?? "", value => emit("update:modelValue", value))
     function updateValue(value: TextValue) { model.value = value }
-    const hasAddons = () => addonPositions.some(position => slots[position] || props[position] != null)
+    const hasAddons = () => !!(props.clearable || props.showCount || slots.count || addonPositions.some(position => slots[position] || props[position] != null))
     const instance = getCurrentInstance()!
     let decorated = false
     function editor(): HTMLInputElement | HTMLTextAreaElement | null {
       const root = instance.subTree.el
       const el = decorated ? root?.querySelector?.('[data-slot="input-group-control"]') : root
       return el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement ? el : null
+    }
+    const present = (value: unknown) => value != null && value !== false
+    const editable = () => !present(attrs.disabled) && !present(attrs.readonly) && !present(attrs.readOnly)
+    function clear(event: MouseEvent) {
+      if (!editable()) return
+      emit("before-clear", event)
+      if (event.defaultPrevented) return
+      updateValue("")
+      emit("clear", event)
+      nextTick(() => {
+        const el = editor() ?? instance.subTree.el?.querySelector?.('[data-slot="input-group-control"]')
+        el?.focus?.({ preventScroll: true })
+      })
     }
     // A conditional addon can change the root while the user is typing.
     let selection: Pick<HTMLInputElement, "selectionStart" | "selectionEnd" | "selectionDirection"> | undefined
@@ -79,6 +100,7 @@ export function createTextControl<Tag extends keyof NativeAttributes>(tag: Tag):
       const { style, ...nativeAttrs } = attrs
       const value = model.value
       const scope = { value, updateValue }
+      const autosize = tag === "textarea" ? (props as { autosize?: TextareaAutosize }).autosize : undefined
       const controlClass = decorated ? cn(innerClass, tag === "textarea" && "sv:resize-none") : props.class
       const bindings = {
         ...nativeAttrs,
@@ -90,21 +112,34 @@ export function createTextControl<Tag extends keyof NativeAttributes>(tag: Tag):
         ? slots.control({ ...scope, controlProps: { ...bindings, modelValue: value, "onUpdate:modelValue": updateValue } as ControlBindings<Attrs> })
         : withDirectives(h(tag, {
             ...bindings, "data-sv-ui": "", "data-sv-part": tag,
+            style: autosize ? [bindings.style, textareaBounds(autosize, attrs.rows, decorated)] : bindings.style,
             "data-sv-class": normalizeClass(controlClass) || undefined,
-            class: cn(baseClass, nativeClass[tag], tag === "textarea" && attrs.rows == null && "sv:field-sizing-content", controlClass),
+            class: cn(baseClass, nativeClass[tag], tag === "textarea" && (autosize || attrs.rows == null) && "sv:field-sizing-content",
+              autosize && "sv:h-[var(--sv-textarea-height,auto)] sv:min-h-[var(--sv-textarea-min-height,1lh)] sv:max-h-[var(--sv-textarea-max-height,none)] sv:resize-none sv:overflow-y-auto", controlClass),
             "onUpdate:modelValue": updateValue,
-          }), [[vModelText, value]])
+          }), tag === "textarea" ? [[vModelText, value], [autosizeTextarea, autosize]] : [[vModelText, value]])
 
       if (!decorated) return Array.isArray(control) && control.length === 1 ? control[0] : control
       return renderTextControlFrame(control, { class: props.class, style }, tag, position => {
         const slot = slots[position]
         const content = props[position]
-        return slot ? slot(scope) : content == null ? undefined : [h(DisplayContent, { value: content })]
+        const nodes = slot ? slotNodes(slot(scope)) : []
+        if (!nodes.length && content != null) nodes.push(h(DisplayContent, { value: content }))
+        if (position === "suffix" && props.clearable && String(value ?? "").length && editable())
+          nodes.push(h(ClearButton, { key: "clear", "data-slot": "input-clear", label: props.clearLabel ?? "Clear input", onClick: clear }))
+        if (position === (tag === "input" ? "suffix" : "bottom") && (props.showCount || slots.count)) {
+          const count = String(value ?? "").length
+          const limit = Number(attrs.maxlength ?? attrs.maxLength ?? NaN)
+          const max = Number.isInteger(limit) && limit >= 0 ? limit : undefined
+          nodes.push(h("span", { key: "count", "data-sv-ui": "", "data-slot": "text-count", class: "sv:ms-auto sv:whitespace-nowrap sv:text-xs sv:tabular-nums sv:text-muted-foreground" },
+            slots.count?.({ ...scope, count, max }) ?? (max == null ? String(count) : `${count}/${max}`)))
+        }
+        return nodes.length ? nodes : undefined
       })
     }
   }, {
     name: tag === "input" ? "SInput" : "STextarea", inheritAttrs: false,
-    props: editorProps as ComponentObjectPropsOptions<TextProps<Attrs>>,
-    emits: ["update:modelValue"],
+    props: { ...editorProps, ...(tag === "textarea" ? { autosize: [Boolean, Object] } : {}) } as ComponentObjectPropsOptions<PropsFor<Tag>>,
+    emits: ["update:modelValue", "before-clear", "clear"],
   })
 }

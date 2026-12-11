@@ -1,7 +1,7 @@
 <template>
   <div class="checklist">
     <span>已校对 {{ completed }} / {{ total }} 份文稿</span>
-    <s-progress :model-value="completed" :max="total" aria-label="校对进度" />
+    <s-progress :model-value="completed" :max="total" :status="completed === total ? 'success' : 'info'" show-text aria-label="校对进度" />
     <s-button size="sm" variant="outline" @click="completed = completed === total ? 0 : completed + 1">
       {{ completed === total ? '重新开始' : '完成一份' }}
     </s-button>

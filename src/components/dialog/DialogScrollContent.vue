@@ -18,7 +18,7 @@ defineOptions({
 })
 
 const props = withDefaults(defineProps<DialogContentProps & { class?: HTMLAttributes["class"]; showCloseButton?: boolean }>(), { showCloseButton: true })
-const emits = defineEmits<DialogContentEmits>()
+const emits = defineEmits<DialogContentEmits & { partClosed: [part: "content" | "overlay"] }>()
 
 const delegatedProps = reactiveOmit(props, "class", "showCloseButton")
 
@@ -27,7 +27,7 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits)
 
 <template>
   <DialogPortal>
-    <DialogOverlay class="sv:grid sv:place-items-center sv:overflow-y-auto">
+    <DialogOverlay class="sv:grid sv:place-items-center sv:overflow-y-auto" @after-leave="emits('partClosed', 'overlay')">
       <DialogContent
         data-sv-ui
         data-slot="dialog-content"

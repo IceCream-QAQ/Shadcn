@@ -1,5 +1,5 @@
 <script setup lang="ts" generic="Row = Record<string, any>">
-import { h, type HTMLAttributes, type VNodeChild } from "vue"
+import { h, useTemplateRef, type HTMLAttributes, type VNodeChild } from "vue"
 import { declarationNodes } from "../../lib/declaration-nodes.js"
 import TableColumn from "./TableColumn.vue"
 import { cn } from "../../lib/cn.js"
@@ -8,6 +8,7 @@ import TableCaption from "./TableCaption.vue"
 import TableFooter from "./TableFooter.vue"
 import { useControllableState } from "../../lib/controllable.js"
 import { tableSections, type TableDataProps, type TableSlots, type TableSort } from "./columns.js"
+import { cssSize, usePinnedColumns } from "./layout.js"
 
 defineOptions({ name: "STable" })
 
@@ -15,6 +16,7 @@ const props = defineProps<TableDataProps<Row> & {
   class?: HTMLAttributes["class"]
 }>()
 const slots = defineSlots<TableSlots<Row>>()
+usePinnedColumns(useTemplateRef<HTMLTableElement>("nativeTable"))
 const emit = defineEmits<{ "update:sort": [sort: TableSort | null] }>()
 const sort = useControllableState(() => props.sort, () => props.defaultSort ?? null, value => emit("update:sort", value))
 const Sections = ({ nodes }: { nodes?: VNodeChild }) => {
@@ -25,8 +27,9 @@ const Sections = ({ nodes }: { nodes?: VNodeChild }) => {
 </script>
 
 <template>
-  <div data-sv-ui data-slot="table-container" class="sv:relative sv:w-full sv:overflow-auto">
-    <table data-sv-ui data-slot="table" :class="cn('sv:w-full sv:caption-bottom sv:text-sm', props.class)">
+  <div data-sv-ui data-slot="table-container" class="sv:relative sv:w-full sv:min-w-0 sv:overflow-auto sv:@container/sv-table" :style="{ maxHeight: cssSize(maxHeight) }">
+    <table ref="nativeTable" data-sv-ui data-slot="table" :class="cn('sv:w-full sv:caption-bottom sv:text-sm',
+      stickyHeader && 'sv:[&>thead]:sticky sv:[&>thead]:top-0 sv:[&>thead]:z-[2] sv:[&>thead]:bg-card sv:[&>thead]:text-card-foreground', props.class)">
       <TableCaption v-if="slots.caption || caption != null"><slot name="caption"><DisplayContent :value="caption" /></slot></TableCaption>
       <Sections :nodes="slots.default?.()" />
     </table>

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { reactiveOmit } from "@vueuse/core"
 import type { HTMLAttributes } from "vue"
-import { AlertDialogRoot, useForwardProps, type AlertDialogProps, type AlertDialogEmits, type AlertDialogContentProps } from "reka-ui"
+import { AlertDialogRoot, useForwardProps, type AlertDialogProps, type AlertDialogEmits } from "reka-ui"
 import { ContentOutlet, useHasContent, type RenderContent } from "../../lib/render-content.js"
 import AlertDialogTrigger from "./AlertDialogTrigger.vue"
 import AlertDialogContent from "./AlertDialogContent.vue"
@@ -11,20 +11,21 @@ import AlertDialogDescription from "./AlertDialogDescription.vue"
 import AlertDialogFooter from "./AlertDialogFooter.vue"
 import AlertDialogCancel from "./AlertDialogCancel.vue"
 import AlertDialogAction from "./AlertDialogAction.vue"
+import type { DialogActionScope as Scope } from "./service.js"
 
 defineOptions({ name: "SAlertDialog" })
-type Scope = { open: boolean; close: () => void }
-const props = defineProps<AlertDialogProps & {
+const props = withDefaults(defineProps<AlertDialogProps & {
   content?: RenderContent<Scope>
   title?: RenderContent<Scope>
   description?: RenderContent<Scope>
   footer?: RenderContent<Scope>
-  contentProps?: AlertDialogContentProps & HTMLAttributes
+  contentProps?: InstanceType<typeof AlertDialogContent>["$props"] & HTMLAttributes
   confirmLabel?: RenderContent<Scope>
   cancelLabel?: RenderContent<Scope>
-}>()
+  showCancel?: boolean
+}>(), { showCancel: true, open: undefined })
 const emit = defineEmits<AlertDialogEmits & { confirm: [event: MouseEvent]; cancel: [event: MouseEvent] }>()
-const forwarded = useForwardProps(reactiveOmit(props, "content", "title", "description", "footer", "contentProps", "confirmLabel", "cancelLabel"))
+const forwarded = useForwardProps(reactiveOmit(props, "content", "title", "description", "footer", "contentProps", "confirmLabel", "cancelLabel", "showCancel"))
 const has = useHasContent(props)
 
 // Run the cancellable action before the primitive's close handler.
@@ -48,7 +49,7 @@ function action(kind: "confirm" | "cancel", event: MouseEvent) {
         <slot name="footer" v-bind="scope">
           <ContentOutlet v-if="footer != null" :content="footer" :scope="scope" />
           <template v-else>
-            <AlertDialogCancel @click.capture="action('cancel', $event)"><slot name="cancel-label" v-bind="scope"><ContentOutlet :content="cancelLabel ?? '取消'" :scope="scope" /></slot></AlertDialogCancel>
+            <AlertDialogCancel v-if="showCancel" @click.capture="action('cancel', $event)"><slot name="cancel-label" v-bind="scope"><ContentOutlet :content="cancelLabel ?? '取消'" :scope="scope" /></slot></AlertDialogCancel>
             <AlertDialogAction @click.capture="action('confirm', $event)"><slot name="confirm-label" v-bind="scope"><ContentOutlet :content="confirmLabel ?? '确认'" :scope="scope" /></slot></AlertDialogAction>
           </template>
         </slot>
