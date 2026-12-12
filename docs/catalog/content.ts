@@ -5,7 +5,7 @@ export default {
     exportName: 'SConfigProvider', label: '语言配置',
     description: '为一个应用或局部组件树设置语言。切换后，已挂载控件及其弹层同步更新。',
     api: [
-      ['locale', 'LocaleValue', '可传 zhCN、enUS 语言包或地区代码，如 zh-CN、en-US、en-GB。默认使用简体中文。'],
+      ['locale', 'LocaleValue', '可传地区代码、内置语言包或自定义语言包。默认使用简体中文。自定义包只需提供 name 和已有的译文，缺失条目逐项使用简体中文。'],
       ['translations', 'Partial<Translations>', '覆盖当前作用域的 Reka UI 读屏标签和播报，如 paginationLabel。组件显式提供的可访问名称优先。'],
       ['默认插槽', '插槽', '子组件继承当前配置。组件显式设置的 locale 优先，传入的文案、作用域插槽和可访问名称优先于语言包默认值。'],
     ],
@@ -61,6 +61,7 @@ export default {
       ["showOverflowTooltip / #overflow", "boolean / { row, column, value, rowIndex }", "只在内容被截断时提供悬停和键盘提示。默认读取单元格的实际文本，可在列或根组件传 #overflow 定制内容。配置列也可传 renderOverflow。"],
       ["stickyHeader / maxHeight", "boolean / number | string", "限定滚动区高度并固定表头。宽表的空状态在当前可见区域内居中。"],
       ["STable.data / columns", "Row[]、TableColumnOptions<Row>[]", "传入行数据，使用 columns 或 s-table-column 定义列。通过列的 children 或 #columns 生成多级表头。"],
+      ["renderCell / renderOverflow", "TableCellScope<Row, Value>", "字段列按 prop 推断 value。计算列可使用 `createTableColumn<Row>()`，按 accessor 的返回值推断。"],
       ["STableColumn.prop / label / sortable", "数据键、DisplayAble、boolean", "label 支持同名插槽，也可以使用 #header。sortable 生成可通过键盘操作的排序按钮。"],
       ["STableColumn.#cell / #default", "{ row, rowIndex, column, value }", "定制这一列的单元格。表格级 #cell 和 #header 可统一定制所有列。"],
       ["STable.sort / defaultSort", "TableSort | null", "使用 v-model:sort 控制排序，排序在行数据的副本上进行。"],
@@ -72,7 +73,7 @@ export default {
     exportName: 'SDataTable', label: '数据表格',
     description: '将 TanStack Table 的列定义和行模型渲染成表格。试着输入姓名，查看结果和空状态。',
     api: [
-      ['SDataTable.data / columns', 'Row[] / TableColumnOptions<Row>[]', '普通数据可以直接传入，也可以在默认插槽中声明 STableColumn。'],
+      ['SDataTable.data / columns', 'Row[] / TableColumnOptions<Row>[]', '普通数据与 Table 共用字段列、createTableColumn 计算列和 STableColumn 声明。'],
       ['SDataTable.table', 'Table<TFeatures, TData>', '使用已有表实例时传入 TanStack Vue Table v9 的 useTable() 结果。'],
       ['columnDef.meta / #overflow', 'TableColumnLayout / 作用域插槽', '表实例可在列的 meta 指定宽度、对齐、固定侧和截断提示。启用 TanStack 列尺寸、固定或可见性功能后，渲染跟随实例状态。'],
       ['SDataTable.empty', 'slot', '当当前行模型没有记录时，显示该插槽的内容。'],
@@ -215,6 +216,7 @@ export default {
     api: [
       ['SCodeBlock.#header / #title / #actions / #footer', 'slot', '可用 title 设置文件名，#actions 放复制按钮，#header 可自定义整个标题栏。'],
       ["code / lines / #line / #token", "string / CodeBlockLineInput[] / 插槽", "code 提供原始代码；lines 可传文本、含 variant 的行或高亮 token 序列，可逐行、逐 token 定制。"],
+      ["highlightCode / useHighlightedCode", "高亮工具", "普通代码块直接传 code。需要语法高亮时，按需导入高亮工具，将结果传给 lines。"],
       ["lineNumbers", "boolean", "开启后显示行号。"],
       ["startLine", "number", "首行行号，默认为 1。"],
       ["wrap", "boolean", "允许长行折行。"],

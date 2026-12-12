@@ -8,11 +8,11 @@ import { SSelect, type SelectEntry } from '@icecreamqaq/shadcn/select'
 
 const region = ref('ap-shanghai')
 const Europe = defineComponent({ render: () => h('strong', '欧洲') })
-const groups: SelectEntry[] = [
+const groups = [
   { label: '亚洲', options: [
     { value: 'ap-shanghai', label: async () => '上海' },
     { value: 'ap-tokyo', label: [h('span', '东京'), h('small', '（TYO）')] },
   ] },
   { label: Europe, options: [{ value: 'eu-berlin', label: () => '柏林' }] },
-]
+] satisfies SelectEntry[]
 </script>

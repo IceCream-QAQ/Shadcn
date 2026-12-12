@@ -1,5 +1,5 @@
 import { Fragment, h, isVNode, type VNode, type VNodeChild } from "vue"
-import { renderContent, type RenderContent } from "../../lib/render-content.js"
+import { renderContent, type BoundRenderContent, type RenderContent } from "../../lib/render-content.js"
 import type { DisplayAble } from "../../lib/display-able.js"
 import { DisplayContent } from "../../lib/display.js"
 import TableFooter from "./TableFooter.vue"
@@ -13,22 +13,42 @@ import TableEmpty from "./TableEmpty.vue"
 import OverflowCell from "./OverflowCell.vue"
 import { cellLayout, type TableColumnLayout } from "./layout.js"
 
-export interface TableColumnOptions<Row = Record<string, any>> extends TableColumnLayout {
-  prop?: Extract<keyof Row, string>
+type FieldKey<Row> = Extract<keyof Row, string>
+
+export interface ColumnDefinition<Row, Value = unknown, Key extends FieldKey<Row> = FieldKey<Row>> extends TableColumnLayout {
+  prop?: Key
   key?: string
   label?: DisplayAble
   children?: readonly TableColumnOptions<Row>[]
   sortable?: boolean
-  accessor?: (row: Row) => unknown
-  renderCell?: RenderContent<TableCellScope<Row>>
+  accessor?: (row: Row) => Value
+  renderCell?: BoundRenderContent<TableCellScope<Row, NoInfer<Value>>>
   renderHeader?: RenderContent<TableHeaderScope<Row>>
-  renderOverflow?: RenderContent<TableCellScope<Row>>
+  renderOverflow?: BoundRenderContent<TableCellScope<Row, NoInfer<Value>>>
 }
-export interface TableCellScope<Row> {
+
+type FieldColumn<Row> = {
+  [Key in FieldKey<Row>]-?: ColumnDefinition<Row, Row[Key], Key> & { prop: Key; accessor?: never }
+}[FieldKey<Row>]
+type AccessorColumn<Row, Value> = ColumnDefinition<Row, Value> & { accessor: (row: Row) => Value }
+type DisplayColumn<Row> = ColumnDefinition<Row> & { prop?: never; accessor?: never }
+
+export type TableColumnOptions<Row = Record<string, any>, Value = unknown> =
+  | FieldColumn<Row> | AccessorColumn<Row, Value> | DisplayColumn<Row>
+
+/** Give each accessor its own inferred return type before combining the columns. */
+export function createTableColumn<Row>() {
+  function define<Value>(column: AccessorColumn<Row, Value>): AccessorColumn<Row, Value>
+  function define(column: FieldColumn<Row> | DisplayColumn<Row>): FieldColumn<Row> | DisplayColumn<Row>
+  function define(column: TableColumnOptions<Row>) { return column }
+  return define
+}
+
+export interface TableCellScope<Row, Value = unknown> {
   row: Row
   rowIndex: number
   column: TableColumnOptions<Row>
-  value: unknown
+  value: Value
 }
 export interface TableHeaderScope<Row> { column: TableColumnOptions<Row> }
 export interface TableSort { key: string; order: "asc" | "desc" }
@@ -38,7 +58,8 @@ export interface TableDataProps<Row> {
   caption?: DisplayAble
   cellSpan?: (scope: TableCellScope<Row>) => TableCellSpan | undefined
   data?: readonly Row[]
-  columns?: readonly TableColumnOptions<Row>[]
+  // Resolve the row from data before contextually typing inline column callbacks.
+  columns?: readonly NoInfer<TableColumnOptions<Row>>[]
   rowKey?: Extract<keyof Row, string> | ((row: Row) => PropertyKey)
   sort?: TableSort | null
   defaultSort?: TableSort | null
@@ -138,8 +159,9 @@ export function tableSections<Row>(props: TableDataProps<Row>, slots: TableSlots
       const scope = { row, rowIndex, column, value }
       const span = props.cellSpan?.(scope)
       if (span?.rowspan === 0 || span?.colspan === 0) return null
-      const content = () => column.renderCell != null ? renderContent(column.renderCell, scope) : slots.cell?.(scope) ?? String(value ?? "")
-      const overflow = column.renderOverflow != null ? () => renderContent(column.renderOverflow, scope)
+      const { renderCell, renderOverflow }: ColumnDefinition<Row> = column
+      const content = () => renderCell != null ? renderContent(renderCell, scope) : slots.cell?.(scope) ?? String(value ?? "")
+      const overflow = renderOverflow != null ? () => renderContent(renderOverflow, scope)
         : slots.overflow ? () => slots.overflow!(scope) : undefined
       return h(TableCell, { key, ...span, ...cellLayout(layout, layouts, first, span?.colspan) }, () =>
         layout.showOverflowTooltip ? h(OverflowCell, null, { default: content, overflow }) : content())

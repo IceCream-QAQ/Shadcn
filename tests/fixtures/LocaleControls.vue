@@ -15,6 +15,11 @@
       <s-input :default-value="'keep'" clearable clear-label="Clear customer filter" />
     </s-config-provider>
     <s-pagination :total="120" :items-per-page="10" :page-sizes="[10, 20]" show-total />
+    <s-config-provider :locale="partial">
+      <s-pagination :total="20" show-total />
+    </s-config-provider>
+    <button type="button" @click="dialogs.confirm({ title: 'Partial language', locale: partial })">Ask with partial language</button>
+    <button id="remove-translations" type="button" @click="removeTranslations">Remove translations</button>
     <button type="button" @click="readChart">Read chart</button><output id="chart-snapshot">{{ chartSnapshot }}</output>
     <s-upload :request="upload" aria-label="Attachments" />
     <button id="fail-upload" @click="fail?.()">Fail upload</button>
@@ -33,17 +38,24 @@
 </template>
 
 <script setup lang="ts">
-import { defineComponent, h, inject, ref, type Ref } from "vue"
+import { defineComponent, h, inject, reactive, ref, type Ref } from "vue"
 import { CalendarDate } from "@internationalized/date"
 import {
   SButton, SChartTooltipContent, SConfigProvider, SDatePicker, SDateRangePicker, SDialogProvider, SImageViewer, SInput, SNumberField,
-  SPagination, SToaster, STour, SUpload, componentToString, createDialogService, enUS, toast, useDialog, zhCN, type UploadFile,
+  SPagination, SToaster, STour, SUpload, componentToString, createDialogService, enUS, toast, useDialog, zhCN, type LocalePackInput, type UploadFile,
 } from "@icecreamqaq/shadcn"
 const language = inject<Ref<string>>("fixture-language")!
 const changes = ref(0)
 const day = new CalendarDate(2026, 12, 5)
 const unit = { style: "unit", unit: "second", unitDisplay: "long" } as const
 const dialogs = createDialogService()
+const partial = reactive({
+  name: "en-US", messages: { confirm: "Proceed" }, reka: { paginationLabel: "Local pages", paginationNext: "Forward" },
+} satisfies LocalePackInput)
+function removeTranslations() {
+  Reflect.deleteProperty(partial.messages, "confirm")
+  Reflect.deleteProperty(partial.reka, "paginationNext")
+}
 const chartSnapshot = ref("")
 const tooltip = componentToString({ amount: { label: "Amount" } }, SChartTooltipContent)
 function readChart() {

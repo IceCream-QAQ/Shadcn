@@ -1,7 +1,7 @@
 <template>
   <section aria-label="Compact collections">
     <form aria-label="Location">
-      <s-combobox v-model="chosen" name="location" aria-label="Choose location" placeholder="Choose" search-placeholder="City search">
+      <s-combobox v-model="chosen" name="location" aria-label="Choose location" placeholder="Choose" search-placeholder="City search" clearable>
         <s-option-group :label="async () => 'Cities'">
           <s-option :value="city" text-value="Shanghai SHA" @select="capture">
             <template #label><b>上海</b></template>
@@ -16,6 +16,10 @@
     <s-combobox :model-value="0" search="Al" aria-label="Fixed collection" search-placeholder="Fixed query"
       :options="[{ value: 0, label: 'Alpha' }, { value: 1, label: 'Alpine' }]" @update:model-value="requested = $event" />
     <output data-testid="requested-choice">{{ requested }}</output>
+    <s-select v-model="account" :options="accounts" clearable :clear-value="0" aria-label="Account" clear-label="Reset account" />
+    <s-combobox v-model="teams" :options="accounts" multiple :max="1" clearable reset-model-value-on-clear
+      :clear-value="() => ['beta']" aria-label="Teams" search-placeholder="Find team" @invalid="invalid = $event" />
+    <output data-testid="selection-values">{{ account }}|{{ teams.join() }}|{{ invalid }}</output>
     <s-stepper :model-value="step" :linear="false" aria-label="Fixed steps" @update:model-value="stepRequest = $event">
       <s-stepper-item :step="1" label="First step" />
       <s-stepper-item :step="2" :label="async () => 'Second step'" />
@@ -48,6 +52,8 @@ const selectionEvent = shallowRef<unknown>()
 const capture = (event: CustomEvent) => { selectionEvent.value = event.detail.value }
 const dynamicLabel = ref('Initial city')
 const requested = ref()
+const accounts = [{ label: 'Accounts', options: [{ value: 'alpha', label: 'Alpha team' }, { value: 'beta', label: 'Beta team' }] }]
+const account = ref<string | 0>('alpha'), teams = ref(['alpha']), invalid = ref('')
 const step = ref(1)
 const stepRequest = ref<number>()
 const answers = ref('')

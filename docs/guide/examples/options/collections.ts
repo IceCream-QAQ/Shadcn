@@ -1,12 +1,15 @@
 import { defineComponent, h } from 'vue'
-import { SAlert, SDataTable, SSelect, STableColumn, type TableColumnOptions } from '@icecreamqaq/shadcn'
+import { SAlert, SDataTable, SSelect, STableColumn, createTableColumn, type TableColumnOptions } from '@icecreamqaq/shadcn'
 
 export default defineComponent({
   components: { SAlert, SDataTable, SSelect, STableColumn },
   data() {
     const members = [{ id: 1, name: '林舟', team: 'design' }, { id: 2, name: '陈夏', team: 'dev' }]
-    const columns: TableColumnOptions<typeof members[number]>[] = [
-      { prop: 'id', label: '编号', renderCell: ({ row }) => h('code', String(row.id)) },
+    type Member = typeof members[number]
+    const column = createTableColumn<Member>()
+    const columns: TableColumnOptions<Member>[] = [
+      { prop: 'id', label: '编号', renderCell: ({ value }) => h('code', value.toFixed()) },
+      column({ key: 'designer', label: '设计组', accessor: row => row.team === 'design', renderCell: ({ value }) => value ? '是' : '否' }),
     ]
     return {
       team: 'all', members, columns,

@@ -103,6 +103,13 @@ async function installConsumer() {
     'import { SCheckboxButton, SCheckboxGroup } from "@icecreamqaq/shadcn/checkbox-group"',
     'import { SCheckboxGroup as CheckboxFamilyGroup } from "@icecreamqaq/shadcn/checkbox"',
     'import type { OptionLabel, SOption, SOptionGroup } from "@icecreamqaq/shadcn/select"',
+    'import { enUS, type LocalePack, type LocalePackInput, type ShadcnOptions } from "@icecreamqaq/shadcn/config-provider"',
+    'const partial: LocalePackInput = { name: "fr-FR", messages: { total: count => count, cancel: null }, reka: { paginationPage: ({ page }) => String(page) } }',
+    'const language: ShadcnOptions = { locale: () => partial }',
+    'const complete: LocalePack = enUS',
+    'const total: string = complete.messages.total("1")',
+    '// @ts-expect-error Supplied entries must still match their message signatures.',
+    'const badLocale: LocalePackInput = { name: "fr-FR", messages: { total: "Total" } }',
     'type Assert<T extends true> = T',
     'type PrivateLayouts = "SAttachmentTrigger" | "SCardFooter" | "SFormControl" | "SPinInputSlot" | "SMessageScrollerViewport" | "SInputGroup"',
     'type ClosedGlobalSurface = Assert<Extract<PrivateLayouts, keyof GlobalComponents> extends never ? true : false>',
@@ -158,13 +165,20 @@ async function installConsumer() {
     'type RejectsUnknown = Assert<"unknown" extends ButtonVariants["variant"] ? true : false>',
   ].join("\n"))
   await $`bun run vue-tsc --noEmit`.cwd(consumer).quiet()
+  await copyFile("tests/fixtures/TypedCollections.vue", join(consumer, "TypedCollections.vue"))
   await writeFile(join(consumer, "strict-templates.json"), JSON.stringify({
-    extends: "./tsconfig.json", include: ["ButtonAndOverlayControls.vue"], vueCompilerOptions: { strictTemplates: true },
+    extends: "./tsconfig.json", include: ["ButtonAndOverlayControls.vue", "TypedCollections.vue"], vueCompilerOptions: { strictTemplates: true },
   }))
   await $`bun run vue-tsc --noEmit -p strict-templates.json`.cwd(consumer)
-  // Check this public subpath independently of the root's chart dependencies and global plugin.
-  await writeFile(join(consumer, "stepper.ts"), 'export { SStepper } from "@icecreamqaq/shadcn/stepper"')
-  await $`bun run tsc --noEmit --strict --skipLibCheck false --target ESNext --module ESNext --moduleResolution Bundler --types web-bluetooth stepper.ts`.cwd(consumer)
+  // Check public subpaths independently of the root's chart dependencies and global plugin.
+  await writeFile(join(consumer, "subpaths.ts"), [
+    'export { SStepper } from "@icecreamqaq/shadcn/stepper"',
+    'export { SSelect, SOption } from "@icecreamqaq/shadcn/select"',
+    'export { SCombobox } from "@icecreamqaq/shadcn/combobox"',
+    'export { STable, createTableColumn } from "@icecreamqaq/shadcn/table"',
+    'export { SDataTable } from "@icecreamqaq/shadcn/data-table"',
+  ].join("\n"))
+  await $`bun run tsc --noEmit --strict --skipLibCheck false --target ESNext --module ESNext --moduleResolution Bundler --types web-bluetooth subpaths.ts`.cwd(consumer)
   await $`bun run tsc --noEmit --strict --skipLibCheck --target ES2022 --module NodeNext contract.test.ts`.cwd(consumer).quiet()
   // Check the on-demand entry in a separate program so /plugin cannot augment Vue here.
   await writeFile(join(consumer, "on-demand.test.ts"), [

@@ -41,7 +41,36 @@ Select、NativeSelect、Combobox 和 Command 的选项可以用 `{ label, option
 
 Combobox 和 Select 共用 Option 与 OptionGroup。搜索词可用 `v-model:search` 单独绑定。富内容标签可用 `text-value` 设置稳定的过滤文字。
 
+### 选择器的值类型
+
+从 0.7.0 起，`options` 中的值决定 `v-model`、`default-value`、更新事件和插槽的类型。字符串选项会拒绝数字模型。分组子项也参与推断。需要保留混合值时，可以直接传入含多种值的数组，或用 `satisfies SelectEntry[]` 检查结构并保留原始类型。
+
+| 用法 | 更新事件的值 |
+| --- | --- |
+| 字符串单选 | `string` |
+| 字符串多选 | `string[]` |
+| 字符串单选 Select 开启 `clearable` | 默认是 `string \| null`，传入 `:clear-value="0"` 后为 `string \| 0` |
+| 字符串单选 Combobox 开启 `clearable` | 清空搜索词时保留选中值。另开 `reset-model-value-on-clear` 时，默认可收到 `null`，也可用 `:clear-value="() => undefined"` 指定空值 |
+
+只有声明式选项或数组为空时，组件从绑定值或初始值推断。子组件的值不会自动合并成父组件的类型。如果初始值不能代表所有选项，可以在组件前用 Vue 的 `@vue-generic` 明确值类型。
+
+```vue
+<!-- @vue-generic {string | number} -->
+<s-select v-model="account">
+  <s-option :value="0" label="访客" />
+  <s-option value="team" label="团队" />
+</s-select>
+```
+
+### 按列推断单元格值
+
 普通表格可以将配置列和声明列混用，配置列排在前面。`row-key` 接收字段名或函数。声明列支持 `v-if` 和 `v-for`。多级表头在配置中用 `children`，在声明列上用 `#columns` 放入子列。已有 TanStack 实例时，可继续用 `<s-data-table :table="table" />`，排序与行模型由该实例管理。
+
+在 `TableColumnOptions<Member>[]` 中，`prop: 'id'` 让 `renderCell` 和 `renderOverflow` 读取 `Member['id']`。计算列用 `createTableColumn<Member>()` 单独推断，每列可以返回不同类型。下方示例的编号是数字，设计组列是布尔值。若同时传入 `prop` 和 `accessor`，以访问器的结果为准。
+
+表格级 `#cell` 和 `#overflow` 可能收到不同列的值，`value` 保持 `unknown`，`row` 仍是完整的行类型。给声明式列单独指定字段时，可在 `<s-table-column prop="name">` 前写 `<!-- @vue-generic {Member, 'name'} -->`。
+
+升级到 0.7.0 时，如果项目曾用 `interface` 继承 `TableColumnOptions`，请改用交叉类型。列配置现在是字段列、计算列和展示列的联合类型。扩展业务属性可以写成 `type MemberColumn = TableColumnOptions<Member> & { visible?: boolean }`。
 
 <demo-frame :composition-demo="CompositionDemo" :options-demo="OptionsDemo">
 <template #composition>

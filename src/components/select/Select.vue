@@ -1,4 +1,7 @@
-<script setup lang="ts">
+<script setup lang="ts" generic="
+  Value = never, Multiple extends boolean = false, Clearable extends boolean = false,
+  const Clear extends string | number | symbol | null = null, Values extends readonly unknown[] = Value[], Fallback = unknown
+">
 import { useComponentLocale, type LocaleValue } from "../../locale/context.js"
 import type { SelectContentEmits, SelectContentProps, SelectRootEmits, SelectRootProps } from "reka-ui"
 import { reactiveOmit } from "@vueuse/core"
@@ -6,10 +9,10 @@ import { SelectRoot, Slot, VisuallyHidden, useForwardProps } from "reka-ui"
 import { Fragment, h, nextTick, useTemplateRef, type EmitsToProps, type FunctionalComponent, type HTMLAttributes, type VNode, type VNodeChild } from "vue"
 import ClearButton from "../input/ClearButton.vue"
 import { useControllableState } from "../../lib/controllable.js"
-import { ContentOutlet, renderContent, type RenderContent } from "../../lib/render-content.js"
+import { ContentOutlet, renderContent } from "../../lib/render-content.js"
 import { labelSlotKey, type Entry, type OptionEntry } from "./declarations.js"
 import { labelNode } from "./labels.js"
-import type { ResolvedOptionLabel, SelectEntry, SelectOption, SelectOptionGroup } from "./options.js"
+import type { ChoiceValue, SelectionProps, SelectionSlots, SelectionUpdate } from "./selection.js"
 import type { OptionValue } from "./values.js"
 import { useOptionCollection } from "./collection.js"
 import SelectTrigger from "./SelectTrigger.vue"
@@ -22,41 +25,32 @@ import SelectSeparator from "./SelectSeparator.vue"
 
 defineOptions({ name: "SSelect", inheritAttrs: false })
 
-type Scope = { modelValue: any; open: boolean }
-type OptionScope = { option: SelectOption; label: ResolvedOptionLabel }
-const props = withDefaults(defineProps<SelectRootProps<any> & {
+type Selected = ChoiceValue<Values, Fallback>
+type RootProps = Omit<SelectRootProps, "modelValue" | "defaultValue" | "multiple" | "by">
+const props = withDefaults(defineProps<RootProps & SelectionProps<Values, Multiple, Clear, Fallback> & {
   locale?: LocaleValue
-  options?: readonly SelectEntry[]
   contentProps?: SelectContentProps & HTMLAttributes & EmitsToProps<SelectContentEmits>
-  ariaLabel?: string
-  placeholder?: string
   size?: "sm" | "default"
-  renderOption?: RenderContent<OptionScope>
-  renderValue?: RenderContent<{ modelValue: any }>
-  clearable?: boolean
+  clearable?: Clearable & boolean
   clearLabel?: string
-  clearValue?: string | number | symbol | null
-}>(), { open: undefined, clearValue: null })
+  clearValue?: Clear
+}>(), { open: undefined })
 const { messages } = useComponentLocale(() => props.locale)
-const emit = defineEmits<SelectRootEmits<any> & { "before-clear": [event: MouseEvent]; clear: [event: MouseEvent] }>()
-const slots = defineSlots<{
-  default?(scope: Scope): VNode[]
-  options?(): VNode[]
-  option?(scope: OptionScope): VNode[]
-  "group-label"?(scope: { group: SelectOptionGroup; label: ResolvedOptionLabel }): VNode[]
-  value?(scope: { modelValue: any }): VNode[]
-}>()
+const emit = defineEmits<SelectRootEmits<NoInfer<SelectionUpdate<Selected, Multiple, Clearable, Clear>>> &
+  { "before-clear": [event: MouseEvent]; clear: [event: MouseEvent] }>()
+const slots = defineSlots<SelectionSlots<Selected, Multiple, Clear> & { options?(): VNode[] }>()
 const forwarded = useForwardProps(reactiveOmit(props, "locale", "options", "contentProps", "ariaLabel", "placeholder", "size", "by",
   "modelValue", "defaultValue", "open", "defaultOpen", "renderOption", "renderValue", "clearable", "clearLabel", "clearValue"))
 const open = useControllableState(() => props.open, () => props.defaultOpen ?? false, value => emit("update:open", value))
+const clearValue = () => props.clearValue ?? null
 const { publicValue, boxedValue, entriesFrom, Layout, equalBoxes, updateModel, renderLabel, SelectedLabels } =
-  useOptionCollection(props, value => emit("update:modelValue", value), "s-select", value => !!props.clearable && Object.is(value, props.clearValue))
+  useOptionCollection(props, value => emit("update:modelValue", value), "s-select", value => !!props.clearable && Object.is(value, clearValue()))
 const trigger = useTemplateRef<InstanceType<typeof SelectTrigger>>("trigger")
 function clear(event: MouseEvent) {
   if (props.disabled) return
   emit("before-clear", event)
   if (event.defaultPrevented) return
-  updateModel(props.multiple ? [] : props.clearValue)
+  updateModel(props.multiple ? [] : clearValue())
   emit("clear", event)
   nextTick(() => trigger.value?.$el?.focus({ preventScroll: true }))
 }

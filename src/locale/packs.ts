@@ -1,6 +1,6 @@
 import { defaultTranslations, type Translations } from "reka-ui"
 
-const english = {
+const english: Partial<LocaleMessages> = {
   close: "Close", cancel: "Cancel", confirm: "Confirm", confirmAction: "Confirm this action?",
   dismiss: "Dismiss", dismissAlert: "Dismiss alert", loading: "Loading", menu: "Menu", more: "More",
   search: "Search", clearSearch: "Clear search", clearInput: "Clear input", clearSelection: "Clear selection",
@@ -21,17 +21,31 @@ const english = {
   notifications: "Notifications", closeNotification: "Close notification",
 }
 
-export type LocaleMessages = Readonly<typeof english>
+export type LocaleMessages = Readonly<typeof chinese>
 export interface LocalePack {
   readonly name: string
   readonly messages: LocaleMessages
   readonly reka: Readonly<Translations>
 }
-export type LocaleValue = string | LocalePack
 
-export const enUS: LocalePack = Object.freeze({ name: "en-US", messages: Object.freeze(english), reka: defaultTranslations })
+type LocaleEntries<T> = { readonly [K in keyof T]?: T[K] | null | undefined }
 
-const chinese: LocaleMessages = {
+/** Missing entries in either dictionary inherit the Simplified Chinese text. */
+export interface LocalePackInput {
+  readonly name: string
+  readonly messages?: LocaleEntries<LocaleMessages>
+  readonly reka?: LocaleEntries<Translations>
+}
+export type LocaleValue = string | LocalePackInput
+
+export function mergeLocaleEntries<T extends object>(base: T, overrides?: LocaleEntries<T>): T {
+  if (!overrides || overrides === base) return base
+  const merged = { ...base }
+  for (const key in base) merged[key] = overrides[key] ?? base[key]
+  return merged
+}
+
+const chinese = {
   close: "关闭", cancel: "取消", confirm: "确认", confirmAction: "确认操作？",
   dismiss: "关闭", dismissAlert: "关闭提示", loading: "加载中", menu: "菜单", more: "更多",
   search: "搜索", clearSearch: "清除搜索", clearInput: "清除输入", clearSelection: "清除选择",
@@ -39,15 +53,15 @@ const chinese: LocaleMessages = {
   pickDate: "选择日期", pickRange: "选择日期范围", clearRange: "清除日期范围",
   lastWeek: "最近一周", lastMonth: "最近一个月", lastQuarter: "最近三个月",
   first: "首页", previous: "上一页", next: "下一页", last: "末页", morePages: "更多页码",
-  itemsPerPage: "每页条数", total: count => `共 ${count} 条`,
-  chooseFiles: "选择文件", remove: "移除", removeNamed: name => `移除 ${name}`,
+  itemsPerPage: "每页条数", total: (count: string) => `共 ${count} 条`,
+  chooseFiles: "选择文件", remove: "移除", removeNamed: (name: string) => `移除 ${name}`,
   uploading: "上传中", queued: "等待上传", uploadFailed: "上传失败", retry: "重试", waitForUploads: "请等待文件上传完成。",
-  imageViewer: "图片查看器", image: index => `第 ${index} 张图片`, previousImage: "上一张图片", nextImage: "下一张图片",
+  imageViewer: "图片查看器", image: (index: string) => `第 ${index} 张图片`, previousImage: "上一张图片", nextImage: "下一张图片",
   zoomOut: "缩小", zoomIn: "放大", rotateLeft: "向左旋转", rotateRight: "向右旋转", resetView: "复位", removeImage: "移除图片",
-  back: "上一步", nextStep: "下一步", finish: "完成", step: index => `第 ${index} 步`, previewAttachment: "预览附件",
+  back: "上一步", nextStep: "下一步", finish: "完成", step: (index: string) => `第 ${index} 步`, previewAttachment: "预览附件",
   breadcrumb: "面包屑导航", copy: "复制", copied: "已复制", scrollStart: "滚动到开头", scrollEnd: "滚动到末尾", messages: "消息",
   sidebar: "侧栏", mobileSidebar: "显示移动端侧栏。", toggleSidebar: "切换侧栏",
-  previousQuestion: "上一题", nextQuestion: "下一题", skip: "跳过", submit: "提交", questionProgress: "问卷进度", questionOf: (index, total) => `第 ${index} 题，共 ${total} 题`,
+  previousQuestion: "上一题", nextQuestion: "下一题", skip: "跳过", submit: "提交", questionProgress: "问卷进度", questionOf: (index: string, total: string) => `第 ${index} 题，共 ${total} 题`,
   answerOrSkip: "请选择答案或跳过此题。", answerRequired: "请选择答案后继续。",
   notifications: "通知", closeNotification: "关闭通知",
 }
@@ -72,3 +86,8 @@ const chinesePrimitives: Translations = {
   toastLabel: "通知", toastViewportLabel: "通知（{hotkey}）", yearPickerLabel: "选择年份", yearPickerPrev: "上一页", yearPickerNext: "下一页",
 }
 export const zhCN: LocalePack = Object.freeze({ name: "zh-CN", messages: Object.freeze(chinese), reka: Object.freeze(chinesePrimitives) })
+export const enUS: LocalePack = Object.freeze({
+  name: "en-US",
+  messages: Object.freeze(mergeLocaleEntries(zhCN.messages, english)),
+  reka: defaultTranslations,
+})

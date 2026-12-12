@@ -64,6 +64,15 @@ test("the plugin registers every public component under S names in a single app"
   await renderToString(app)
 })
 
+test("the plain code-block module keeps Shiki's language loaders separate", async () => {
+  expect(readFileSync("dist/components/code-block.js", "utf8")).not.toContain("shiki/")
+  const code = await import("@icecreamqaq/shadcn/code-block")
+  expect(code.highlightCode).toBe(ui.highlightCode)
+  const lines = await code.highlightCode("const n = 1", "ts")
+  expect(lines?.[0].map(token => token.content).join("")).toBe("const n = 1")
+  expect(lines?.[0].some(token => token.htmlStyle?.["--shiki-light"])).toBe(true)
+})
+
 test("local and global registrations resolve PascalCase and kebab-case in Vue templates", async () => {
   const template = '<div><SInput model-value="first" /><s-input model-value="second" /></div>'
   const local = createSSRApp({ components: { SInput: ui.SInput }, template })

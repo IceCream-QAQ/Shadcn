@@ -22,7 +22,11 @@ export default defineConfig({
     },
     rollupOptions: {
       external: id => external.some(pkg => id === pkg || id.startsWith(pkg + "/")),
-      output: { chunkFileNames: "shared/[name]-[hash].js" },
+      output: {
+        chunkFileNames: "shared/[name]-[hash].js",
+        // Keep Shiki's dynamic language imports out of the plain CodeBlock module.
+        manualChunks: { highlighter: ["src/components/code-block/useHighlightedCode.ts"] },
+      },
     },
   },
 })

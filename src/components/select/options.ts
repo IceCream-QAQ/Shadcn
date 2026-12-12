@@ -1,5 +1,5 @@
 import type { AcceptableValue } from "reka-ui"
-import type { RenderContent } from "../../lib/render-content.js"
+import type { BoundRenderContent } from "../../lib/render-content.js"
 import type { DisplayAble } from "../../lib/display-able.js"
 import type { VNodeChild } from "vue"
 import type { DisplayValue } from "../../lib/display-able.js"
@@ -12,7 +12,7 @@ export interface SelectOption<Label = DisplayAble, Value = any> {
   disabled?: boolean
   key?: PropertyKey
   textValue?: string
-  renderLabel?: RenderContent<{ option: SelectOption<Label, Value>; label: Label extends string ? string : ResolvedOptionLabel }>
+  renderLabel?: BoundRenderContent<{ option: SelectOption<Label, Value>; label: Label extends string ? string : ResolvedOptionLabel }>
 }
 
 export interface SelectOptionGroup<Label = DisplayAble, Value = any> {

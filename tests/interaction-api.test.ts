@@ -21,6 +21,22 @@ test("each writable public model declares its initial-value counterpart", () => 
 
 const render = (view: () => VNode) => renderToString(createSSRApp(view))
 
+test("field and computed columns render their own values and sort by the accessor", async () => {
+  const data = [{ id: 1, name: "Zoe" }, { id: 2, name: "Ada" }]
+  type User = typeof data[number]
+  const column = ui.createTableColumn<User>()
+  const columns: ui.TableColumnOptions<User>[] = [
+    { prop: "name", renderCell: ({ value }) => value.toUpperCase() },
+    column({ key: "rank", prop: "id", accessor: row => 10 - row.id, sortable: true,
+      renderCell: ({ value }) => value.toFixed(1) }),
+    column({ key: "active", accessor: row => row.id === 2, renderCell: ({ value }) => value ? "Enabled" : "Paused" }),
+  ]
+  for (const component of [ui.STable, ui.SDataTable]) {
+    const html = await render(() => h(component, { data, columns, defaultSort: { key: "rank", order: "asc" } }))
+    expect(html).toMatch(/>ADA<.*>8\.0<.*>Enabled<.*>ZOE<.*>9\.0<.*>Paused</)
+  }
+})
+
 test("data columns and conditional declarative columns render in order during SSR", async () => {
   const columns: ui.TableColumnOptions<{ id: number; name: string }>[] = [
     { prop: "id", label: "ID", renderCell: ({ row }) => h("code", String(row.id)) },

@@ -4,7 +4,7 @@ import { renderToString } from "vue/server-renderer"
 import { CalendarDate } from "@internationalized/date"
 import { ConfigProvider as RekaConfigProvider } from "reka-ui"
 import ShadcnVue, {
-  SCalendar, SChartTooltipContent, SConfigProvider, SDatePicker, SDateRangePicker, SNumberField, SPagination, SProgress, STable, SUpload,
+  SCalendar, SCarousel, SChartTooltipContent, SConfigProvider, SDatePicker, SDateRangePicker, SNumberField, SPagination, SProgress, STable, SUpload,
   zhCN, enUS, type LocaleValue, type ShadcnOptions,
 } from "@icecreamqaq/shadcn"
 
@@ -51,6 +51,39 @@ test("component locale, slots, explicit ARIA and formatter options have preceden
     expect(html).toContain(text)
 })
 
+test("partial packs fill missing messages and Reka labels from Chinese while keeping the requested region", async () => {
+  const pack = Object.freeze({
+    name: "en-US-u-nu-arab",
+    messages: Object.freeze({ chooseFiles: "Attach", pickDate: undefined, noResults: null }),
+    reka: Object.freeze({ paginationLabel: "Results", paginationNext: undefined, paginationPage: null }),
+  })
+  const html = await render(() => h(SConfigProvider, { locale: pack }, () => [
+    h(SDatePicker), h(SUpload, { request }), h(SCarousel), h(STable, { data: [] }),
+    h(SPagination, { total: 20, showTotal: true }),
+  ]), { locale: enUS })
+  for (const text of ["Attach", "选择日期", "暂无结果", "共 ٢٠ 条", 'aria-label="Results"', 'aria-label="下一页"',
+    'aria-label="第 ٢ 页"', 'aria-roledescription="轮播"', 'lang="en-US-u-nu-arab"'])
+    expect(html).toContain(text)
+  expect(pack.messages).not.toHaveProperty("total")
+  expect(pack.reka.paginationPage).toBeNull()
+  expect(pack.reka).not.toHaveProperty("carouselRoleDescription")
+})
+
+test("a dictionary may be omitted at the app or component level without losing explicit overrides", async () => {
+  const locale = { name: "en-US", messages: { total: (n: string) => `Matches ${n}`, pickDate: "" } }
+  const html = await render(() => h("section", [
+    h(SDatePicker), h(SPagination, { total: 40, showTotal: true }),
+    h(SPagination, { locale: { name: "en-US", reka: { paginationPage: ({ page }: { page: number }) => `Go ${page}` } },
+      total: 20, showTotal: true }),
+    h(SConfigProvider, { locale: { name: "en-US" }, translations: { paginationLabel: "Custom pages", paginationNext: undefined } },
+      () => h(SPagination, { total: 30, showTotal: true })),
+  ]), { locale })
+  for (const text of ["Matches 40", "共 20 条", "共 30 条", 'aria-label="第 2 页"', 'aria-label="Go 2"', 'aria-label="Custom pages"'])
+    expect(html).toContain(text)
+  expect(html).not.toContain("选择日期")
+  expect(html.match(/aria-label="下一页"/g)).toHaveLength(3)
+})
+
 test("existing explicit Reka translations still win over primitive defaults", async () => {
   const html = await render(() => h(RekaConfigProvider, { locale: "zh-CN", translations: {
     paginationLabel: "自定义分页", paginationPage: ({ page }: { page: number }) => `转至 ${page}`,
@@ -60,6 +93,14 @@ test("existing explicit Reka translations still win over primitive defaults", as
   const local = await render(() => h(RekaConfigProvider, { locale: "zh-CN", translations: { paginationLabel: "全局分页" } },
     () => h(SPagination, { locale: componentPack, total: 20, itemsPerPage: 10 })))
   expect(local).toContain('aria-label="组件分页"')
+})
+
+test("reusing a partial locale below a provider keeps its explicit Reka overrides", async () => {
+  const locale = { name: "en-GB", reka: { paginationNext: "Forward" } }
+  const html = await render(() => h(SConfigProvider, { locale, translations: { paginationLabel: "Invoices" } },
+    () => h(SPagination, { locale, total: 20, showTotal: true })))
+  for (const text of ['aria-label="Invoices"', 'aria-label="Forward"', 'aria-label="上一页"', "共 20 条"])
+    expect(html).toContain(text)
 })
 
 test("a getter supplied at installation resolves the current request's locale", async () => {

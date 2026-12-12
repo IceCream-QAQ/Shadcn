@@ -42,4 +42,22 @@ const language = ref('zh-CN')
 
 传入的 `placeholder`、`confirm-label`、`aria-label`、各组件的文案插槽及格式化回调优先使用。选项、表格记录、文件名和校验规则返回的错误文字由调用方管理。默认插槽提供实际地区代码 `locale`，可绑定到业务容器的 `lang` 属性。通过 `useDialog()` 调用的弹窗继承调用组件的语言，普通函数使用的弹窗服务继承宿主语言，单次调用也可指定 `locale`。
 
-语言包的 `messages` 管理组件文案，`reka` 管理底层原语的可访问名称和播报。例如 `{ ...zhCN, messages: { ...zhCN.messages, chooseFiles: '选择工单附件' } }` 可作为一个局部语言包使用。[交互示例](/components/config-provider)
+## 自定义语言包与缺失回退
+
+自定义语言包只需提供 `name` 和已有的译文。`messages` 管理组件文案，`reka` 管理底层控件的可访问名称和播报。两组都可以省略。组件会用简体中文逐项补齐缺失、`null` 或 `undefined` 的条目，包括带参数的文案函数。显式传入的空字符串会保留。
+
+```ts
+import type { LocalePackInput } from '@icecreamqaq/shadcn'
+
+const french: LocalePackInput = {
+  name: 'fr-FR',
+  messages: { confirm: 'Confirmer' },
+  reka: { paginationNext: 'Page suivante' },
+}
+```
+
+将 `french` 传给插件、`<s-config-provider :locale="french">` 或支持 `locale` 的组件后，确认按钮显示“Confirmer”，取消按钮回退为“取消”。日期和数字仍按 `fr-FR` 格式化。
+
+传入地区代码 `'en-US'` 会选择英文词典。传入自定义对象 `{ name: 'en-US', messages: { confirm: 'OK' } }` 时，其余条目仍回退到简体中文。若只想改动少量英文文案，可用 `{ ...enUS, messages: { ...enUS.messages, confirm: 'OK' } }` 保留其余英文译文。
+
+`LocalePackInput` 表示允许缺少条目的输入，`LocalePack` 保留完整词典的类型。[交互示例](/components/config-provider)

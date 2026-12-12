@@ -1,20 +1,26 @@
 import { computed, inject, provide, toValue, type App, type ComputedRef, type InjectionKey, type MaybeRefOrGetter } from "vue"
 import { injectConfigProviderContext } from "reka-ui"
-import { enUS, zhCN, type LocalePack, type LocaleValue } from "./packs.js"
+import { enUS, mergeLocaleEntries, zhCN, type LocalePack, type LocaleValue } from "./packs.js"
 export type { LocaleValue } from "./packs.js"
 
 const localeKey: InjectionKey<ComputedRef<LocalePack>> = Symbol("shadcn locale")
 export interface ShadcnOptions { locale?: MaybeRefOrGetter<LocaleValue> }
 
 function resolve(value: LocaleValue, parent?: LocalePack): LocalePack {
+  if (value === zhCN) return zhCN
+  if (value === enUS) return enUS
   let code: string
   try { code = Intl.getCanonicalLocales(typeof value === "string" ? value : value.name)[0] ?? zhCN.name }
   catch { code = zhCN.name }
+  if (typeof value !== "string") {
+    return {
+      name: code,
+      messages: mergeLocaleEntries(zhCN.messages, value.messages),
+      reka: mergeLocaleEntries(zhCN.reka, value.reka),
+    }
+  }
   const language = code.split("-")[0]
-  let pack: LocalePack
-  if (typeof value !== "string") pack = value
-  else if (parent?.name.split("-")[0] === language) pack = parent
-  else pack = language === "en" ? enUS : zhCN
+  const pack = parent?.name.split("-")[0] === language ? parent : language === "en" ? enUS : zhCN
   return code === pack.name ? pack : { ...pack, name: code }
 }
 export function installLocale(app: App, options?: ShadcnOptions) {

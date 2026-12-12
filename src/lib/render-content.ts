@@ -12,6 +12,11 @@ export type RenderContent<Scope extends object = Record<string, never>> =
   | ContentComponent
   | ((scope: Scope, context: Parameters<FunctionalComponent>[1]) => VNodeChild | DisplayValue | Promise<DisplayValue>)
 
+// An option or column travels with its own renderer. Keep the callback's
+// contextual type while allowing different item types in the same collection.
+type BoundCallback<T> = T extends (...args: infer Args) => infer Result ? { render(...args: Args): Result }["render"] : T
+export type BoundRenderContent<Scope extends object> = BoundCallback<RenderContent<Scope>>
+
 // Evaluate a factory once per reactive change, including promises returned by non-async functions.
 type Renderer = (scope: any, context: Parameters<FunctionalComponent>[1]) => VNodeChild | DisplayValue | Promise<DisplayValue>
 

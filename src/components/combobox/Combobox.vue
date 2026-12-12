@@ -1,4 +1,7 @@
-<script setup lang="ts">
+<script setup lang="ts" generic="
+  Value = never, Multiple extends boolean = false, Reset extends boolean = false,
+  const Clear = null, Values extends readonly unknown[] = Value[], Fallback = unknown
+">
 import { useComponentLocale, type LocaleValue } from "../../locale/context.js"
 import { useLocaleRoot } from "../../locale/primitive.js"
 import type { ComboboxRootEmits, ComboboxRootProps } from "reka-ui"
@@ -6,12 +9,12 @@ import { reactiveOmit } from "@vueuse/core"
 import { Check, ChevronDown, X } from "@lucide/vue"
 import { ComboboxCancel, ComboboxRoot as RekaComboboxRoot, useFilter, useForwardProps } from "reka-ui"
 import { h, type FunctionalComponent, type VNode } from "vue"
-import { ContentOutlet, renderContent, type RenderContent } from "../../lib/render-content.js"
+import { ContentOutlet, renderContent } from "../../lib/render-content.js"
 import { useControllableState } from "../../lib/controllable.js"
 import { useOptionCollection } from "../select/collection.js"
 import type { Entry, OptionEntry } from "../select/declarations.js"
 import { labelNode } from "../select/labels.js"
-import type { ResolvedOptionLabel, SelectEntry, SelectOption, SelectOptionGroup } from "../select/options.js"
+import type { ChoiceValue, SelectionProps, SelectionSlots, SelectionUpdate } from "../select/selection.js"
 import { OptionValue } from "../select/values.js"
 import Button from "../button/Button.vue"
 import ComboboxAnchor from "./ComboboxAnchor.vue"
@@ -26,29 +29,25 @@ import ComboboxViewport from "./ComboboxViewport.vue"
 import ComboboxFormFields from "./ComboboxFormFields.vue"
 
 defineOptions({ name: "SCombobox", inheritAttrs: false })
-type OptionScope = { option: SelectOption; label: ResolvedOptionLabel }
-const props = withDefaults(defineProps<ComboboxRootProps<any> & {
+type Selected = ChoiceValue<Values, Fallback>
+type RootProps = Omit<ComboboxRootProps<unknown, unknown>,
+  "modelValue" | "defaultValue" | "multiple" | "by" | "resetModelValueOnClear" | "clearValue">
+const props = withDefaults(defineProps<RootProps & SelectionProps<Values, Multiple, Clear, Fallback> & {
   locale?: LocaleValue
-  options?: readonly SelectEntry[]
-  ariaLabel?: string
-  placeholder?: string
   searchPlaceholder?: string
   search?: string
   defaultSearch?: string
   clearable?: boolean
-  renderOption?: RenderContent<OptionScope>
-  renderValue?: RenderContent<{ modelValue: any }>
+  resetModelValueOnClear?: Reset & boolean
+  clearValue?: () => (Multiple extends true ? readonly Selected[] | null | undefined : Clear)
 }>(), { open: undefined })
 const { messages } = useComponentLocale(() => props.locale)
 const ComboboxRoot = useLocaleRoot(RekaComboboxRoot)
-const emits = defineEmits<ComboboxRootEmits<any> & { "update:search": [value: string] }>()
-const slots = defineSlots<{
-  default?(scope: { open: boolean; modelValue: any }): VNode[]
-  option?(scope: OptionScope): VNode[]
-  "group-label"?(scope: { group: SelectOptionGroup; label: ResolvedOptionLabel }): VNode[]
-  value?(scope: { modelValue: any }): VNode[]
-  empty?(): VNode[]
+const emits = defineEmits<Omit<ComboboxRootEmits<NoInfer<Selected>>, "update:modelValue"> & {
+  "update:modelValue": [value: NoInfer<SelectionUpdate<Selected, Multiple, Reset, Clear>>]
+  "update:search": [value: string]
 }>()
+const slots = defineSlots<SelectionSlots<Selected, Multiple, Clear> & { empty?(): VNode[] }>()
 const query = useControllableState(() => props.search, () => props.defaultSearch ?? "", value => emits("update:search", value))
 const open = useControllableState(() => props.open, () => props.defaultOpen ?? false, value => emits("update:open", value))
 const { publicValue, boxedValue, entriesFrom, Layout, equalBoxes, updateModel, renderLabel, searchText, SelectedLabels } =

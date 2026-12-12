@@ -78,7 +78,7 @@ export function readPublicApi(typesDir: string, slugs: string[], { includeAliase
       let slots = typeOf(instance, "$slots")
       // Generic Vue SFCs publish a call signature whose first argument is props.
       const parameters = type.getCallSignatures()[0]?.getParameters()
-      if (!props && parameters?.[0]?.name === "__VLS_props") {
+      if (parameters?.[0]?.name === "__VLS_props") {
         props = checker.getNonNullableType(checker.getTypeOfSymbolAtLocation(parameters[0], file))
         if (parameters[1]) slots = typeOf(checker.getNonNullableType(checker.getTypeOfSymbolAtLocation(parameters[1], file)), "slots")
       }

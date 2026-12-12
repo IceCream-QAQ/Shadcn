@@ -1,0 +1,139 @@
+<script setup lang="ts">
+import { ref } from "vue"
+import {
+  SCombobox, SDataTable, SOption, SOptionGroup, SSelect, STable, STableColumn, createTableColumn,
+  type SelectEntry, type TableColumnOptions,
+} from "@icecreamqaq/shadcn"
+import { SSelect as Select } from "@icecreamqaq/shadcn/select"
+import { SCombobox as Combobox } from "@icecreamqaq/shadcn/combobox"
+import { createTableColumn as columnFactory } from "@icecreamqaq/shadcn/table"
+
+const options = [{ value: "qq", label: "QQ" }]
+const groups: SelectEntry<string, string>[] = [{ label: "Accounts", options }]
+const mixed = [{ value: "qq", label: "QQ" }, { value: 0, label: "Guest" }]
+const objects = [{ value: { id: 1 }, label: async () => "Ada" }]
+const selected = ref("qq"), nullable = ref<string | null>(null), many = ref<string[]>([])
+const multiple = ref(false)
+const stringOnly = (value: string) => value.toUpperCase()
+const numberOnly = (value: number) => value.toFixed()
+
+type Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends (<T>() => T extends B ? 1 : 2) ? true : false
+type Assert<T extends true> = T
+type Single = Parameters<typeof SSelect<string>>[0]
+type Multi = Parameters<typeof SCombobox<string, true>>[0]
+type Update<T> = T extends { "onUpdate:modelValue"?: (value: infer V) => unknown } ? V : never
+type SingleUpdate = Assert<Equal<Update<Single>, string>>
+type MultiUpdate = Assert<Equal<Update<Multi>, string[]>>
+type Clearable = Assert<Equal<Update<Parameters<typeof Select<string, false, true>>[0]>, string | null>>
+type Reset = Assert<Equal<Update<Parameters<typeof Combobox<string, false, true, 0>>[0]>, string | 0>>
+type Highlight = Assert<Equal<NonNullable<Parameters<NonNullable<Multi["onHighlight"]>>[0]>["value"], string>>
+type Invalid = Assert<Equal<Parameters<NonNullable<Multi["onInvalid"]>>[0], string>>
+type Slots = NonNullable<ReturnType<typeof SSelect<string>>["__ctx"]>["slots"]
+type OptionValue = Assert<Equal<Parameters<NonNullable<Slots["option"]>>[0]["option"]["value"], string>>
+const legacy: InstanceType<typeof SSelect>["$props"] = { options, modelValue: "qq" }
+// @ts-expect-error The default value has the same type as the selected value.
+const wrongInitial: Single = { defaultValue: 1 }
+// @ts-expect-error A multi-select callback receives the entire array.
+const wrongHandler: Multi = { "onUpdate:modelValue": stringOnly }
+
+type User = { id: number; name: string; note?: string }
+const rows: User[] = [{ id: 1, name: "Ada" }]
+const column = createTableColumn<User>()
+const columns: TableColumnOptions<User>[] = [
+  { prop: "name", renderCell: ({ value }) => value.toUpperCase(), renderOverflow: ({ value }) => value.trim() },
+  { label: "Group", children: [{ prop: "id", renderCell: ({ value }) => value.toFixed() }] },
+  column({ key: "active", accessor: row => row.id > 0, renderCell: ({ value }) => {
+    type BooleanValue = Assert<Equal<typeof value, boolean>>
+    return value ? "Yes" : "No"
+  } }),
+  columnFactory<User>()({ prop: "name", accessor: row => row.name.length, renderCell: ({ value }) => value.toFixed() }),
+]
+// @ts-expect-error The field value is a string.
+const wrongField: TableColumnOptions<User> = { prop: "name", renderCell: ({ value }) => value.toFixed() }
+// @ts-expect-error An optional field may be missing.
+const wrongOptional: TableColumnOptions<User> = { prop: "note", renderCell: ({ value }) => value.trim() }
+// @ts-expect-error The accessor returns a boolean.
+column({ accessor: row => row.id > 1, renderOverflow: ({ value }) => value.toFixed() })
+</script>
+
+<template>
+  <SSelect v-model="selected" :options="groups" @update:model-value="stringOnly">
+    <template #option="{ option }">{{ option.value.toUpperCase() }}</template>
+    <template #group-label="{ group }">{{ group.options[0]?.value.toUpperCase() }}</template>
+    <template #value="{ modelValue }">{{ modelValue?.toUpperCase() }}</template>
+  </SSelect>
+  <SCombobox v-model="many" multiple :options="options" @update:model-value="values => values.map(stringOnly)"
+    @highlight="item => item?.value.toUpperCase()" @invalid="stringOnly" :render-value="({ modelValue }) => modelValue.join()" />
+  <Select v-model="nullable" clearable :options="options" />
+  <Combobox clearable :options="options" @update:model-value="stringOnly" />
+  <SSelect :options="options" :clear-value="0" clearable @update:model-value="v => v === 0 ? '' : v.toUpperCase()" />
+  <SCombobox :options="options" reset-model-value-on-clear :clear-value="() => undefined" @update:model-value="v => v?.trim()" />
+  <SSelect :options="objects" :model-value="{ id: 2 }" :by="(a, b) => a.id === b.id" :render-option="({ option }) => option.value.id" />
+  <SCombobox :options="mixed" :model-value="0" />
+  <SSelect :options="[{ label: 'Pair', value: [1, 2] }]" :model-value="[1, 2]" />
+  <SSelect :options="[]" v-model="selected" />
+  <SSelect :default-value="selected" @update:model-value="v => v.toUpperCase()" />
+  <SSelect :options="[{ label: 'Zero', value: 0, renderLabel: ({ option }) => option.value.toFixed() }]" />
+  <SCombobox :multiple="multiple" :options="options" :model-value="multiple ? many : selected" />
+  <!-- @vue-generic {string | number} -->
+  <SSelect :model-value="0">
+    <SOptionGroup label="Account"><SOption :value="0" v-slot="{ value }">{{ value.toFixed() }}</SOption></SOptionGroup>
+  </SSelect>
+  <!-- @vue-expect-error -->
+  <SSelect :model-value="123" :options="options" />
+  <!-- @vue-expect-error -->
+  <SCombobox :model-value="123" :options="options" />
+  <!-- @vue-expect-error -->
+  <Select :options="groups" :default-value="1" />
+  <!-- @vue-expect-error -->
+  <Combobox :options="options" @update:model-value="numberOnly" />
+  <!-- @vue-expect-error -->
+  <SSelect :options="options" multiple :model-value="'qq'" />
+  <!-- @vue-expect-error -->
+  <SCombobox :options="options" multiple :model-value="['qq', 0]" />
+  <!-- @vue-expect-error -->
+  <SSelect :options="options" clearable v-model="selected" />
+  <!-- @vue-expect-error -->
+  <SCombobox :options="options" reset-model-value-on-clear @update:model-value="stringOnly" />
+  <!-- @vue-expect-error -->
+  <SCombobox :options="options" multiple :clear-value="() => [42]" />
+  <!-- @vue-expect-error -->
+  <SSelect :options="[{ value: 1 }]" />
+  <!-- @vue-expect-error -->
+  <SCombobox :options="[{ label: 'Group', options: [{ value: 1 }] }]" />
+  <!-- @vue-expect-error -->
+  <SSelect :options="objects" :model-value="{ id: 'bad' }" />
+  <!-- @vue-expect-error -->
+  <SCombobox :options="mixed" :model-value="false" />
+  <!-- @vue-expect-error -->
+  <SSelect :options="groups" :render-option="({ option }) => option.value.toFixed()" />
+  <!-- @vue-expect-error -->
+  <SCombobox :options="options" multiple :render-value="({ modelValue }) => modelValue.toUpperCase()" />
+  <!-- @vue-expect-error -->
+  <SCombobox :options="options" @invalid="numberOnly" />
+  <!-- @vue-expect-error -->
+  <SSelect :options="objects" :by="(a, b) => a.missing === b.id" />
+  <SCombobox :options="groups">
+    <template #option="{ option }">
+      <!-- @vue-expect-error -->
+      <span :title="option.value.toFixed()" />
+    </template>
+  </SCombobox>
+
+  <STable :data="rows" :columns="columns">
+    <template #cell="{ row, value }">
+      {{ row.name }}
+      <!-- @vue-expect-error -->
+      <span :title="row.missing" />
+      <!-- @vue-expect-error -->
+      <span :title="value.toUpperCase()" />
+    </template>
+  </STable>
+  <SDataTable :data="rows" :columns="[{ prop: 'id', renderCell: ({ value }) => value.toFixed() }]" />
+  <!-- @vue-generic {User, 'name'} -->
+  <STableColumn prop="name" v-slot="{ value }">{{ value.toUpperCase() }}</STableColumn>
+  <!-- @vue-expect-error -->
+  <STable :data="rows" :columns="[{ prop: 'missing' }]" />
+  <!-- @vue-expect-error -->
+  <STable :data="rows" :columns="[{ prop: 'name', renderCell: ({ value }) => value.toFixed() }]" />
+</template>
