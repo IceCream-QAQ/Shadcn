@@ -106,6 +106,7 @@ export default {
       ["s-sidebar-provider.#main", "{ open, openMobile, toggleSidebar }", "提供插槽即可生成与侧栏并列的 main 区域，也可独立使用 s-sidebar-inset。"],
       ["s-sidebar-provider.open / openMobile", "boolean", "桌面与移动端分别支持 v-model:open、v-model:open-mobile 及对应的默认值。"],
       ["s-sidebar-trigger / rail", "组件 / boolean", "外部触发按钮和可选边缘开关共享 Provider 状态。"],
+      ["SSidebar.class", "ClassValue", "类名作用于桌面侧栏容器或移动端的弹出面板。移动面板默认挂载到 body，样式选择器应直接匹配面板。"],
     ],
   },
   stepper: {

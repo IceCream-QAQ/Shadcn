@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { PrimitiveProps } from "reka-ui"
-import { cloneVNode, h, mergeProps, useAttrs, type HTMLAttributes, type VNode } from "vue"
+import { cloneVNode, h, mergeProps, useAttrs, type ButtonHTMLAttributes, type VNode } from "vue"
 import type { ButtonVariants } from "./index.js"
 import { cn } from "../../lib/cn.js"
 import { Primitive } from "reka-ui"
@@ -9,12 +9,13 @@ import { slotNodes } from "../../lib/declaration-nodes.js"
 
 defineOptions({ name: "SButton", inheritAttrs: false })
 
-interface Props extends PrimitiveProps {
+// Keep native listeners and attributes in $attrs while typing the public button.
+interface Props extends PrimitiveProps, /* @vue-ignore */ ButtonHTMLAttributes {
   variant?: ButtonVariants["variant"]
   size?: ButtonVariants["size"]
   loading?: boolean
   disabled?: boolean
-  class?: HTMLAttributes["class"]
+  class?: ButtonHTMLAttributes["class"]
 }
 
 const props = withDefaults(defineProps<Props>(), {

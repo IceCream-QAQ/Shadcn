@@ -219,6 +219,7 @@ export default {
       ["startLine", "number", "首行行号，默认为 1。"],
       ["wrap", "boolean", "允许长行折行。"],
       ['SCodeBlockCopyButton.value', 'string', '必填。传入需要复制的原始代码。'],
+      ['SCodeBlockCopyButton.aria-label', 'string', '自定义名称在复制成功后保持不变。省略时名称随语言和复制状态更新，读屏提示使用当前语言。'],
     ],
   },
   marker: {

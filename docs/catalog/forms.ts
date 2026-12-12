@@ -26,6 +26,7 @@ export default {
     api: [
       ["SButton.variant", 'ButtonVariants["variant"]', "默认使用 default，可选 destructive、outline、secondary、ghost 或 link。"],
       ["SButton.size", 'ButtonVariants["size"]', "Nova 默认按钮高 2rem。文字按钮还提供 xs、sm、lg，图标按钮提供 icon 及三个对应尺寸。"],
+      ["type / form / title / aria-label / @click", "原生按钮属性与事件", "原生属性和监听器传给实际按钮。表单内可用 @click.prevent 阻止默认提交。"],
       ["SButton.asChild", "boolean", "将行为与样式交给唯一的子元素，适合让链接保留其原生导航语义。"],
       ["SButton.disabled", "boolean", "使用默认 button 元素时，禁用鼠标和键盘激活。"],
       ["SButton.loading", "boolean", "显示加载指示并阻止重复操作。按钮保留可访问名称，加载结束后恢复调用方的图标和禁用状态。也支持 as-child 链接。"],

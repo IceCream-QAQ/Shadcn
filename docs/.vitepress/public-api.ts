@@ -42,7 +42,6 @@ export function readPublicApi(typesDir: string, slugs: string[], { includeAliase
     ["SToastToaster", forwardedType("/reka-ui/dist/index.d.ts", "ToastProviderProps")],
   ])
   const native: Record<string, Record<string,string>> = {
-    SButton: { type: '"button" | "submit" | "reset"', disabled: "boolean" },
     SNativeSelect: { disabled: "boolean" }, SChartCrosshair: { data: "Datum[]" },
   }
   const callbackProps: Record<string,string[]> = {

@@ -91,7 +91,7 @@ function itemNode(item: SidebarItemOption) {
       data-slot="sidebar"
       data-mobile="true"
       :side="side"
-      class="sv:bg-sidebar sv:text-sidebar-foreground sv:w-(--sv-sidebar-width) sv:p-0 sv:[&>button]:hidden"
+      :class="cn('sv:bg-sidebar sv:text-sidebar-foreground sv:w-(--sv-sidebar-width) sv:p-0 sv:[&>button]:hidden', props.class)"
       :style="{
         '--sv-sidebar-width': SIDEBAR_WIDTH_MOBILE,
       }"

@@ -14,6 +14,7 @@ import { checkCoreCapabilities } from "./test-core-capabilities"
 import { checkRemainingApi } from "./test-remaining-api"
 import { checkLocalization } from "./test-localization"
 import { checkPresetRendering } from "./test-preset-rendering"
+import { checkButtonAndOverlayControls } from "./test-button-and-overlay-controls"
 
 const consumer = await mkdtemp(join(tmpdir(), "shadcn-vue-consumer-"))
 const archive = `${manifest.name.replace(/^@/, "").replace("/", "-")}-${manifest.version}.tgz`
@@ -22,7 +23,7 @@ async function installConsumer() {
   await cp("examples/consumer", consumer, { recursive: true })
   await copyFile(archive, join(consumer, archive))
   const devDependencies: Record<string, string> = {}
-  for (const name of ["vite", "@vitejs/plugin-vue", "typescript", "vue-tsc"])
+  for (const name of ["vite", "@vitejs/plugin-vue", "typescript", "vue-tsc", "@types/web-bluetooth"])
     devDependencies[name] = (await Bun.file(`node_modules/${name}/package.json`).json()).version
   await writeFile(join(consumer, "package.json"), JSON.stringify({
     name: "independent-vue-consumer", private: true, type: "module",
@@ -49,6 +50,7 @@ async function installConsumer() {
   await copyFile("tests/fixtures/CoreCapabilities.vue", join(consumer, "CoreCapabilities.vue"))
   await copyFile("tests/fixtures/RemainingApi.vue", join(consumer, "RemainingApi.vue"))
   await copyFile("tests/fixtures/LocaleControls.vue", join(consumer, "LocaleControls.vue"))
+  await copyFile("tests/fixtures/ButtonAndOverlayControls.vue", join(consumer, "ButtonAndOverlayControls.vue"))
   await copyFile("tests/fixtures/downloaded-theme.json", join(consumer, "saved-theme.json"))
   await writeFile(join(consumer, "optional-theme.ts"), [
     'import "@icecreamqaq/shadcn/themes.css"',
@@ -85,6 +87,10 @@ async function installConsumer() {
     '  const section = document.body.appendChild(document.createElement("section"))',
     '  const locale = ref("zh-CN")',
     '  void import("./LocaleControls.vue").then(({ default: Demo }) => createApp(Demo).provide("fixture-language", locale).use(ShadcnVue, { locale }).mount(section))',
+    '}',
+    'if (location.search === "?button-overlays") {',
+    '  const section = document.body.appendChild(document.createElement("section"))',
+    '  void import("./ButtonAndOverlayControls.vue").then(({ default: Demo }) => createApp(Demo).mount(section))',
     '}',
   ].join("\n"))
   await writeFile(join(consumer, "contract.test.ts"), [
@@ -138,12 +144,27 @@ async function installConsumer() {
     'type ChartSlotId = Assert<Parameters<ChartSlot>[0]["id"] extends string ? true : false>',
     'type AcceptsOutline = Assert<"outline" extends ButtonVariants["variant"] ? true : false>',
     'type ButtonProps = InstanceType<typeof SButton>["$props"]',
+    'const native: ButtonProps = { type: "submit", form: "save", title: "Save", "aria-label": "Save", onClick: (e: MouseEvent) => e.preventDefault() }',
+    'const nativeSubpath: InstanceType<typeof SubpathButton>["$props"] = native',
+    '// @ts-expect-error A button only supports native button types.',
+    'const badType: ButtonProps = { type: "text" }',
+    '// @ts-expect-error A click listener does not receive a keyboard event.',
+    'const badClick: ButtonProps = { onClick: (event: KeyboardEvent) => event.key }',
+    '// @ts-expect-error Forwarding native attributes must not allow arbitrary names.',
+    'const misspelled: ButtonProps = { titile: "Save" }',
     '// @ts-expect-error A component with resolved declaration files must reject this prop value.',
     'type RejectsInvalidSize = Assert<"huge" extends ButtonProps["size"] ? true : false>',
     '// @ts-expect-error A missing variant must be rejected.',
     'type RejectsUnknown = Assert<"unknown" extends ButtonVariants["variant"] ? true : false>',
   ].join("\n"))
   await $`bun run vue-tsc --noEmit`.cwd(consumer).quiet()
+  await writeFile(join(consumer, "strict-templates.json"), JSON.stringify({
+    extends: "./tsconfig.json", include: ["ButtonAndOverlayControls.vue"], vueCompilerOptions: { strictTemplates: true },
+  }))
+  await $`bun run vue-tsc --noEmit -p strict-templates.json`.cwd(consumer)
+  // Check this public subpath independently of the root's chart dependencies and global plugin.
+  await writeFile(join(consumer, "stepper.ts"), 'export { SStepper } from "@icecreamqaq/shadcn/stepper"')
+  await $`bun run tsc --noEmit --strict --skipLibCheck false --target ESNext --module ESNext --moduleResolution Bundler --types web-bluetooth stepper.ts`.cwd(consumer)
   await $`bun run tsc --noEmit --strict --skipLibCheck --target ES2022 --module NodeNext contract.test.ts`.cwd(consumer).quiet()
   // Check the on-demand entry in a separate program so /plugin cannot augment Vue here.
   await writeFile(join(consumer, "on-demand.test.ts"), [
@@ -297,6 +318,8 @@ async function testBrowser() {
       await checkRemainingApi(page)
       await page.goto(server.url.href + "?locale")
       await checkLocalization(page)
+      await page.goto(server.url.href + "?button-overlays")
+      await checkButtonAndOverlayControls(page)
       await checkPresetRendering(page, server.url.href)
       assert.deepEqual(errors, [])
     } finally {

@@ -21,7 +21,8 @@ const props = defineProps<StepperRootProps & {
 }>()
 useComponentLocale(() => props.locale)
 const StepperRoot = useLocaleRoot(RekaStepperRoot)
-type RootScope = Parameters<NonNullable<InstanceType<typeof StepperRoot>["$slots"]["default"]>>[0]
+// Refer to the imported primitive so declaration emit keeps the Reka type reference.
+type RootScope = Parameters<NonNullable<InstanceType<typeof RekaStepperRoot>["$slots"]["default"]>>[0]
 type ConfiguredStep = StepScope & { item: StepperEntry }
 defineSlots<{
   default?(scope: RootScope): VNode[]

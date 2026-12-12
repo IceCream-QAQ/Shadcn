@@ -29,14 +29,15 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits)
 
 <template>
   <DialogPortal>
-    <DialogOverlay class="sv:grid sv:place-items-center sv:overflow-y-auto" @after-leave="emits('partClosed', 'overlay')">
+    <!-- Keep percentage limits relative to the overlay even when the panel requests a wider width. -->
+    <DialogOverlay class="sv:grid sv:grid-cols-1 sv:place-items-center sv:overflow-y-auto" @after-leave="emits('partClosed', 'overlay')">
       <DialogContent
         data-sv-ui
         data-slot="dialog-content"
         :lang="locale"
         :class="
           cn(
-            'sv:relative sv:z-50 sv:my-4 sv:grid sv:w-full sv:max-w-[calc(100%-2rem)] sv:gap-4 sv:rounded-lg sv:border sv:border-border sv:bg-background sv:p-6 sv:shadow-lg sv:duration-200 sv:sm:max-w-lg',
+            'sv:relative sv:z-50 sv:my-4 sv:grid sv:grid-cols-1 sv:min-w-0 sv:w-full sv:max-w-[calc(100%-2rem)] sv:wrap-anywhere sv:gap-4 sv:rounded-lg sv:border sv:border-border sv:bg-background sv:p-6 sv:shadow-lg sv:duration-200 sv:sm:max-w-lg',
             props.class,
           )
         "

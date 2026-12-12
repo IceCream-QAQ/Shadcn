@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useComponentLocale, type LocaleValue } from "../../locale/context.js"
-import type { HTMLAttributes } from "vue"
+import type { ButtonHTMLAttributes } from "vue"
 import { PanelLeft } from "@lucide/vue"
 import { cn } from "../../lib/cn.js"
 import { Button } from "../button/index.js"
@@ -8,10 +8,11 @@ import { useSidebar } from "./utils.js"
 
 defineOptions({ name: "SSidebarTrigger" })
 
-const props = defineProps<{
+interface Props extends /* @vue-ignore */ ButtonHTMLAttributes {
   locale?: LocaleValue
-  class?: HTMLAttributes["class"]
-}>()
+  class?: ButtonHTMLAttributes["class"]
+}
+const props = defineProps<Props>()
 const { messages } = useComponentLocale(() => props.locale)
 const { toggleSidebar } = useSidebar()
 </script>
