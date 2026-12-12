@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useComponentLocale, type LocaleValue } from "../../locale/context.js"
 import { ChevronLeft, ChevronRight, Maximize, RotateCcw, RotateCw, Trash2, ZoomIn, ZoomOut } from "@lucide/vue"
 import { computed, ref, watch, type HTMLAttributes } from "vue"
 import { cn } from "../../lib/cn.js"
@@ -9,6 +10,7 @@ import type { ViewerImage } from "./types.js"
 
 defineOptions({ name: "SImageViewer" })
 const props = withDefaults(defineProps<{
+  locale?: LocaleValue
   images?: readonly ViewerImage[]
   defaultImages?: readonly ViewerImage[]
   index?: number
@@ -18,6 +20,7 @@ const props = withDefaults(defineProps<{
   editable?: boolean
   class?: HTMLAttributes["class"]
 }>(), { open: undefined })
+const { locale: currentLocale, messages, formatNumber } = useComponentLocale(() => props.locale)
 const emit = defineEmits<{
   "update:images": [images: ViewerImage[]]
   "update:index": [index: number]
@@ -38,7 +41,9 @@ let drag: { pointer: number; x: number; y: number } | undefined
 let opener: HTMLElement | null = null
 
 const src = (image: ViewerImage) => typeof image === "string" ? image : image.src
-const alt = (image: ViewerImage, i: number) => (typeof image === "object" && image.alt) || `Image ${i + 1}`
+const imageName = (i: number) => messages.value.image(formatNumber(i + 1))
+const alt = (image: ViewerImage, i: number) => typeof image === "string" ? imageName(i) : image.alt ?? imageName(i)
+const buttonLabel = (image: ViewerImage, i: number) => alt(image, i) || imageName(i)
 function reset() {
   scale.value = 1
   angle.value = 0
@@ -101,16 +106,16 @@ const dialogContent = {
 </script>
 
 <template>
-  <div ref="thumbnails" data-sv-ui data-slot="image-viewer" tabindex="-1" :class="cn('sv:flex sv:flex-wrap sv:gap-2', props.class)">
+  <div ref="thumbnails" data-sv-ui data-slot="image-viewer" :lang="currentLocale" tabindex="-1" :class="cn('sv:flex sv:flex-wrap sv:gap-2', props.class)">
     <button v-for="(image, i) in images" :key="typeof image === 'object' && image.key != null ? image.key : i"
-      data-sv-ui data-slot="image-viewer-thumbnail" type="button" aria-haspopup="dialog" :aria-label="alt(image, i)"
+      data-sv-ui data-slot="image-viewer-thumbnail" type="button" aria-haspopup="dialog" :aria-label="buttonLabel(image, i)"
       class="sv:size-16 sv:overflow-hidden sv:rounded-md sv:border sv:bg-muted sv:focus-visible:ring-2 sv:focus-visible:ring-ring"
       @click="show(i, $event)">
       <slot name="thumbnail" :image="image" :index="i"><img :src="src(image)" alt="" class="sv:size-full sv:object-cover" /></slot>
     </button>
-    <Dialog :open="open && !!current" @update:open="open = $event" title="Image viewer" :content-props="dialogContent">
+    <Dialog :open="open && !!current" @update:open="open = $event" :title="messages.imageViewer" :content-props="dialogContent">
       <template v-if="current" #content>
-        <div data-sv-ui data-slot="image-viewer-viewport" role="group" :aria-label="alt(current, activeIndex)" tabindex="0"
+        <div data-sv-ui data-slot="image-viewer-viewport" role="group" :aria-label="buttonLabel(current, activeIndex)" tabindex="0"
           class="sv:flex sv:h-[min(55dvh,36rem)] sv:touch-none sv:items-center sv:justify-center sv:overflow-hidden sv:rounded-md sv:bg-muted sv:select-none sv:cursor-grab sv:active:cursor-grabbing"
           @pointerdown="beginPan" @pointermove="pan" @pointerup="endPan" @pointercancel="endPan" @lostpointercapture="endPan"
           @wheel.prevent="zoom($event.deltaY < 0 ? 1.25 : 0.8)">
@@ -118,15 +123,15 @@ const dialogContent = {
             :style="{ transform: `translate(${offset.x}px, ${offset.y}px) rotate(${angle}deg) scale(${scale})` }" />
         </div>
         <div data-sv-ui data-slot="image-viewer-controls" class="sv:flex sv:flex-wrap sv:items-center sv:justify-center sv:gap-1">
-          <Button type="button" variant="ghost" size="icon-sm" aria-label="Previous image" :disabled="images.length < 2" @click="move(-1)"><ChevronLeft aria-hidden="true" /></Button>
-          <span aria-live="polite" class="sv:px-1 sv:text-sm sv:tabular-nums">{{ activeIndex + 1 }} / {{ images.length }}</span>
-          <Button type="button" variant="ghost" size="icon-sm" aria-label="Next image" :disabled="images.length < 2" @click="move(1)"><ChevronRight aria-hidden="true" /></Button>
-          <Button type="button" variant="ghost" size="icon-sm" aria-label="Zoom out" :disabled="scale <= 0.25" @click="zoom(0.8)"><ZoomOut aria-hidden="true" /></Button>
-          <Button type="button" variant="ghost" size="icon-sm" aria-label="Zoom in" :disabled="scale >= 8" @click="zoom(1.25)"><ZoomIn aria-hidden="true" /></Button>
-          <Button type="button" variant="ghost" size="icon-sm" aria-label="Rotate left" @click="angle -= 90"><RotateCcw aria-hidden="true" /></Button>
-          <Button type="button" variant="ghost" size="icon-sm" aria-label="Rotate right" @click="angle += 90"><RotateCw aria-hidden="true" /></Button>
-          <Button type="button" variant="ghost" size="icon-sm" aria-label="Reset view" @click="reset"><Maximize aria-hidden="true" /></Button>
-          <Button v-if="editable" type="button" variant="ghost" size="icon-sm" aria-label="Remove image" @click="remove"><Trash2 aria-hidden="true" /></Button>
+          <Button type="button" variant="ghost" size="icon-sm" :aria-label="messages.previousImage" :disabled="images.length < 2" @click="move(-1)"><ChevronLeft aria-hidden="true" /></Button>
+          <span aria-live="polite" class="sv:px-1 sv:text-sm sv:tabular-nums">{{ formatNumber(activeIndex + 1) }} / {{ formatNumber(images.length) }}</span>
+          <Button type="button" variant="ghost" size="icon-sm" :aria-label="messages.nextImage" :disabled="images.length < 2" @click="move(1)"><ChevronRight aria-hidden="true" /></Button>
+          <Button type="button" variant="ghost" size="icon-sm" :aria-label="messages.zoomOut" :disabled="scale <= 0.25" @click="zoom(0.8)"><ZoomOut aria-hidden="true" /></Button>
+          <Button type="button" variant="ghost" size="icon-sm" :aria-label="messages.zoomIn" :disabled="scale >= 8" @click="zoom(1.25)"><ZoomIn aria-hidden="true" /></Button>
+          <Button type="button" variant="ghost" size="icon-sm" :aria-label="messages.rotateLeft" @click="angle -= 90"><RotateCcw aria-hidden="true" /></Button>
+          <Button type="button" variant="ghost" size="icon-sm" :aria-label="messages.rotateRight" @click="angle += 90"><RotateCw aria-hidden="true" /></Button>
+          <Button type="button" variant="ghost" size="icon-sm" :aria-label="messages.resetView" @click="reset"><Maximize aria-hidden="true" /></Button>
+          <Button v-if="editable" type="button" variant="ghost" size="icon-sm" :aria-label="messages.removeImage" @click="remove"><Trash2 aria-hidden="true" /></Button>
         </div>
       </template>
     </Dialog>

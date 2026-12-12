@@ -2,10 +2,12 @@
 import { Form as VeeForm, type FormSlotProps, type GenericObject, type InvalidSubmissionHandler, type SubmissionHandler } from "vee-validate"
 import { useForwardExpose } from "reka-ui"
 import { getCurrentInstance } from "vue"
+import { useComponentLocale, type LocaleValue } from "../../locale/context.js"
 import FormValues from "./FormValues.vue"
 
 defineOptions({ name: "SForm", inheritAttrs: false })
 const props = defineProps<{
+  locale?: LocaleValue
   modelValue?: GenericObject
   defaultValue?: GenericObject
   initialValues?: GenericObject
@@ -21,6 +23,7 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ "update:modelValue": [values: GenericObject] }>()
 defineSlots<{ default?(scope: FormSlotProps): any }>()
+useComponentLocale(() => props.locale)
 const initial = props.modelValue ?? props.defaultValue ?? props.initialValues
 const { forwardRef } = useForwardExpose()
 const instance = getCurrentInstance()

@@ -1,9 +1,11 @@
 <script setup lang="ts">
+import { useComponentLocale, type LocaleValue } from "../../locale/context.js"
+import { useLocaleRoot } from "../../locale/primitive.js"
 import type { StepperRootEmits, StepperRootProps } from "reka-ui"
 import { cloneVNode, type HTMLAttributes, type VNode } from "vue"
 import { reactiveOmit } from "@vueuse/core"
 import { cn } from "../../lib/cn.js"
-import { StepperRoot, useForwardProps } from "reka-ui"
+import { StepperRoot as RekaStepperRoot, useForwardProps } from "reka-ui"
 import { useControllableState } from "../../lib/controllable.js"
 import { declarationNodes, RenderNodes } from "../../lib/declaration-nodes.js"
 import { ContentOutlet, type RenderContent } from "../../lib/render-content.js"
@@ -12,10 +14,13 @@ import type { StepperEntry, StepScope } from "./types.js"
 
 defineOptions({ name: "SStepper" })
 const props = defineProps<StepperRootProps & {
+  locale?: LocaleValue
   items?: readonly StepperEntry[]
   renderLabel?: RenderContent<{ item: StepperEntry }>
   class?: HTMLAttributes["class"]
 }>()
+useComponentLocale(() => props.locale)
+const StepperRoot = useLocaleRoot(RekaStepperRoot)
 type RootScope = Parameters<NonNullable<InstanceType<typeof StepperRoot>["$slots"]["default"]>>[0]
 type ConfiguredStep = StepScope & { item: StepperEntry }
 defineSlots<{
@@ -27,7 +32,7 @@ defineSlots<{
 }>()
 const emits = defineEmits<StepperRootEmits>()
 const active = useControllableState(() => props.modelValue, () => props.defaultValue ?? 1, value => emits("update:modelValue", value))
-const forwarded = useForwardProps(reactiveOmit(props, "items", "renderLabel", "class", "modelValue", "defaultValue"))
+const forwarded = useForwardProps(reactiveOmit(props, "locale", "items", "renderLabel", "class", "modelValue", "defaultValue"))
 function declared(nodes: VNode[]) {
   return declarationNodes(nodes, [StepperItem]).map((node, i, all) =>
     cloneVNode(node, { key: node.key ?? node.props?.step, "data-last": i === all.length - 1 ? "" : undefined }))
@@ -40,7 +45,7 @@ function declared(nodes: VNode[]) {
     <RenderNodes v-if="$slots.default" :nodes="declared($slots.default(scope))" />
     <template v-else>
       <StepperItem v-for="(item, index) in items" :key="item.step ?? item.value" :step="item.step ?? item.value"
-        :title="item.title" :label="item.label" :description="item.description" :icon="item.icon" :disabled="item.disabled" :completed="item.completed"
+        :locale="item.locale" :title="item.title" :label="item.label" :description="item.description" :icon="item.icon" :disabled="item.disabled" :completed="item.completed"
         :data-last="index === (items?.length ?? 0) - 1 ? '' : undefined">
         <template v-if="$slots.title" #title="state"><slot name="title" :item="item" v-bind="state" /></template>
         <template v-if="$slots.label || renderLabel" #label="state"><slot name="label" :item="item" v-bind="state"><ContentOutlet :content="renderLabel" :scope="{ item }" /></slot></template>

@@ -6,16 +6,19 @@ import { ContentOutlet, type RenderContent } from "../../lib/render-content.js"
 import FieldLegend from "./FieldLegend.vue"
 import type { FieldVariants } from "./index.js"
 import { fieldLayoutKey } from "./layout.js"
+import { useComponentLocale, type LocaleValue } from "../../locale/context.js"
 
 defineOptions({ name: "SFieldSet" })
 
 const props = defineProps<{
+  locale?: LocaleValue
   legend?: RenderContent
   legendVariant?: "legend" | "label"
   class?: HTMLAttributes["class"]
   labelWidth?: number | string
   orientation?: FieldVariants["orientation"]
 }>()
+useComponentLocale(() => props.locale)
 const layout = computed(() => ({ hasColumn: props.labelWidth != null, orientation: props.orientation ?? (props.labelWidth != null ? "responsive" : undefined) }))
 provide(fieldLayoutKey, layout)
 defineSlots<{ default?(): any; legend?(): any; actions?(): any }>()

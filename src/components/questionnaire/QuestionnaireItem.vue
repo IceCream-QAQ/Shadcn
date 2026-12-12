@@ -12,6 +12,7 @@ import QuestionnaireChoice from "./QuestionnaireChoice.vue"
 import QuestionnaireInput from "./QuestionnaireInput.vue"
 import QuestionnaireError from "./QuestionnaireError.vue"
 import { useControllableState } from "../../lib/controllable.js"
+import { useComponentLocale, type LocaleValue } from "../../locale/context.js"
 import { computed, onBeforeUnmount, ref, shallowRef, useAttrs, watch } from "vue"
 import {
   compareDocumentOrder,
@@ -31,6 +32,7 @@ defineOptions({
 })
 
 const props = withDefaults(defineProps<{
+  locale?: LocaleValue
   class?: HTMLAttributes["class"]
   title?: DisplayAble
   label?: DisplayAble
@@ -75,6 +77,7 @@ const emits = defineEmits<{
 }>()
 
 const attrs = useAttrs()
+useComponentLocale(() => props.locale)
 const root = injectQuestionnaireRootContext()
 
 const itemElement = ref<HTMLFieldSetElement | null>(null)

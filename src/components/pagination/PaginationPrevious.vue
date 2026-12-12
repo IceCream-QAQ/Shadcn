@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useComponentLocale } from "../../locale/context.js"
 import type { PaginationPrevProps } from "reka-ui"
 import type { HTMLAttributes } from "vue"
 import type { ButtonVariants } from "../button/index.js"
@@ -8,6 +9,7 @@ import { cn } from "../../lib/cn.js"
 import { PaginationPrev, useForwardProps } from "reka-ui"
 import { buttonVariants } from "../button/index.js"
 
+const { messages } = useComponentLocale()
 defineOptions({ name: "SPaginationPrevious" })
 
 const props = withDefaults(defineProps<PaginationPrevProps & {
@@ -30,7 +32,7 @@ const forwarded = useForwardProps(delegatedProps)
   >
     <slot>
       <ChevronLeftIcon />
-      <span data-sv-ui class="sv:hidden sv:sm:block">Previous</span>
+      <span data-sv-ui class="sv:hidden sv:sm:block">{{ messages.previous }}</span>
     </slot>
   </PaginationPrev>
 </template>

@@ -1,8 +1,10 @@
-import { computed, inject, markRaw, shallowReactive, type ComputedRef, type InjectionKey } from "vue"
+import { computed, inject, markRaw, shallowReactive, type ComputedRef, type InjectionKey, type MaybeRefOrGetter } from "vue"
 import type { RenderContent } from "../../lib/render-content.js"
+import { useComponentLocale, type LocaleValue } from "../../locale/context.js"
 
 export interface DialogActionScope { open: boolean; close: () => void }
 export interface DialogOptions {
+  locale?: MaybeRefOrGetter<LocaleValue>
   title: RenderContent<DialogActionScope>
   description?: RenderContent<DialogActionScope>
   confirmLabel?: RenderContent<DialogActionScope>
@@ -66,5 +68,9 @@ export function createDialogService(): DialogService {
 export function useDialog(): DialogActions {
   const actions = inject(dialogActionsKey)
   if (!actions) throw new Error("useDialog() requires an ancestor SDialogProvider.")
-  return actions
+  const { pack } = useComponentLocale()
+  function scoped(input: string | DialogOptions): DialogOptions {
+    return typeof input === "string" ? { title: input, locale: pack } : { ...input, locale: input.locale ?? pack }
+  }
+  return { confirm: input => actions.confirm(scoped(input)), alert: input => actions.alert(scoped(input)) }
 }

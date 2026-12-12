@@ -9,19 +9,22 @@ import TableFooter from "./TableFooter.vue"
 import { useControllableState } from "../../lib/controllable.js"
 import { tableSections, type TableDataProps, type TableSlots, type TableSort } from "./columns.js"
 import { cssSize, usePinnedColumns } from "./layout.js"
+import { useComponentLocale, type LocaleValue } from "../../locale/context.js"
 
 defineOptions({ name: "STable" })
 
 const props = defineProps<TableDataProps<Row> & {
+  locale?: LocaleValue
   class?: HTMLAttributes["class"]
 }>()
 const slots = defineSlots<TableSlots<Row>>()
+const { locale, messages } = useComponentLocale(() => props.locale)
 usePinnedColumns(useTemplateRef<HTMLTableElement>("nativeTable"))
 const emit = defineEmits<{ "update:sort": [sort: TableSort | null] }>()
 const sort = useControllableState(() => props.sort, () => props.defaultSort ?? null, value => emit("update:sort", value))
 const Sections = ({ nodes }: { nodes?: VNodeChild }) => {
   if (props.data !== undefined || props.columns !== undefined || declarationNodes(nodes, [TableColumn]).length)
-    return tableSections(props, slots, sort.value, value => { sort.value = value }, nodes)
+    return tableSections(props, slots, sort.value, value => { sort.value = value }, nodes, locale.value, messages.value.noResults)
   return [nodes, slots.footer ? h(TableFooter, null, () => slots.footer?.({ rows: [], columnCount: 0 })) : null]
 }
 </script>

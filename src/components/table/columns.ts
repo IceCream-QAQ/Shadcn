@@ -82,8 +82,8 @@ function declaredColumns<Row>(children: VNodeChild): TableColumnOptions<Row>[] {
 function cellValue<Row>(column: TableColumnOptions<Row>, row: Row) {
   return column.accessor ? column.accessor(row) : column.prop === undefined ? undefined : row[column.prop]
 }
-function compare(a: unknown, b: unknown) {
-  return typeof a === "number" && typeof b === "number" ? a - b : String(a ?? "").localeCompare(String(b ?? ""))
+function compare(a: unknown, b: unknown, collator: Intl.Collator) {
+  return typeof a === "number" && typeof b === "number" ? a - b : collator.compare(String(a ?? ""), String(b ?? ""))
 }
 
 interface Header<Row> { column: TableColumnOptions<Row>; layout: TableColumnLayout; first: number; key: string; span: number; group: boolean }
@@ -107,14 +107,15 @@ function columnLayout<Row>(columns: readonly TableColumnOptions<Row>[]) {
 }
 
 // Collect declarations during render, including v-if and v-for fragments. Order is identical in SSR and in the browser.
-export function tableSections<Row>(props: TableDataProps<Row>, slots: TableSlots<Row>, sort: TableSort | null, setSort: (next: TableSort | null) => void, declarations: VNodeChild): VNode[] {
+export function tableSections<Row>(props: TableDataProps<Row>, slots: TableSlots<Row>, sort: TableSort | null, setSort: (next: TableSort | null) => void, declarations: VNodeChild, locale: string, emptyLabel: string): VNode[] {
   const { levels, leaves } = columnLayout([...props.columns ?? [], ...declaredColumns<Row>(declarations)])
   const layouts = leaves.map(leaf => leaf.layout)
   let rows = props.data ?? []
   const orderBy = leaves.find(({ column, key }) => column.sortable && key === sort?.key)?.column
   if (orderBy && sort) {
     const direction = sort.order === "asc" ? 1 : -1
-    rows = [...rows].sort((a, b) => direction * compare(cellValue(orderBy, a), cellValue(orderBy, b)))
+    const collator = new Intl.Collator(locale)
+    rows = [...rows].sort((a, b) => direction * compare(cellValue(orderBy, a), cellValue(orderBy, b), collator))
   }
   function header({ column, layout, first, key, span, group }: Header<Row>, depth: number) {
     const sortable = !group && column.sortable
@@ -147,7 +148,7 @@ export function tableSections<Row>(props: TableDataProps<Row>, slots: TableSlots
   return [
     h(TableHeader, null, () => levels.map((level, depth) => h(TableRow, { key: depth }, () => level.map(cell => header(cell, depth))))),
     h(TableBody, null, () => rows.length ? rows.map(rowView) : h(TableEmpty, { colspan: Math.max(1, leaves.length) }, () =>
-      slots.empty?.() ?? renderContent(props.empty ?? "No results.", {}))),
+      slots.empty?.() ?? renderContent(props.empty ?? emptyLabel, {}))),
     ...(slots.footer ? [h(TableFooter, null, () => slots.footer?.({ rows, columnCount: leaves.length }))] : []),
   ]
 }

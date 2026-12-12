@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useComponentLocale, type LocaleValue } from "../../locale/context.js"
 import type { HTMLAttributes } from "vue"
 import type { AlertVariants } from "./index.js"
 import { ContentOutlet, type RenderContent } from "../../lib/render-content.js"
@@ -13,6 +14,7 @@ import { useControllableState } from "../../lib/controllable.js"
 defineOptions({ name: "SAlert" })
 
 const props = withDefaults(defineProps<{
+  locale?: LocaleValue
   title?: RenderContent
   description?: RenderContent
   icon?: RenderContent
@@ -23,6 +25,7 @@ const props = withDefaults(defineProps<{
   visible?: boolean
   defaultVisible?: boolean
 }>(), { visible: undefined, defaultVisible: true })
+const { messages } = useComponentLocale(() => props.locale)
 const emit = defineEmits<{ "update:visible": [visible: boolean]; close: [event: MouseEvent] }>()
 const shown = useControllableState(() => props.visible, () => props.defaultVisible ?? true, value => emit("update:visible", value))
 function close(event: MouseEvent) {
@@ -52,7 +55,7 @@ function close(event: MouseEvent) {
     </div>
     <AlertTitle v-if="$slots.title || title != null"><slot name="title"><ContentOutlet :content="title" /></slot></AlertTitle>
     <AlertDescription v-if="$slots.description || $slots.default || description != null"><slot name="description"><slot><ContentOutlet :content="description" /></slot></slot></AlertDescription>
-    <Button v-if="closable" data-slot="alert-close" type="button" variant="ghost" size="icon-xs" :aria-label="closeLabel ?? 'Dismiss alert'"
+    <Button v-if="closable" data-slot="alert-close" type="button" variant="ghost" size="icon-xs" :aria-label="closeLabel ?? messages.dismissAlert"
       class="sv:absolute sv:top-2 sv:inset-e-2" @click="close"><X aria-hidden="true" /></Button>
   </div>
 </template>

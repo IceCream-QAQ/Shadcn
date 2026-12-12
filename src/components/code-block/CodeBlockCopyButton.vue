@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useComponentLocale, type LocaleValue } from "../../locale/context.js"
 import type { PrimitiveProps } from "reka-ui"
 
 import type { HTMLAttributes } from "vue"
@@ -14,6 +15,7 @@ defineOptions({
   name: "SCodeBlockCopyButton", inheritAttrs: false })
 
 const props = withDefaults(defineProps<PrimitiveProps & {
+  locale?: LocaleValue
   value: string
   copied?: boolean
   defaultCopied?: boolean
@@ -26,7 +28,7 @@ const props = withDefaults(defineProps<PrimitiveProps & {
   variant: "ghost",
   size: "icon-xs",
 })
-
+const { messages } = useComponentLocale(() => props.locale)
 const emit = defineEmits<{ "update:copied": [copied: boolean] }>()
 const copied = useControllableState(() => props.copied, () => props.defaultCopied, value => emit("update:copied", value))
 const clipboard = useClipboard({ copiedDuring: 2000, legacy: true })
@@ -47,7 +49,7 @@ watch(clipboard.copied, value => { if (!value) copied.value = false })
     :as-child="asChild"
     :variant="variant"
     :size="size"
-    :aria-label="copied ? 'Copied' : 'Copy'"
+    :aria-label="copied ? messages.copied : messages.copy"
     :class="cn('', props.class)"
     @click="copy"
   >

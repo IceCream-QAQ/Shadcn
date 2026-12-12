@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useComponentLocale } from "../../locale/context.js"
 import type { DialogContentEmits, DialogContentProps } from "reka-ui"
 import type { HTMLAttributes } from "vue"
 import { X } from "@lucide/vue"
@@ -17,6 +18,7 @@ interface SheetContentProps extends DialogContentProps {
   side?: "top" | "right" | "bottom" | "left"
 }
 
+const { locale, messages } = useComponentLocale()
 defineOptions({
   name: "SSheetContent",
   inheritAttrs: false,
@@ -38,6 +40,7 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits)
     <DialogContent
       data-sv-ui
       data-slot="sheet-content"
+      :lang="locale"
       :class="cn(
         'sv:bg-background sv:data-[state=open]:animate-in sv:data-[state=closed]:animate-out sv:fixed sv:z-50 sv:flex sv:flex-col sv:gap-4 sv:shadow-lg sv:transition sv:ease-in-out sv:data-[state=closed]:duration-300 sv:data-[state=open]:duration-500',
         side === 'right'
@@ -58,7 +61,7 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits)
         class="sv:ring-offset-background sv:focus:ring-ring sv:data-[state=open]:bg-secondary sv:absolute sv:top-4 sv:right-4 sv:rounded-xs sv:opacity-70 sv:transition-opacity sv:hover:opacity-100 sv:focus:ring-2 sv:focus:ring-offset-2 sv:focus:outline-hidden sv:disabled:pointer-events-none"
       >
         <X data-sv-ui class="sv:size-4" />
-        <span data-sv-ui class="sv:sr-only">Close</span>
+        <span data-sv-ui class="sv:sr-only">{{ messages.close }}</span>
       </DialogClose>
     </DialogContent>
   </DialogPortal>

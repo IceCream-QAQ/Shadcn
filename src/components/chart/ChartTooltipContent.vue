@@ -4,10 +4,12 @@ import type { ChartConfig } from "./index.js"
 import { ContentOutlet, type RenderContent } from "../../lib/render-content.js"
 import { cn } from "../../lib/cn.js"
 import { computed } from "vue"
+import { useComponentLocale, type LocaleValue } from "../../locale/context.js"
 
 defineOptions({ name: "SChartTooltipContent" })
 
 const props = withDefaults(defineProps<{
+  locale?: LocaleValue
   renderItem?: RenderContent<{ seriesKey: string; value: unknown; config: ChartConfig[string]; color?: string }>
   hideLabel?: boolean
   hideIndicator?: boolean
@@ -26,8 +28,7 @@ const props = withDefaults(defineProps<{
   indicator: "dot",
 })
 
-// TODO: currently we use `createElement` and `render` to render the
-// const chartContext = useChart(null)
+const { locale } = useComponentLocale(() => props.locale)
 
 const payload = computed(() => {
   return Object.entries(props.payload).map(([key, value]) => {
@@ -46,7 +47,8 @@ const tooltipLabel = computed(() => {
   if (props.labelFormatter && props.x !== undefined) {
     return props.labelFormatter(props.x)
   }
-  return props.labelKey ? props.config[props.labelKey]?.label || props.payload[props.labelKey] : props.x
+  const label = props.labelKey ? props.config[props.labelKey]?.label || props.payload[props.labelKey] : props.x
+  return label instanceof Date ? label.toLocaleDateString(locale.value) : typeof label === "number" ? label.toLocaleString(locale.value) : label
 })
 </script>
 
@@ -105,7 +107,7 @@ const tooltipLabel = computed(() => {
                   </span>
                 </div>
                 <span data-sv-ui v-if="value != null" class="sv:text-foreground sv:font-mono sv:font-medium sv:tabular-nums">
-                  {{ value.toLocaleString() }}
+                  {{ value.toLocaleString(locale) }}
                 </span>
               </div>
             </template>

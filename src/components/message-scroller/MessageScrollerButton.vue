@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useComponentLocale, type LocaleValue } from "../../locale/context.js"
 import type { HTMLAttributes } from "vue"
 import type { MessageScrollerButtonDirection } from "./useMessageScroller.js"
 import type { ButtonVariants } from "../button/index.js"
@@ -11,6 +12,7 @@ import { useMessageScroller, useMessageScrollerScrollable } from "./useMessageSc
 defineOptions({ name: "SMessageScrollerButton" })
 
 const props = withDefaults(defineProps<{
+  locale?: LocaleValue
   class?: HTMLAttributes["class"]
   direction?: MessageScrollerButtonDirection
   behavior?: ScrollBehavior
@@ -22,7 +24,7 @@ const props = withDefaults(defineProps<{
   variant: "secondary",
   size: "icon-sm",
 })
-
+const { messages } = useComponentLocale(() => props.locale)
 const { scrollToEnd, scrollToStart } = useMessageScroller()
 const scrollable = useMessageScrollerScrollable()
 
@@ -61,7 +63,7 @@ function onClick(event: MouseEvent) {
   >
     <slot>
       <ArrowDownIcon />
-      <span data-sv-ui class="sv:sr-only">{{ direction === "end" ? "Scroll to end" : "Scroll to start" }}</span>
+      <span data-sv-ui class="sv:sr-only">{{ direction === "end" ? messages.scrollEnd : messages.scrollStart }}</span>
     </slot>
   </Button>
 </template>

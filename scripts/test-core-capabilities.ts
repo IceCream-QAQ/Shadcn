@@ -18,17 +18,17 @@ export async function checkCoreCapabilities(page: Page) {
   await dates.nth(9).click()
   await dates.first().waitFor({ state: "hidden" })
   assert.match(await rangeState.textContent() ?? "", /^1\|\d{4}-\d{2}-\d{2}\|\d{4}-\d{2}-\d{2}$/)
-  for (const days of [7, 30, 90]) {
+  for (const [days, label] of [[7, "最近一周"], [30, "最近一个月"], [90, "最近三个月"]] as const) {
     await filter.click()
-    await page.getByRole("button", { name: "Last " + days + " days", exact: true }).click()
+    await page.getByRole("button", { name: label, exact: true }).click()
     const [, start, end] = (await rangeState.textContent())!.split("|")
     assert.equal((Date.parse(end) - Date.parse(start)) / 86400000 + 1, days)
   }
   await button("Reject range").click()
-  await button("Clear date range").click()
+  await button("清除日期范围").click()
   assert.match(await rangeState.textContent() ?? "", /^5\|\d/)
   await button("Reject range").click()
-  await button("Clear date range").click()
+  await button("清除日期范围").click()
   assert.equal(await rangeState.textContent(), "6||")
   assert(await filter.evaluate(el => el === document.activeElement))
   await button("Controlled dates").click()

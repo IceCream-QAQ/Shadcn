@@ -1,9 +1,11 @@
 <script setup lang="ts">
+import { useComponentLocale, type LocaleValue } from "../../locale/context.js"
+import { useLocaleRoot } from "../../locale/primitive.js"
 import type { TagsInputRootEmits, TagsInputRootProps } from "reka-ui"
 import type { HTMLAttributes, InputHTMLAttributes } from "vue"
 import { reactiveOmit } from "@vueuse/core"
 import { cn } from "../../lib/cn.js"
-import { TagsInputRoot, useForwardPropsEmits } from "reka-ui"
+import { TagsInputRoot as RekaTagsInputRoot, useForwardPropsEmits } from "reka-ui"
 import TagsInputInput from "./TagsInputInput.vue"
 import TagsInputItem from "./TagsInputItem.vue"
 import TagsInputItemDelete from "./TagsInputItemDelete.vue"
@@ -14,7 +16,9 @@ import { inputAttributes } from "../../lib/input-attributes.js"
 defineOptions({ name: "STagsInput", inheritAttrs: false })
 type Tag = NonNullable<TagsInputRootProps["modelValue"]>[number]
 
-const props = defineProps<TagsInputRootProps & { class?: HTMLAttributes["class"]; inputProps?: InputHTMLAttributes; removeLabel?: string | ((scope: { value: Tag; index: number }) => string) }>()
+const props = defineProps<TagsInputRootProps & { locale?: LocaleValue; class?: HTMLAttributes["class"]; inputProps?: InputHTMLAttributes; removeLabel?: string | ((scope: { value: Tag; index: number }) => string) }>()
+const { messages } = useComponentLocale(() => props.locale)
+const TagsInputRoot = useLocaleRoot(RekaTagsInputRoot)
 const emits = defineEmits<TagsInputRootEmits>()
 
 const { value: model, update } = useArrayInputModel(
@@ -22,10 +26,10 @@ const { value: model, update } = useArrayInputModel(
 )
 function deleteLabel(value: Tag, index: number) {
   if (typeof props.removeLabel === "function") return props.removeLabel({ value, index })
-  return props.removeLabel ?? (typeof value === "string" || props.displayValue ? "Remove " + (props.displayValue?.(value) ?? value) : undefined)
+  return props.removeLabel ?? (typeof value === "string" || props.displayValue ? messages.value.removeNamed(String(props.displayValue?.(value) ?? value)) : undefined)
 }
 
-const delegatedProps = reactiveOmit(props, "class", "inputProps", "removeLabel", "modelValue", "defaultValue")
+const delegatedProps = reactiveOmit(props, "locale", "class", "inputProps", "removeLabel", "modelValue", "defaultValue")
 
 const forwarded = useForwardPropsEmits(delegatedProps, emits)
 </script>

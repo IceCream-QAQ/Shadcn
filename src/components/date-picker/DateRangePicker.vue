@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useComponentLocale, type LocaleValue } from "../../locale/context.js"
 import { DateFormatter, getLocalTimeZone, toCalendarDate, today, type DateValue } from "@internationalized/date"
 import { CalendarIcon, X } from "@lucide/vue"
 import type { DateRange } from "reka-ui"
@@ -17,7 +18,7 @@ const props = withDefaults(defineProps<{
   defaultValue?: DatePickerRange | null
   open?: boolean
   defaultOpen?: boolean
-  locale?: string
+  locale?: LocaleValue
   placeholder?: string
   disabled?: boolean
   minValue?: DateValue
@@ -26,23 +27,23 @@ const props = withDefaults(defineProps<{
   clearable?: boolean
   clearLabel?: string
   class?: HTMLAttributes["class"]
-}>(), { open: undefined, locale: "en-US", clearable: true })
+}>(), { open: undefined, clearable: true })
+const { locale: currentLocale, messages } = useComponentLocale(() => props.locale)
 const emit = defineEmits<{ "update:modelValue": [range: DatePickerRange | null]; "update:open": [open: boolean] }>()
 defineSlots<{ default?(scope: { value: DatePickerRange | null }): any; shortcut?(scope: { shortcut: DateRangeShortcut }): any }>()
 const value = useControllableState(() => props.modelValue, () => props.defaultValue ?? null, range => emit("update:modelValue", range))
 const open = useControllableState(() => props.open, () => props.defaultOpen ?? false, next => emit("update:open", next))
 const draft = shallowRef<DateRange | null>(value.value)
-const chinese = computed(() => props.locale.toLowerCase().startsWith("zh"))
 const trigger = useTemplateRef<InstanceType<typeof Button>>("trigger")
-const formatter = computed(() => new DateFormatter(props.locale, { dateStyle: "medium", timeZone: "UTC" }))
+const formatter = computed(() => new DateFormatter(currentLocale.value, { dateStyle: "medium", timeZone: "UTC" }))
 const label = computed(() => {
   const range = value.value
-  if (!range) return props.placeholder ?? (chinese.value ? "选择日期范围" : "Pick a date range")
+  if (!range) return props.placeholder ?? messages.value.pickRange
   const format = (date: DateValue) => formatter.value.format(toCalendarDate(date).toDate("UTC"))
   return format(range.start) + " – " + format(range.end)
 })
 const presets = computed<readonly DateRangeShortcut[]>(() => props.shortcuts ?? [7, 30, 90].map((days, index) => ({
-  label: chinese.value ? ["最近一周", "最近一个月", "最近三个月"][index] : `Last ${days} days`,
+  label: [messages.value.lastWeek, messages.value.lastMonth, messages.value.lastQuarter][index],
   value: () => { const end = today(getLocalTimeZone()); return { start: end.subtract({ days: days - 1 }), end } },
 })))
 function resetDraft() { draft.value = value.value ? { ...value.value } : null }
@@ -74,9 +75,9 @@ const choices = computed(() => open.value ? presets.value.map(shortcut => ({ sho
 </script>
 
 <template>
-  <div data-sv-ui data-slot="date-range-picker" :class="cn('sv:inline-flex sv:min-w-0 sv:items-center sv:gap-1', props.class)">
+  <div data-sv-ui data-slot="date-range-picker" :lang="currentLocale" :class="cn('sv:inline-flex sv:min-w-0 sv:items-center sv:gap-1', props.class)">
     <Popover :open="open && !disabled" @update:open="next => { if (!disabled) open = next }"
-      :content-props="{ align: 'start', class: 'sv:w-auto sv:max-w-[calc(100vw-1rem)] sv:p-0' }">
+      :content-props="{ align: 'start', lang: currentLocale, class: 'sv:w-auto sv:max-w-[calc(100vw-1rem)] sv:p-0' }">
       <template #trigger>
         <Button ref="trigger" type="button" variant="outline" v-bind="$attrs" :disabled="disabled" data-slot="date-range-trigger"
           :class="cn('sv:min-w-0 sv:justify-start sv:font-normal', !value && 'sv:text-muted-foreground')">
@@ -89,11 +90,11 @@ const choices = computed(() => open.value ? presets.value.map(shortcut => ({ sho
           <slot name="shortcut" :shortcut="shortcut"><DisplayContent :value="shortcut.label" /></slot>
         </Button>
       </div>
-      <RangeCalendar :model-value="draft" :min-value="minValue" :max-value="maxValue" :locale="locale"
+      <RangeCalendar :model-value="draft" :min-value="minValue" :max-value="maxValue" :locale="currentLocale"
         :disabled="disabled" initial-focus @update:model-value="select" />
     </Popover>
     <Button v-if="clearable && value" data-slot="date-range-clear" type="button" variant="ghost" size="icon-sm"
-      :aria-label="clearLabel ?? (chinese ? '清除日期范围' : 'Clear date range')" :disabled="disabled" @click="clear">
+      :aria-label="clearLabel ?? messages.clearRange" :disabled="disabled" @click="clear">
       <X aria-hidden="true" />
     </Button>
   </div>

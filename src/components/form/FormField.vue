@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { dequal } from "dequal"
+import { useComponentLocale, type LocaleValue } from "../../locale/context.js"
 import { nextTick, type Component } from "vue"
 import { Field, type FieldSlotProps, type RuleExpression } from "vee-validate"
 import { useForwardExpose } from "reka-ui"
@@ -16,6 +17,7 @@ type ControlScope = Scope & {
   componentField: Scope["componentField"] & FieldControlAttributes
 }
 const props = defineProps<{
+  locale?: LocaleValue
   name: string
   as?: string | Component
   modelValue?: any
@@ -26,6 +28,7 @@ const props = defineProps<{
   description?: RenderContent<Scope>
   error?: RenderContent<Scope & { message: string }>
 }>()
+useComponentLocale(() => props.locale)
 const emit = defineEmits<{ "update:modelValue": [value: any] }>()
 const slots = defineSlots<{
   default?(scope: Scope): any

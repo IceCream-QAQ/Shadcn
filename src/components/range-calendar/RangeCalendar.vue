@@ -1,9 +1,12 @@
 <script lang="ts" setup>
+import { useComponentLocale, type LocaleValue } from "../../locale/context.js"
+import { useLocaleRoot } from "../../locale/primitive.js"
+import { useCalendarLocaleFocus } from "../calendar/locale-focus.js"
 import type { RangeCalendarRootEmits, RangeCalendarRootProps } from "reka-ui"
 import type { HTMLAttributes } from "vue"
 import { reactiveOmit } from "@vueuse/core"
 import { cn } from "../../lib/cn.js"
-import { RangeCalendarRoot, useForwardPropsEmits } from "reka-ui"
+import { RangeCalendarRoot as RekaRangeCalendarRoot, useForwardPropsEmits } from "reka-ui"
 import RangeCalendarCell from "./RangeCalendarCell.vue"
 import RangeCalendarCellTrigger from "./RangeCalendarCellTrigger.vue"
 import RangeCalendarGrid from "./RangeCalendarGrid.vue"
@@ -18,11 +21,13 @@ import RangeCalendarPrevButton from "./RangeCalendarPrevButton.vue"
 
 defineOptions({ name: "SRangeCalendar" })
 
-const props = defineProps<RangeCalendarRootProps & { class?: HTMLAttributes["class"] }>()
-
+const props = defineProps<Omit<RangeCalendarRootProps, "locale"> & { locale?: LocaleValue; class?: HTMLAttributes["class"] }>()
+const { locale } = useComponentLocale(() => props.locale)
+useCalendarLocaleFocus(locale)
+const RangeCalendarRoot = useLocaleRoot(RekaRangeCalendarRoot)
 const emits = defineEmits<RangeCalendarRootEmits>()
 
-const delegatedProps = reactiveOmit(props, "class")
+const delegatedProps = reactiveOmit(props, "locale", "class")
 
 const forwarded = useForwardPropsEmits(delegatedProps, emits)
 </script>
@@ -50,7 +55,7 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits)
       </div>
     </RangeCalendarHeader>
 
-    <div data-sv-ui class="sv:flex sv:flex-col sv:gap-y-4 sv:mt-4 sv:sm:flex-row sv:sm:gap-x-4 sv:sm:gap-y-0">
+    <div ref="grids" data-sv-ui class="sv:flex sv:flex-col sv:gap-y-4 sv:mt-4 sv:sm:flex-row sv:sm:gap-x-4 sv:sm:gap-y-0">
       <RangeCalendarGrid v-for="month in grid" :key="month.value.toString()">
         <RangeCalendarGridHead>
           <RangeCalendarGridRow>

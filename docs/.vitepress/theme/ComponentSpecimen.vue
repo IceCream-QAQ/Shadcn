@@ -1,6 +1,7 @@
 <template>
   <div class="spec" :class="'spec-' + slug">
-    <template v-if="slug === 'button'">
+    <template v-if="slug === 'config-provider'"><div class="mini-segment"><span class="selected">简体中文</span><span>English</span></div></template>
+    <template v-else-if="slug === 'button'">
       <s-button as="span">Button</s-button>
       <s-button as="span" variant="outline">Button</s-button>
       <mouse-pointer-2 class="sample-cursor" />

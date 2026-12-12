@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useComponentLocale, type LocaleValue } from "../../locale/context.js"
 import type { DropdownMenuRootEmits, DropdownMenuRootProps } from "reka-ui"
 import { DropdownMenuRoot, useForwardProps } from "reka-ui"
 import { reactiveOmit } from "@vueuse/core"
@@ -32,10 +33,11 @@ type Props = DropdownMenuRootProps & {
   contentProps?: DropdownMenuContentProps & HTMLAttributes
   renderLabel?: RenderContent<{ option: MenuOption }>
 }
-const props = defineProps<Props>()
+const props = defineProps<Props & { locale?: LocaleValue }>()
+const { messages } = useComponentLocale(() => props.locale)
 const emit = defineEmits<DropdownMenuRootEmits & { select: [option: MenuOption, event: Event] }>()
 const slots = defineSlots<{ default?(scope: { open: boolean }): any; trigger?(scope: { open: boolean }): any; "trigger-label"?(): any; label?(scope: { option: MenuOption }): any }>()
-const forwarded = useForwardProps(reactiveOmit(props, "options", "renderLabel", "triggerLabel", "contentProps"))
+const forwarded = useForwardProps(reactiveOmit(props, "locale", "options", "renderLabel", "triggerLabel", "contentProps"))
 
 const renderEntries = createMenuEntries({
   item: DropdownMenuItem, sub: DropdownMenuSub, subTrigger: DropdownMenuSubTrigger, subContent: DropdownMenuSubContent,
@@ -49,7 +51,7 @@ const Entries = ({ open }: { open: boolean }) => renderEntries(slots.default ? m
   <DropdownMenuRoot v-slot="scope" data-sv-ui data-slot="dropdown-menu" v-bind="forwarded" @update:open="emit('update:open', $event)">
     <DropdownMenuTrigger v-if="$slots.trigger" as-child><slot name="trigger" v-bind="scope" /></DropdownMenuTrigger>
     <DropdownMenuTrigger v-else as-child>
-      <Button type="button" variant="outline"><slot name="trigger-label"><DisplayContent :value="triggerLabel ?? 'Menu'" /></slot></Button>
+      <Button type="button" variant="outline"><slot name="trigger-label"><DisplayContent :value="triggerLabel ?? messages.menu" /></slot></Button>
     </DropdownMenuTrigger>
     <DropdownMenuContent v-bind="contentProps"><Entries :open="scope.open" /></DropdownMenuContent>
   </DropdownMenuRoot>

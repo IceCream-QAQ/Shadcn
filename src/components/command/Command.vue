@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useComponentLocale, type LocaleValue } from "../../locale/context.js"
 import type { ListboxRootEmits } from "reka-ui"
 import { reactiveOmit } from "@vueuse/core"
 import { cn } from "../../lib/cn.js"
@@ -16,15 +17,15 @@ import { provideCommandContext, type CommandSearchInput } from "./index.js"
 
 defineOptions({ name: "SCommand" })
 
-const props = withDefaults(defineProps<CommandProps>(), {
+const props = withDefaults(defineProps<CommandProps & { locale?: LocaleValue }>(), {
   autoFocus: true,
   modelValue: undefined,
   highlightOnHover: true,
 })
-
+const { messages } = useComponentLocale(() => props.locale)
 const emits = defineEmits<ListboxRootEmits & { "update:search": [value: string] }>()
 
-const delegatedProps = reactiveOmit(props, "class", "search", "defaultSearch", "options", "placeholder", "ariaLabel", "autoFocus", "renderOption")
+const delegatedProps = reactiveOmit(props, "locale", "class", "search", "defaultSearch", "options", "placeholder", "ariaLabel", "autoFocus", "renderOption")
 const slots = defineSlots<{
   default?(): VNode[]
   option?(scope: { option: CommandOption }): VNode[]
@@ -125,9 +126,9 @@ provideCommandContext({
     v-bind="forwarded"
     :class="cn('sv:bg-popover sv:text-popover-foreground sv:flex sv:h-full sv:w-full sv:flex-col sv:overflow-hidden sv:rounded-md', props.class)"
   >
-    <CommandInput :auto-focus="autoFocus" :placeholder="placeholder" :aria-label="ariaLabel ?? placeholder ?? 'Search'" />
+    <CommandInput :auto-focus="autoFocus" :placeholder="placeholder" :aria-label="ariaLabel ?? placeholder ?? messages.search" />
     <CommandList>
-      <CommandEmpty><slot name="empty">No results.</slot></CommandEmpty>
+      <CommandEmpty><slot name="empty">{{ messages.noResults }}</slot></CommandEmpty>
       <RenderNodes v-if="slots.default" :nodes="declarationNodes(slots.default(), [CommandItem, CommandGroup])" />
       <Options v-else />
     </CommandList>

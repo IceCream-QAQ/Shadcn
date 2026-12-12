@@ -12,6 +12,7 @@ import { testInteractions } from "./test-interactions"
 import { checkMediaControls } from "./test-media-components"
 import { checkCoreCapabilities } from "./test-core-capabilities"
 import { checkRemainingApi } from "./test-remaining-api"
+import { checkLocalization } from "./test-localization"
 import { checkPresetRendering } from "./test-preset-rendering"
 
 const consumer = await mkdtemp(join(tmpdir(), "shadcn-vue-consumer-"))
@@ -47,6 +48,7 @@ async function installConsumer() {
   await copyFile("tests/fixtures/MediaControls.vue", join(consumer, "MediaControls.vue"))
   await copyFile("tests/fixtures/CoreCapabilities.vue", join(consumer, "CoreCapabilities.vue"))
   await copyFile("tests/fixtures/RemainingApi.vue", join(consumer, "RemainingApi.vue"))
+  await copyFile("tests/fixtures/LocaleControls.vue", join(consumer, "LocaleControls.vue"))
   await copyFile("tests/fixtures/downloaded-theme.json", join(consumer, "saved-theme.json"))
   await writeFile(join(consumer, "optional-theme.ts"), [
     'import "@icecreamqaq/shadcn/themes.css"',
@@ -55,7 +57,7 @@ async function installConsumer() {
     'applyThemePreset(location.search === "?new-york" ? createThemePreset("new-york") : savedTheme)',
   ].join("\n"))
   await appendFile(join(consumer, "main.ts"), [
-    '', 'import ShadcnVue from "@icecreamqaq/shadcn/plugin"', 'import GlobalInputs from "./GlobalInputs.vue"',
+    '', 'import { ref } from "vue"', 'import ShadcnVue from "@icecreamqaq/shadcn/plugin"', 'import GlobalInputs from "./GlobalInputs.vue"',
     'if (location.search === "?theme" || location.search === "?new-york") void import("./optional-theme")',
     'const probe = document.createElement("section")', 'document.body.append(probe)',
     'createApp(GlobalInputs).use(ShadcnVue).mount(probe)', '',
@@ -78,6 +80,11 @@ async function installConsumer() {
     'if (location.search === "?remaining-api") {',
     '  const section = document.body.appendChild(document.createElement("section"))',
     '  void import("./RemainingApi.vue").then(({ default: Demo }) => createApp(Demo).mount(section))',
+    '}',
+    'if (location.search === "?locale") {',
+    '  const section = document.body.appendChild(document.createElement("section"))',
+    '  const locale = ref("zh-CN")',
+    '  void import("./LocaleControls.vue").then(({ default: Demo }) => createApp(Demo).provide("fixture-language", locale).use(ShadcnVue, { locale }).mount(section))',
     '}',
   ].join("\n"))
   await writeFile(join(consumer, "contract.test.ts"), [
@@ -288,6 +295,8 @@ async function testBrowser() {
       await checkCoreCapabilities(page)
       await page.goto(server.url.href + "?remaining-api")
       await checkRemainingApi(page)
+      await page.goto(server.url.href + "?locale")
+      await checkLocalization(page)
       await checkPresetRendering(page, server.url.href)
       assert.deepEqual(errors, [])
     } finally {

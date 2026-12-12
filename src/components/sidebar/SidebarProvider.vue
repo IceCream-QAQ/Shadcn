@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useComponentLocale, type LocaleValue } from "../../locale/context.js"
 import type { HTMLAttributes } from "vue"
 import { defaultDocument, useEventListener, useMediaQuery } from "@vueuse/core"
 import { useControllableState } from "../../lib/controllable.js"
@@ -12,6 +13,7 @@ import SidebarInset from "./SidebarInset.vue"
 defineOptions({ name: "SSidebarProvider" })
 
 const props = withDefaults(defineProps<{
+  locale?: LocaleValue
   defaultOpen?: boolean
   open?: boolean
   openMobile?: boolean
@@ -22,7 +24,7 @@ const props = withDefaults(defineProps<{
   open: undefined,
   openMobile: undefined,
 })
-
+useComponentLocale(() => props.locale)
 const emits = defineEmits<{
   "update:open": [open: boolean]
   "update:openMobile": [open: boolean]

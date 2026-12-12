@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useComponentLocale, type LocaleValue } from "../../locale/context.js"
 import type { PopoverContentEmits, PopoverContentProps } from "reka-ui"
 import { useId, type EmitsToProps, type HTMLAttributes, type VNode } from "vue"
 import { cn } from "../../lib/cn.js"
@@ -10,6 +11,7 @@ import Popover from "./Popover.vue"
 defineOptions({ name: "SPopconfirm", inheritAttrs: false })
 type Scope = { open: boolean; close: () => void }
 const props = withDefaults(defineProps<{
+  locale?: LocaleValue
   open?: boolean
   defaultOpen?: boolean
   title?: RenderContent<Scope>
@@ -19,6 +21,7 @@ const props = withDefaults(defineProps<{
   contentProps?: PopoverContentProps & HTMLAttributes & EmitsToProps<PopoverContentEmits>
   class?: HTMLAttributes["class"]
 }>(), { open: undefined })
+const { locale: currentLocale, messages } = useComponentLocale(() => props.locale)
 const emit = defineEmits<{ "update:open": [open: boolean]; confirm: [event: MouseEvent]; cancel: [event: MouseEvent] }>()
 defineSlots<{
   trigger?(scope: Scope): VNode[]
@@ -42,14 +45,15 @@ function action(kind: "confirm" | "cancel", event: MouseEvent) {
     <template v-if="$slots.trigger" #trigger><slot name="trigger" :open="open" :close="close" /></template>
     <div data-sv-part="popconfirm" role="alertdialog"
       :aria-labelledby="contentProps?.['aria-labelledby'] ?? ($attrs['aria-label'] || contentProps?.['aria-label'] ? undefined : id + '-title')"
-      :aria-describedby="contentProps?.['aria-describedby'] ?? ($slots.description || description != null ? id + '-description' : undefined)" v-bind="$attrs">
-      <div :id="id + '-title'" class="sv:font-medium"><slot name="title" :open="open" :close="close"><ContentOutlet :content="title ?? '确认操作？'" :scope="{ open, close }" /></slot></div>
+      :aria-describedby="contentProps?.['aria-describedby'] ?? ($slots.description || description != null ? id + '-description' : undefined)"
+      :lang="contentProps?.lang ?? currentLocale" v-bind="$attrs">
+      <div :id="id + '-title'" class="sv:font-medium"><slot name="title" :open="open" :close="close"><ContentOutlet :content="title ?? messages.confirmAction" :scope="{ open, close }" /></slot></div>
       <div v-if="$slots.description || description != null" :id="id + '-description'" class="sv:text-sm sv:text-muted-foreground">
         <slot name="description" :open="open" :close="close"><ContentOutlet :content="description" :scope="{ open, close }" /></slot>
       </div>
       <div class="sv:flex sv:justify-end sv:gap-2">
-        <Button type="button" variant="outline" size="sm" @click="action('cancel', $event)"><slot name="cancel-label" :open="open" :close="close"><ContentOutlet :content="cancelLabel ?? '取消'" :scope="{ open, close }" /></slot></Button>
-        <Button type="button" size="sm" @click="action('confirm', $event)"><slot name="confirm-label" :open="open" :close="close"><ContentOutlet :content="confirmLabel ?? '确认'" :scope="{ open, close }" /></slot></Button>
+        <Button type="button" variant="outline" size="sm" @click="action('cancel', $event)"><slot name="cancel-label" :open="open" :close="close"><ContentOutlet :content="cancelLabel ?? messages.cancel" :scope="{ open, close }" /></slot></Button>
+        <Button type="button" size="sm" @click="action('confirm', $event)"><slot name="confirm-label" :open="open" :close="close"><ContentOutlet :content="confirmLabel ?? messages.confirm" :scope="{ open, close }" /></slot></Button>
       </div>
     </div>
   </Popover>

@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import { computed, provide, watch } from "vue"
+import { useComponentLocale, type LocaleValue } from "../../locale/context.js"
+import { computed, provide, toValue, watch } from "vue"
 import AlertDialog from "./AlertDialog.vue"
 import { createDialogService, dialogActionsKey, dialogHost, type DialogService } from "./service.js"
 
 defineOptions({ name: "SDialogProvider", inheritAttrs: false })
-const props = defineProps<{ service?: DialogService }>()
+const props = defineProps<{ locale?: LocaleValue; service?: DialogService }>()
+useComponentLocale(() => props.locale)
 defineSlots<{ default?(): any }>()
 const own = createDialogService()
 const service = computed(() => props.service ?? own)
@@ -35,7 +37,7 @@ const contentProps = {
 
 <template>
   <slot />
-  <AlertDialog v-for="{ host, request } in dialogs" :key="request.id" open
+  <AlertDialog v-for="{ host, request } in dialogs" :key="request.id" open :locale="toValue(request.options.locale)"
     :title="request.options.title" :description="request.options.description" :content-props="contentProps"
     :confirm-label="request.options.confirmLabel" :cancel-label="request.options.cancelLabel" :show-cancel="request.kind === 'confirm'"
     @update:open="open => { if (!open) host.answer(request, false) }"

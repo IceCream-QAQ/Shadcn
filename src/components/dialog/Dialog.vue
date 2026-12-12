@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useComponentLocale, type LocaleValue } from "../../locale/context.js"
 import { reactiveOmit } from "@vueuse/core"
 import { mergeProps, nextTick, onBeforeUnmount, watch, type HTMLAttributes } from "vue"
 import { DialogRoot, useForwardProps, type DialogRootProps, type DialogRootEmits } from "reka-ui"
@@ -15,6 +16,7 @@ import DialogScrollContent from "./DialogScrollContent.vue"
 defineOptions({ name: "SDialog" })
 type Scope = { open: boolean; close: () => void }
 const props = withDefaults(defineProps<DialogRootProps & {
+  locale?: LocaleValue
   content?: RenderContent<Scope>
   title?: RenderContent<Scope>
   description?: RenderContent<Scope>
@@ -28,9 +30,10 @@ const props = withDefaults(defineProps<DialogRootProps & {
   dismissOnOutside?: boolean
   dismissOnEscape?: boolean
 }>(), { modal: true, open: undefined, showCloseButton: undefined, dismissOnOutside: true, dismissOnEscape: true })
+useComponentLocale(() => props.locale)
 const emit = defineEmits<DialogRootEmits & { closed: [] }>()
 const open = useControllableState(() => props.open, () => props.defaultOpen ?? false, value => emit("update:open", value))
-const forwarded = useForwardProps(reactiveOmit(props, "content", "title", "description", "footer", "contentProps", "scrollable",
+const forwarded = useForwardProps(reactiveOmit(props, "locale", "content", "title", "description", "footer", "contentProps", "scrollable",
   "width", "maxWidth", "centered", "showCloseButton", "dismissOnOutside", "dismissOnEscape", "open", "defaultOpen"))
 const has = useHasContent(props)
 function length(value: number | string) { return typeof value === "number" ? value + "px" : value }

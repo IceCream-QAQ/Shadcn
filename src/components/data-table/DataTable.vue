@@ -1,4 +1,5 @@
 <script setup lang="ts" generic="TFeatures extends TableFeatures, TData extends RowData">
+import { useComponentLocale, type LocaleValue } from "../../locale/context.js"
 import { FlexRender, type RowData, type Table as TableInstance, type TableFeatures } from "@tanstack/vue-table"
 import { computed } from "vue"
 import Table from "../table/Table.vue"
@@ -15,7 +16,8 @@ import { ContentOutlet } from "../../lib/render-content.js"
 
 defineOptions({ name: "SDataTable" })
 
-const props = defineProps<TableDataProps<TData> & { table?: TableInstance<TFeatures, TData> }>()
+const props = defineProps<TableDataProps<TData> & { locale?: LocaleValue; table?: TableInstance<TFeatures, TData> }>()
+const { messages } = useComponentLocale(() => props.locale)
 const slots = defineSlots<TableSlots<TData>>()
 const emit = defineEmits<{ "update:sort": [sort: TableSort | null] }>()
 type DataRow = ReturnType<TableInstance<TFeatures, TData>["getRowModel"]>["rows"][number]
@@ -90,7 +92,7 @@ function cellsOf(row: DataRow) {
           </TableCell>
         </TableRow>
         <TableEmpty v-if="!table.getRowModel().rows.length" :colspan="Math.max(1, leaves.length)">
-          <slot name="empty"><ContentOutlet :content="empty ?? 'No results.'" /></slot>
+          <slot name="empty"><ContentOutlet :content="empty ?? messages.noResults" /></slot>
         </TableEmpty>
       </TableBody>
     </Table>

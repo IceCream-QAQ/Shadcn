@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import { useComponentLocale, type LocaleValue } from "../../locale/context.js"
 import type { HTMLAttributes } from "vue"
 
 import type { BreadcrumbEntry } from "./types.js"
@@ -12,15 +13,17 @@ import BreadcrumbSeparator from "./BreadcrumbSeparator.vue"
 defineOptions({ name: "SBreadcrumb" })
 
 const props = defineProps<{
+  locale?: LocaleValue
   items?: readonly BreadcrumbEntry[]; renderLabel?: RenderContent<{ item: BreadcrumbEntry }>; class?: HTMLAttributes["class"]
 }>()
+const { messages } = useComponentLocale(() => props.locale)
 defineSlots<{ default?(): any; label?(scope: { item: BreadcrumbEntry }): any; separator?(scope: { index: number }): any }>()
 </script>
 
 <template>
   <nav
     data-sv-ui
-    aria-label="breadcrumb"
+    :aria-label="messages.breadcrumb"
     data-slot="breadcrumb"
     :class="props.class"
   >

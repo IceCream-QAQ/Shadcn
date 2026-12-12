@@ -1,4 +1,6 @@
 <script setup lang="ts" generic="Type extends 'text' | 'number' = 'text'">
+import { useComponentLocale, type LocaleValue } from "../../locale/context.js"
+import { useLocaleRoot } from "../../locale/primitive.js"
 import type { PinInputRootEmits, PinInputRootProps } from "reka-ui"
 import type { HTMLAttributes } from "vue"
 import { computed, nextTick } from "vue"
@@ -6,7 +8,7 @@ import { dequal } from "dequal"
 import { useArrayInputModel } from "../../lib/controllable.js"
 import { reactiveOmit } from "@vueuse/core"
 import { cn } from "../../lib/cn.js"
-import { PinInputRoot, useForwardPropsEmits } from "reka-ui"
+import { PinInputRoot as RekaPinInputRoot, useForwardPropsEmits } from "reka-ui"
 
 import { inputCellGroups } from "../../lib/input-cell-groups.js"
 import PinInputSeparator from "./PinInputSeparator.vue"
@@ -15,10 +17,12 @@ import PinInputSlot from "./PinInputSlot.vue"
 
 defineOptions({ name: "SPinInput" })
 
-const props = withDefaults(defineProps<PinInputRootProps<Type> & { class?: HTMLAttributes["class"]; groups?: readonly number[]; length?: number }>(), {
+const props = withDefaults(defineProps<PinInputRootProps<Type> & { locale?: LocaleValue; class?: HTMLAttributes["class"]; groups?: readonly number[]; length?: number }>(), {
   otp: true,
   length: 4,
 })
+useComponentLocale(() => props.locale)
+const PinInputRoot = useLocaleRoot(RekaPinInputRoot)
 const emits = defineEmits<PinInputRootEmits<Type>>()
 
 type Digits = NonNullable<PinInputRootProps<Type>["modelValue"]>
@@ -30,7 +34,7 @@ function complete(value: Digits) {
   if (props.modelValue === undefined) emits("complete", value)
   else nextTick(() => { if (dequal(props.modelValue, value)) emits("complete", value) })
 }
-const delegatedProps = reactiveOmit(props, "class", "groups", "length", "modelValue", "defaultValue")
+const delegatedProps = reactiveOmit(props, "locale", "class", "groups", "length", "modelValue", "defaultValue")
 
 const forwarded = useForwardPropsEmits(delegatedProps, emits)
 const cellCount = computed(() => Number.isSafeInteger(props.length) && props.length > 0 ? props.length : 0)

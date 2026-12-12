@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useComponentLocale } from "../../locale/context.js"
 import type { PrimitiveProps } from "reka-ui"
 import type { HTMLAttributes } from "vue"
 import type { ButtonVariants } from "../button/index.js"
@@ -8,6 +9,7 @@ import { computed } from "vue"
 import { buttonVariants } from "../button/index.js"
 import { injectQuestionnaireRootContext } from "./useQuestionnaire.js"
 
+const { messages } = useComponentLocale()
 defineOptions({ name: "SQuestionnaireSubmit" })
 
 const props = withDefaults(defineProps<PrimitiveProps & {
@@ -55,6 +57,6 @@ const shortcut = computed(() => (visible.value && !props.disabled ? "Enter" : nu
       props.class,
     )"
   >
-    <slot>Submit</slot>
+    <slot>{{ messages.submit }}</slot>
   </Primitive>
 </template>

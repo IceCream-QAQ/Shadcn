@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useComponentLocale, type LocaleValue } from "../../locale/context.js"
 import type { SelectContentEmits, SelectContentProps, SelectRootEmits, SelectRootProps } from "reka-ui"
 import { reactiveOmit } from "@vueuse/core"
 import { SelectRoot, Slot, VisuallyHidden, useForwardProps } from "reka-ui"
@@ -24,6 +25,7 @@ defineOptions({ name: "SSelect", inheritAttrs: false })
 type Scope = { modelValue: any; open: boolean }
 type OptionScope = { option: SelectOption; label: ResolvedOptionLabel }
 const props = withDefaults(defineProps<SelectRootProps<any> & {
+  locale?: LocaleValue
   options?: readonly SelectEntry[]
   contentProps?: SelectContentProps & HTMLAttributes & EmitsToProps<SelectContentEmits>
   ariaLabel?: string
@@ -35,6 +37,7 @@ const props = withDefaults(defineProps<SelectRootProps<any> & {
   clearLabel?: string
   clearValue?: string | number | symbol | null
 }>(), { open: undefined, clearValue: null })
+const { messages } = useComponentLocale(() => props.locale)
 const emit = defineEmits<SelectRootEmits<any> & { "before-clear": [event: MouseEvent]; clear: [event: MouseEvent] }>()
 const slots = defineSlots<{
   default?(scope: Scope): VNode[]
@@ -43,7 +46,7 @@ const slots = defineSlots<{
   "group-label"?(scope: { group: SelectOptionGroup; label: ResolvedOptionLabel }): VNode[]
   value?(scope: { modelValue: any }): VNode[]
 }>()
-const forwarded = useForwardProps(reactiveOmit(props, "options", "contentProps", "ariaLabel", "placeholder", "size", "by",
+const forwarded = useForwardProps(reactiveOmit(props, "locale", "options", "contentProps", "ariaLabel", "placeholder", "size", "by",
   "modelValue", "defaultValue", "open", "defaultOpen", "renderOption", "renderValue", "clearable", "clearLabel", "clearValue"))
 const open = useControllableState(() => props.open, () => props.defaultOpen ?? false, value => emit("update:open", value))
 const { publicValue, boxedValue, entriesFrom, Layout, equalBoxes, updateModel, renderLabel, SelectedLabels } =
@@ -117,7 +120,7 @@ const Items: FunctionalComponent<{ entries: readonly Entry[] }> = ({ entries }) 
           </SelectValue>
         </SelectTrigger>
         <ClearButton v-if="clearable && (Array.isArray(boxedValue) ? boxedValue.length : boxedValue != null)" data-slot="select-clear"
-          :label="clearLabel ?? 'Clear selection'" :disabled="disabled" @click="clear" />
+          :label="clearLabel ?? messages.clearSelection" :disabled="disabled" @click="clear" />
       </component>
       <SelectContent v-bind="contentProps" :open="!!open" :position="contentPosition(entries)">
         <Items :entries="entries" />

@@ -1,9 +1,11 @@
 <script setup lang="ts">
+import { useComponentLocale } from "../../locale/context.js"
 import type { HTMLAttributes } from "vue"
 import { cn } from "../../lib/cn.js"
 import { DialogClose } from "reka-ui"
 import { Button } from "../button/index.js"
 
+const { messages } = useComponentLocale()
 defineOptions({ name: "SDialogFooter" })
 
 const props = withDefaults(defineProps<{
@@ -23,7 +25,7 @@ const props = withDefaults(defineProps<{
     <slot />
     <DialogClose v-if="showCloseButton" as-child>
       <Button variant="outline">
-        Close
+        {{ messages.close }}
       </Button>
     </DialogClose>
   </div>

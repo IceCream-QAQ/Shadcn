@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useComponentLocale, type LocaleValue } from "../../locale/context.js"
 import type { SidebarProps } from "./index.js"
 import { createReusableTemplate } from "@vueuse/core"
 import SidebarHeader from "./SidebarHeader.vue"
@@ -26,12 +27,12 @@ defineOptions({
   inheritAttrs: false,
 })
 
-const props = withDefaults(defineProps<SidebarProps & MenuNavigationProps & { items?: readonly SidebarItemOption[]; rail?: boolean }>(), {
+const props = withDefaults(defineProps<SidebarProps & MenuNavigationProps & { locale?: LocaleValue; items?: readonly SidebarItemOption[]; rail?: boolean }>(), {
   side: "left",
   variant: "sidebar",
   collapsible: "offcanvas",
 })
-
+const { messages } = useComponentLocale(() => props.locale)
 const { isMobile, state, openMobile, setOpenMobile } = useSidebar()
 const [DefineLayout, SidebarLayout] = createReusableTemplate()
 const emit = defineEmits<MenuNavigationEmits>()
@@ -96,8 +97,8 @@ function itemNode(item: SidebarItemOption) {
       }"
     >
       <SheetHeader data-sv-ui class="sv:sr-only">
-        <SheetTitle>Sidebar</SheetTitle>
-        <SheetDescription>Displays the mobile sidebar.</SheetDescription>
+        <SheetTitle>{{ messages.sidebar }}</SheetTitle>
+        <SheetDescription>{{ messages.mobileSidebar }}</SheetDescription>
       </SheetHeader>
       <div data-sv-ui class="sv:flex sv:h-full sv:w-full sv:flex-col">
         <SidebarLayout />

@@ -1,6 +1,15 @@
 import type { ComponentDoc } from './types'
 
 export default {
+  'config-provider': {
+    exportName: 'SConfigProvider', label: '语言配置',
+    description: '为一个应用或局部组件树设置语言。切换后，已挂载控件及其弹层同步更新。',
+    api: [
+      ['locale', 'LocaleValue', '可传 zhCN、enUS 语言包或地区代码，如 zh-CN、en-US、en-GB。默认使用简体中文。'],
+      ['translations', 'Partial<Translations>', '覆盖当前作用域的 Reka UI 读屏标签和播报，如 paginationLabel。组件显式提供的可访问名称优先。'],
+      ['默认插槽', '插槽', '子组件继承当前配置。组件显式设置的 locale 优先，传入的文案、作用域插槽和可访问名称优先于语言包默认值。'],
+    ],
+  },
   watermark: {
     exportName: 'SWatermark', label: '文字水印',
     description: '在内容上重复显示身份或文档标记。用户可以继续点击链接、操作表单和滚动页面。',

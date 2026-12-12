@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useComponentLocale, type LocaleValue } from "../../locale/context.js"
 import { type HTMLAttributes, type VNode } from "vue"
 import type { DisplayAble } from "../../lib/display-able.js"
 import { DisplayContent } from "../../lib/display.js"
@@ -15,6 +16,7 @@ import QuestionnaireProgress from "./QuestionnaireProgress.vue"
 
 defineOptions({ name: "SQuestionnaire", inheritAttrs: false })
 const props = withDefaults(defineProps<{
+  locale?: LocaleValue
   class?: HTMLAttributes["class"]
   item?: string
   defaultItem?: string
@@ -27,6 +29,7 @@ const props = withDefaults(defineProps<{
   skipLabel?: DisplayAble
   submitLabel?: DisplayAble
 }>(), { noValidate: true, showProgress: true })
+const { messages } = useComponentLocale(() => props.locale)
 const emit = defineEmits<{ "update:item": [item: string]; submit: [event: Event]; reset: [event: Event] }>()
 
 type PageScope = Omit<Parameters<NonNullable<InstanceType<typeof QuestionnaireForm>["$slots"]["default"]>>[0], "declarations">
@@ -85,10 +88,10 @@ function layout(): QuestionnaireLayout {
     </template>
     <QuestionnaireActions>
       <slot name="actions" v-bind="scope">
-        <QuestionnairePrevious><slot name="previous-label" v-bind="scope"><DisplayContent :value="previousLabel ?? 'Previous'" /></slot></QuestionnairePrevious>
-        <QuestionnaireSkip><slot name="skip-label" v-bind="scope"><DisplayContent :value="skipLabel ?? 'Skip'" /></slot></QuestionnaireSkip>
-        <QuestionnaireNext><slot name="next-label" v-bind="scope"><DisplayContent :value="nextLabel ?? 'Next'" /></slot></QuestionnaireNext>
-        <QuestionnaireSubmit><slot name="submit-label" v-bind="scope"><DisplayContent :value="submitLabel ?? 'Submit'" /></slot></QuestionnaireSubmit>
+        <QuestionnairePrevious><slot name="previous-label" v-bind="scope"><DisplayContent :value="previousLabel ?? messages.previousQuestion" /></slot></QuestionnairePrevious>
+        <QuestionnaireSkip><slot name="skip-label" v-bind="scope"><DisplayContent :value="skipLabel ?? messages.skip" /></slot></QuestionnaireSkip>
+        <QuestionnaireNext><slot name="next-label" v-bind="scope"><DisplayContent :value="nextLabel ?? messages.nextQuestion" /></slot></QuestionnaireNext>
+        <QuestionnaireSubmit><slot name="submit-label" v-bind="scope"><DisplayContent :value="submitLabel ?? messages.submit" /></slot></QuestionnaireSubmit>
       </slot>
     </QuestionnaireActions>
   </QuestionnaireForm>

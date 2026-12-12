@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useComponentLocale, type LocaleValue } from "../../locale/context.js"
 import type { ContextMenuRootEmits, ContextMenuRootProps } from "reka-ui"
 import { ContextMenuRoot, useForwardProps } from "reka-ui"
 import { reactiveOmit } from "@vueuse/core"
@@ -33,10 +34,11 @@ type Props = ContextMenuRootProps & {
   renderLabel?: RenderContent<{ option: MenuOption }>
   defaultOpen?: boolean
 }
-const props = withDefaults(defineProps<Props>(), { open: undefined })
+const props = withDefaults(defineProps<Props & { locale?: LocaleValue }>(), { open: undefined })
+const { messages } = useComponentLocale(() => props.locale)
 const emit = defineEmits<ContextMenuRootEmits & { select: [option: MenuOption, event: Event] }>()
 const slots = defineSlots<{ default?(): any; trigger?(): any; "trigger-label"?(): any; label?(scope: { option: MenuOption }): any }>()
-const forwarded = useForwardProps(reactiveOmit(props, "options", "renderLabel", "triggerLabel", "contentProps", "defaultOpen", "open"))
+const forwarded = useForwardProps(reactiveOmit(props, "locale", "options", "renderLabel", "triggerLabel", "contentProps", "defaultOpen", "open"))
 const open = useControllableState(() => props.open, () => props.defaultOpen, value => emit("update:open", value))
 const renderEntries = createMenuEntries({
   item: ContextMenuItem, sub: ContextMenuSub, subTrigger: ContextMenuSubTrigger, subContent: ContextMenuSubContent,
@@ -49,7 +51,7 @@ const Entries = () => renderEntries(slots.default ? menuDeclarations(slots.defau
 <template>
   <ContextMenuRoot data-sv-ui data-slot="context-menu" v-bind="forwarded" v-model:open="open">
     <ContextMenuTrigger v-if="$slots.trigger" as-child><slot name="trigger" /></ContextMenuTrigger>
-    <ContextMenuTrigger v-else><slot name="trigger-label"><DisplayContent :value="triggerLabel ?? 'Menu'" /></slot></ContextMenuTrigger>
+    <ContextMenuTrigger v-else><slot name="trigger-label"><DisplayContent :value="triggerLabel ?? messages.menu" /></slot></ContextMenuTrigger>
     <ContextMenuContent v-bind="contentProps"><Entries /></ContextMenuContent>
   </ContextMenuRoot>
 </template>

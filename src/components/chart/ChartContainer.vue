@@ -11,9 +11,11 @@ import ChartStyle from "./ChartStyle.vue"
 </script>
 
 <script setup lang="ts">
+import { useComponentLocale, type LocaleValue } from "../../locale/context.js"
 defineOptions({ name: "SChartContainer", inheritAttrs: false })
 
 const props = withDefaults(defineProps<{
+  locale?: LocaleValue
   legend?: boolean | "top" | "bottom"
   legendProps?: InstanceType<typeof ChartLegendContent>["$props"]
   id?: HTMLAttributes["id"]
@@ -21,6 +23,7 @@ const props = withDefaults(defineProps<{
   config: ChartConfig
   cursor?: boolean
 }>(), { legend: undefined })
+useComponentLocale(() => props.locale)
 const [DefineLegend, Legend] = createReusableTemplate()
 
 const slots = defineSlots<{

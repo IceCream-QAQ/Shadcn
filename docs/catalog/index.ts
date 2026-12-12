@@ -22,6 +22,6 @@ export const sections = [
   { id: "data", title: "日期与数据", slugs: ["calendar", "range-calendar", "date-picker", "chart", "data-table", "progress", "table"] },
   { id: "navigation", title: "导航与菜单", slugs: ["breadcrumb", "command", "context-menu", "dropdown-menu", "menu", "menubar", "navigation-menu", "pagination", "sidebar", "stepper", "tabs"] },
   { id: "feedback", title: "弹层与反馈", slugs: ["alert", "alert-dialog", "dialog", "drawer", "hover-card", "image-viewer", "popover", "sheet", "sonner", "toast", "tooltip", "tour"] },
-  { id: "layout", title: "内容与布局", slugs: ["accordion", "aspect-ratio", "avatar", "badge", "card", "carousel", "collapsible", "empty", "item", "kbd", "resizable", "scroll-area", "separator", "skeleton", "spinner", "typography", "watermark"] },
+  { id: "layout", title: "内容与布局", slugs: ["config-provider", "accordion", "aspect-ratio", "avatar", "badge", "card", "carousel", "collapsible", "empty", "item", "kbd", "resizable", "scroll-area", "separator", "skeleton", "spinner", "typography", "watermark"] },
   { id: "messages", title: "消息与交互", slugs: ["attachment", "bubble", "code-block", "marker", "message", "message-scroller", "questionnaire", "trace"] },
 ]

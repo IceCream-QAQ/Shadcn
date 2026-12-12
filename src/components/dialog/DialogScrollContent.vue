@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useComponentLocale } from "../../locale/context.js"
 import type { DialogContentEmits, DialogContentProps } from "reka-ui"
 import type { HTMLAttributes } from "vue"
 import { X } from "@lucide/vue"
@@ -12,6 +13,7 @@ import {
 } from "reka-ui"
 import DialogOverlay from "./DialogOverlay.vue"
 
+const { locale, messages } = useComponentLocale()
 defineOptions({
   name: "SDialogScrollContent",
   inheritAttrs: false,
@@ -31,6 +33,7 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits)
       <DialogContent
         data-sv-ui
         data-slot="dialog-content"
+        :lang="locale"
         :class="
           cn(
             'sv:relative sv:z-50 sv:my-4 sv:grid sv:w-full sv:max-w-[calc(100%-2rem)] sv:gap-4 sv:rounded-lg sv:border sv:border-border sv:bg-background sv:p-6 sv:shadow-lg sv:duration-200 sv:sm:max-w-lg',
@@ -54,7 +57,7 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits)
           class="sv:absolute sv:top-4 sv:right-4 sv:p-0.5 sv:transition-colors sv:rounded-md sv:hover:bg-secondary"
         >
           <X data-sv-ui class="sv:w-4 sv:h-4" />
-          <span data-sv-ui class="sv:sr-only">Close</span>
+          <span data-sv-ui class="sv:sr-only">{{ messages.close }}</span>
         </DialogClose>
       </DialogContent>
     </DialogOverlay>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useComponentLocale, type LocaleValue } from "../../locale/context.js"
 import type { HTMLAttributes } from "vue"
 import type { CodeBlockLineInput, CodeBlockLineData, CodeBlockVariants } from "./index.js"
 import { cn } from "../../lib/cn.js"
@@ -15,6 +16,7 @@ import CodeBlockFooter from "./CodeBlockFooter.vue"
 defineOptions({ name: "SCodeBlock" })
 
 const props = withDefaults(defineProps<{
+  locale?: LocaleValue
   code?: string
   lines?: readonly CodeBlockLineInput[]
   lineNumbers?: boolean
@@ -31,6 +33,7 @@ const props = withDefaults(defineProps<{
   variant: "default",
   size: "default",
 })
+useComponentLocale(() => props.locale)
 const has = useHasContent(props)
 function normalizeLine(line: CodeBlockLineInput): CodeBlockLineData {
   if (typeof line === "string") return { text: line }

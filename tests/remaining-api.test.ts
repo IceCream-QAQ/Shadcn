@@ -25,6 +25,6 @@ test("feedback, progress labels and pagination render through the package entry 
     h(SLoadingMask, { text: "Loading items" }, () => h("button", "Keep me")),
     h(SPopconfirm, { title: "Remove?" }, { trigger: () => h("button", "Remove item") }),
   ])))
-  for (const part of ["Visible by default", "Healthy", 'aria-valuenow="3"', 'aria-label="Transfers"', "75%", "80 total", "Loading items", "inert", "Keep me", "Remove item"]) expect(html).toContain(part)
+  for (const part of ["Visible by default", "Healthy", 'aria-valuenow="3"', 'aria-label="Transfers"', "75%", "共 80 条", "Loading items", "inert", "Keep me", "Remove item"]) expect(html).toContain(part)
   expect(html).not.toContain("Not visible")
 })

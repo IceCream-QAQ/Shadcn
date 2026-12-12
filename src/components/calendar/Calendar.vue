@@ -1,4 +1,7 @@
 <script lang="ts" setup>
+import { useComponentLocale, type LocaleValue } from "../../locale/context.js"
+import { useLocaleRoot } from "../../locale/primitive.js"
+import { useCalendarLocaleFocus } from "./locale-focus.js"
 import type { CalendarRootEmits, CalendarRootProps, DateValue } from "reka-ui"
 import type { HTMLAttributes } from "vue"
 import type { LayoutTypes } from "./index.js"
@@ -6,9 +9,9 @@ import { getLocalTimeZone, today } from "@internationalized/date"
 import { createReusableTemplate, reactiveOmit } from "@vueuse/core"
 import { useControllableState } from "../../lib/controllable.js"
 import { cn } from "../../lib/cn.js"
-import { CalendarRoot, useDateFormatter, useForwardPropsEmits, useLocale } from "reka-ui"
+import { CalendarRoot as RekaCalendarRoot, useDateFormatter, useForwardPropsEmits } from "reka-ui"
 import { createYear, createYearRange, toDate } from "reka-ui/date"
-import { computed, toRaw, toRef, watch } from "vue"
+import { computed, toRaw, watch } from "vue"
 import { NativeSelect } from "../native-select/index.js"
 import CalendarCell from "./CalendarCell.vue"
 import CalendarCellTrigger from "./CalendarCellTrigger.vue"
@@ -22,24 +25,26 @@ import CalendarHeading from "./CalendarHeading.vue"
 import CalendarNextButton from "./CalendarNextButton.vue"
 import CalendarPrevButton from "./CalendarPrevButton.vue"
 
-defineOptions({ name: "SCalendar" })
+defineOptions({ name: "SCalendar", inheritAttrs: false })
 
-const props = withDefaults(defineProps<CalendarRootProps & { class?: HTMLAttributes["class"], layout?: LayoutTypes, yearRange?: DateValue[] }>(), {
+const props = withDefaults(defineProps<Omit<CalendarRootProps, "locale"> & { locale?: LocaleValue; class?: HTMLAttributes["class"], layout?: LayoutTypes, yearRange?: DateValue[] }>(), {
   modelValue: undefined,
   layout: undefined,
 })
+const { locale: currentLocale } = useComponentLocale(() => props.locale)
+useCalendarLocaleFocus(currentLocale)
+const CalendarRoot = useLocaleRoot(RekaCalendarRoot)
 const emits = defineEmits<CalendarRootEmits>()
 
-const delegatedProps = reactiveOmit(props, "class", "layout", "placeholder", "yearRange")
+const delegatedProps = reactiveOmit(props, "locale", "class", "layout", "placeholder", "yearRange")
 const selection = props.modelValue === undefined ? props.defaultValue : props.modelValue
 const initialDate = toRaw(props.defaultPlaceholder ?? (Array.isArray(selection) ? selection.at(-1) : selection) ?? today(getLocalTimeZone()))
 const placeholder = useControllableState<DateValue>(() => props.placeholder, () => initialDate.copy(), value => emits("update:placeholder", value))
 function setPlaceholder(value: DateValue) { placeholder.value = value }
 
-const locale = useLocale(toRef(() => props.locale))
-const formatter = useDateFormatter(locale.value)
-const fieldNames = computed(() => new Intl.DisplayNames(locale.value, { type: "dateTimeField" }))
-watch(locale, value => formatter.setLocale(value))
+const formatter = useDateFormatter(currentLocale.value)
+const fieldNames = computed(() => new Intl.DisplayNames(currentLocale.value, { type: "dateTimeField" }))
+watch(currentLocale, value => formatter.setLocale(value))
 
 const yearRange = computed(() => {
   const anchor = toRaw(props.placeholder ?? initialDate)
@@ -77,7 +82,7 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits)
   <CalendarRoot
     data-sv-ui
     v-slot="{ grid, weekDays, date }"
-    v-bind="{ ...forwarded, placeholder, 'onUpdate:placeholder': setPlaceholder }"
+    v-bind="{ ...$attrs, ...forwarded, placeholder, 'onUpdate:placeholder': setPlaceholder }"
     data-slot="calendar"
     :class="cn('sv:p-3', props.class)"
   >
@@ -116,7 +121,7 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits)
       </nav>
     </CalendarHeader>
 
-    <div data-sv-ui class="sv:flex sv:flex-col sv:gap-y-4 sv:mt-4 sv:sm:flex-row sv:sm:gap-x-4 sv:sm:gap-y-0">
+    <div ref="grids" data-sv-ui class="sv:flex sv:flex-col sv:gap-y-4 sv:mt-4 sv:sm:flex-row sv:sm:gap-x-4 sv:sm:gap-y-0">
       <CalendarGrid v-for="month in grid" :key="month.value.toString()">
         <CalendarGridHead>
           <CalendarGridRow>

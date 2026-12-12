@@ -1,8 +1,10 @@
 <script setup lang="ts">
+import { useComponentLocale, type LocaleValue } from "../../locale/context.js"
+import { useLocaleRoot } from "../../locale/primitive.js"
 import type { ComboboxRootEmits, ComboboxRootProps } from "reka-ui"
 import { reactiveOmit } from "@vueuse/core"
 import { Check, ChevronDown, X } from "@lucide/vue"
-import { ComboboxCancel, ComboboxRoot, useFilter, useForwardProps } from "reka-ui"
+import { ComboboxCancel, ComboboxRoot as RekaComboboxRoot, useFilter, useForwardProps } from "reka-ui"
 import { h, type FunctionalComponent, type VNode } from "vue"
 import { ContentOutlet, renderContent, type RenderContent } from "../../lib/render-content.js"
 import { useControllableState } from "../../lib/controllable.js"
@@ -26,6 +28,7 @@ import ComboboxFormFields from "./ComboboxFormFields.vue"
 defineOptions({ name: "SCombobox", inheritAttrs: false })
 type OptionScope = { option: SelectOption; label: ResolvedOptionLabel }
 const props = withDefaults(defineProps<ComboboxRootProps<any> & {
+  locale?: LocaleValue
   options?: readonly SelectEntry[]
   ariaLabel?: string
   placeholder?: string
@@ -36,6 +39,8 @@ const props = withDefaults(defineProps<ComboboxRootProps<any> & {
   renderOption?: RenderContent<OptionScope>
   renderValue?: RenderContent<{ modelValue: any }>
 }>(), { open: undefined })
+const { messages } = useComponentLocale(() => props.locale)
+const ComboboxRoot = useLocaleRoot(RekaComboboxRoot)
 const emits = defineEmits<ComboboxRootEmits<any> & { "update:search": [value: string] }>()
 const slots = defineSlots<{
   default?(scope: { open: boolean; modelValue: any }): VNode[]
@@ -48,7 +53,7 @@ const query = useControllableState(() => props.search, () => props.defaultSearch
 const open = useControllableState(() => props.open, () => props.defaultOpen ?? false, value => emits("update:open", value))
 const { publicValue, boxedValue, entriesFrom, Layout, equalBoxes, updateModel, renderLabel, searchText, SelectedLabels } =
   useOptionCollection(props, value => emits("update:modelValue", value), "s-combobox")
-const forwarded = useForwardProps(reactiveOmit(props, "options", "ariaLabel", "placeholder", "searchPlaceholder",
+const forwarded = useForwardProps(reactiveOmit(props, "locale", "options", "ariaLabel", "placeholder", "searchPlaceholder",
   "search", "defaultSearch", "clearable", "renderOption", "renderValue", "name", "modelValue", "defaultValue", "open", "defaultOpen", "by", "ignoreFilter"))
 const { contains } = useFilter({ sensitivity: "base" })
 const matches = (option: OptionEntry) => !query.value || props.ignoreFilter || contains(searchText(option), query.value)
@@ -88,7 +93,7 @@ function unwrap(value: any) { return value instanceof OptionValue ? value.value 
       @invalid="emits('invalid', unwrap($event))" @highlight="emits('highlight', $event && { ...$event, value: unwrap($event.value) })">
       <ComboboxAnchor as-child>
         <ComboboxTrigger as-child>
-          <Button type="button" variant="outline" v-bind="$attrs" :aria-label="ariaLabel" @keydown.down.up="openOnArrow">
+          <Button type="button" variant="outline" v-bind="{ ...$attrs, ...(ariaLabel == null ? {} : { 'aria-label': ariaLabel }) }" @keydown.down.up="openOnArrow">
             <slot name="value" :model-value="publicValue">
               <ContentOutlet v-if="renderValue != null" :content="renderValue" :scope="{ modelValue: publicValue }" />
               <SelectedLabels v-else :selected="selected" />
@@ -99,14 +104,14 @@ function unwrap(value: any) { return value instanceof OptionValue ? value.value 
       </ComboboxAnchor>
       <ComboboxList>
         <ComboboxInput v-model="query" :display-value="() => ''" :placeholder="searchPlaceholder ?? placeholder"
-          :aria-label="searchPlaceholder ?? placeholder ?? 'Search'">
-          <ComboboxCancel v-if="clearable && query" data-sv-ui data-slot="combobox-clear" type="button" aria-label="Clear search"
+          :aria-label="searchPlaceholder ?? placeholder ?? messages.search">
+          <ComboboxCancel v-if="clearable && query" data-sv-ui data-slot="combobox-clear" type="button" :aria-label="messages.clearSearch"
             class="sv:inline-flex sv:size-6 sv:shrink-0 sv:items-center sv:justify-center sv:rounded-sm sv:text-muted-foreground sv:hover:bg-accent sv:hover:text-foreground"
             @click="query = ''"><X aria-hidden="true" class="sv:size-3.5" /></ComboboxCancel>
         </ComboboxInput>
         <ComboboxViewport class="sv:max-h-72 sv:overflow-y-auto">
           <Options :entries="entries" />
-          <ComboboxEmpty><slot name="empty">No results.</slot></ComboboxEmpty>
+          <ComboboxEmpty><slot name="empty">{{ messages.noResults }}</slot></ComboboxEmpty>
         </ComboboxViewport>
       </ComboboxList>
       <ComboboxFormFields v-if="name" :name="name" :value="publicValue" :multiple="multiple" :required="required" :disabled="disabled" />

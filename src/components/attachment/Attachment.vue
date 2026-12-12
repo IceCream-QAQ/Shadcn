@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useComponentLocale, type LocaleValue } from "../../locale/context.js"
 import { computed, useId, type ButtonHTMLAttributes, type HTMLAttributes } from "vue"
 import type { AttachmentMediaVariants, AttachmentSlotProps, AttachmentVariants } from "./index.js"
 import { cn } from "../../lib/cn.js"
@@ -27,11 +28,12 @@ interface Props {
   class?: HTMLAttributes["class"]
 }
 
-const props = withDefaults(defineProps<Props>(), {
+const props = withDefaults(defineProps<Props & { locale?: LocaleValue }>(), {
   state: "done",
   size: "default",
   orientation: "horizontal",
 })
+const { messages } = useComponentLocale(() => props.locale)
 const emit = defineEmits<{ preview: [event: MouseEvent] }>()
 const has = useHasContent(props)
 const scope = computed<AttachmentSlotProps>(() => ({ state: props.state }))
@@ -64,7 +66,7 @@ const previewTextId = `${id}-preview`
     <AttachmentTrigger v-if="previewable"
       :aria-labelledby="has('title') && !previewProps?.['aria-label'] ? `${previewTextId} ${titleId}` : undefined"
       v-bind="previewProps" type="button" @click="emit('preview', $event)">
-      <span :id="previewTextId" class="sv:sr-only">Preview attachment</span>
+      <span :id="previewTextId" class="sv:sr-only">{{ messages.previewAttachment }}</span>
     </AttachmentTrigger>
     <AttachmentActions v-if="has('actions')">
       <slot name="actions" v-bind="scope"><ContentOutlet :content="actions" :scope="scope" /></slot>

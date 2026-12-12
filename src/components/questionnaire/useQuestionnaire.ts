@@ -1,5 +1,6 @@
 import type { ComputedRef, InputHTMLAttributes, Ref, VNode } from "vue"
 import type { DisplayAble } from "../../lib/display-able.js"
+import type { LocaleValue } from "../../locale/packs.js"
 import { createContext } from "reka-ui"
 
 export type QuestionnaireItemStatus = "unanswered" | "answered" | "skipped"
@@ -41,6 +42,7 @@ export interface QuestionnaireChoiceDefinition {
 }
 
 export interface QuestionnaireItemDefinition {
+  locale?: LocaleValue
   label?: DisplayAble
   title?: DisplayAble
   description?: DisplayAble

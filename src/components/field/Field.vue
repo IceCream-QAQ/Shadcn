@@ -10,10 +10,12 @@ import type { FieldVariants } from "./index.js"
 import { cn } from "../../lib/cn.js"
 import { fieldVariants } from "./index.js"
 import { fieldLayoutKey } from "./layout.js"
+import { useComponentLocale, type LocaleValue } from "../../locale/context.js"
 
 defineOptions({ name: "SField" })
 
 const props = withDefaults(defineProps<{
+  locale?: LocaleValue
   class?: HTMLAttributes["class"]
   controlId?: string
   label?: RenderContent
@@ -23,6 +25,7 @@ const props = withDefaults(defineProps<{
   orientation?: FieldVariants["orientation"]
   required?: boolean
 }>(), { required: undefined })
+useComponentLocale(() => props.locale)
 const group = inject(fieldLayoutKey, undefined)
 const orientation = computed(() => props.orientation ?? group?.value.orientation)
 const slots = defineSlots<{

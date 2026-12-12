@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useComponentLocale, type LocaleValue } from "../../locale/context.js"
 import type { HTMLAttributes } from "vue"
 import { cn } from "../../lib/cn.js"
 import { optionalMessageScrollerContext, provideMessageScroller, type MessageScrollerProviderProps, type MessageScrollerPosition } from "./useMessageScroller.js"
@@ -9,13 +10,14 @@ import MessageScrollerButton from "./MessageScrollerButton.vue"
 defineOptions({ name: "SMessageScroller" })
 
 const props = withDefaults(defineProps<MessageScrollerProviderProps & {
+  locale?: LocaleValue
   viewportProps?: HTMLAttributes
   contentProps?: HTMLAttributes & { spacerClass?: HTMLAttributes["class"] }
   preserveScrollOnPrepend?: boolean
   showScrollButton?: boolean
   class?: HTMLAttributes["class"]
 }>(), { preserveScrollOnPrepend: true })
-
+useComponentLocale(() => props.locale)
 const emit = defineEmits<{ "update:scrollPosition": [position: MessageScrollerPosition] }>()
 const context = optionalMessageScrollerContext() ?? provideMessageScroller(props, position => emit("update:scrollPosition", position)).context
 const { autoscrolling, scrollableAttr, scrollable, scrollToStart, scrollToEnd, scrollToMessage } = context

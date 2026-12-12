@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useComponentLocale } from "../../locale/context.js"
 import type { WithClassAsProps } from "./interface.js"
 import type { ButtonVariants } from "../button/index.js"
 import { ArrowRight } from "@lucide/vue"
@@ -6,6 +7,7 @@ import { cn } from "../../lib/cn.js"
 import { Button } from "../button/index.js"
 import { useCarousel } from "./useCarousel.js"
 
+const { pack } = useComponentLocale()
 defineOptions({ name: "SCarouselNext" })
 
 const props = withDefaults(defineProps<{
@@ -38,7 +40,7 @@ const { orientation, canScrollNext, scrollNext } = useCarousel()
   >
     <slot>
       <ArrowRight />
-      <span data-sv-ui class="sv:sr-only">Next Slide</span>
+      <span data-sv-ui class="sv:sr-only">{{ pack.reka.carouselNext }}</span>
     </slot>
   </Button>
 </template>

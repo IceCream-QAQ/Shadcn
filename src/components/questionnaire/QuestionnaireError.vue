@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useComponentLocale } from "../../locale/context.js"
 import type { PrimitiveProps } from "reka-ui"
 import type { HTMLAttributes } from "vue"
 import { cn } from "../../lib/cn.js"
@@ -6,6 +7,7 @@ import { Primitive } from "reka-ui"
 import { computed, onBeforeUnmount, useId } from "vue"
 import { injectQuestionnaireItemContext } from "./useQuestionnaire.js"
 
+const { messages } = useComponentLocale()
 defineOptions({ name: "SQuestionnaireError" })
 
 const props = withDefaults(defineProps<PrimitiveProps & {
@@ -22,8 +24,8 @@ const unregisterError = item.registerError(errorId)
 
 const fallback = computed(() =>
   item.required.value
-    ? "Choose an answer to continue."
-    : "Choose an answer or skip this question.")
+    ? messages.value.answerRequired
+    : messages.value.answerOrSkip)
 
 onBeforeUnmount(unregisterError)
 </script>

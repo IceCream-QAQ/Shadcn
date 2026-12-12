@@ -320,7 +320,7 @@ export default {
       ["SDateRangePicker.shortcuts / clearable", "readonly DateRangeShortcut[] / boolean", "默认快捷项包含今天在内的近 7、30、90 天。可传空数组隐藏快捷项，或为每项提供 label 与区间值、取值函数。min-value 和 max-value 同时约束手选与快捷项。"],
       ["SDatePicker.v-model", "DateValue | undefined", "绑定单个日期。按钮默认显示本地化的长日期。"],
       ["SDatePicker.v-model:open", "boolean", "控制弹层显隐，默认关闭。"],
-      ["SDatePicker.locale / placeholder", "string", "默认地区为 en-US，空值文案为 Pick a date，可以分别覆盖。"],
+      ["SDatePicker.locale / placeholder", "LocaleValue / string", "继承应用或就近配置的语言，默认显示「选择日期」。单独设置 locale 会同步切换日期格式、日历标签与默认占位文字，placeholder 可直接指定文案。"],
       ["SDatePicker.minValue / maxValue", "DateValue", "传递给内部 SCalendar，限制可选范围。"],
       ["SDatePicker.#default", "{ value: DateValue | undefined }", "自定义触发按钮内的文字，插槽接收当前日期。"],
     ],

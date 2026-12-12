@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useComponentLocale, type LocaleValue } from "../../locale/context.js"
 import type { HTMLAttributes } from "vue"
 import { cn } from "../../lib/cn.js"
 import { DisplayContent } from "../../lib/display.js"
@@ -6,7 +7,8 @@ import type { DisplayAble } from "../../lib/display-able.js"
 import Spinner from "./Spinner.vue"
 
 defineOptions({ name: "SLoadingMask" })
-const props = withDefaults(defineProps<{ loading?: boolean; text?: DisplayAble; class?: HTMLAttributes["class"] }>(), { loading: true })
+const props = withDefaults(defineProps<{ locale?: LocaleValue; loading?: boolean; text?: DisplayAble; class?: HTMLAttributes["class"] }>(), { loading: true })
+const { messages } = useComponentLocale(() => props.locale)
 defineSlots<{ default?(): any; text?(): any }>()
 </script>
 
@@ -18,7 +20,7 @@ defineSlots<{ default?(): any; text?(): any }>()
       class="sv:absolute sv:inset-0 sv:z-10 sv:flex sv:items-center sv:justify-center sv:gap-2 sv:rounded-[inherit] sv:bg-background/80 sv:text-foreground">
       <Spinner aria-hidden="true" class="sv:motion-reduce:animate-none" />
       <span v-if="text != null || $slots.text"><slot name="text"><DisplayContent :value="text" /></slot></span>
-      <span v-else class="sv:sr-only">Loading</span>
+      <span v-else class="sv:sr-only">{{ messages.loading }}</span>
     </div>
   </div>
 </template>

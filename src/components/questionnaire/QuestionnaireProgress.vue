@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useComponentLocale } from "../../locale/context.js"
 import type { PrimitiveProps } from "reka-ui"
 import type { HTMLAttributes } from "vue"
 import { cn } from "../../lib/cn.js"
@@ -6,6 +7,7 @@ import { Primitive } from "reka-ui"
 import { computed } from "vue"
 import { injectQuestionnaireRootContext } from "./useQuestionnaire.js"
 
+const { messages, formatNumber } = useComponentLocale()
 defineOptions({ name: "SQuestionnaireProgress" })
 
 const props = withDefaults(defineProps<PrimitiveProps & {
@@ -17,13 +19,13 @@ const props = withDefaults(defineProps<PrimitiveProps & {
 const root = injectQuestionnaireRootContext()
 
 const label = computed(() =>
-  root.total.value ? `Question ${root.current.value} of ${root.total.value}` : undefined)
+  root.total.value ? messages.value.questionOf(formatNumber(root.current.value), formatNumber(root.total.value)) : undefined)
 </script>
 
 <template>
   <Primitive
     data-sv-ui
-    aria-label="Questionnaire progress"
+    :aria-label="messages.questionProgress"
     aria-live="polite"
     data-slot="questionnaire-progress"
     role="progressbar"

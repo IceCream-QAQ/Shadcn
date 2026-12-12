@@ -1,16 +1,20 @@
 <script setup lang="ts">
+import { useComponentLocale, type LocaleValue } from "../../locale/context.js"
+import { useLocaleRoot } from "../../locale/primitive.js"
 import type { SliderRootEmits, SliderRootProps } from "reka-ui"
 import type { HTMLAttributes } from "vue"
 import { reactiveOmit } from "@vueuse/core"
 import { cn } from "../../lib/cn.js"
-import { SliderRange, SliderRoot, SliderThumb, SliderTrack, useForwardPropsEmits } from "reka-ui"
+import { SliderRange, SliderRoot as RekaSliderRoot, SliderThumb, SliderTrack, useForwardPropsEmits } from "reka-ui"
 
 defineOptions({ name: "SSlider" })
 
-const props = defineProps<SliderRootProps & { class?: HTMLAttributes["class"] }>()
+const props = defineProps<SliderRootProps & { locale?: LocaleValue; class?: HTMLAttributes["class"] }>()
+useComponentLocale(() => props.locale)
+const SliderRoot = useLocaleRoot(RekaSliderRoot)
 const emits = defineEmits<SliderRootEmits>()
 
-const delegatedProps = reactiveOmit(props, "class")
+const delegatedProps = reactiveOmit(props, "locale", "class")
 
 const forwarded = useForwardPropsEmits(delegatedProps, emits)
 </script>

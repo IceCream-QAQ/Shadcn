@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useComponentLocale, type LocaleValue } from "../../locale/context.js"
 import type { HTMLAttributes, VNode } from "vue"
 import { declarationNodes, declarationSlot } from "../../lib/declaration-nodes.js"
 import { useControllableState } from "../../lib/controllable.js"
@@ -8,6 +9,7 @@ import type { TourStepOptions, TourStepScope } from "./types.js"
 
 defineOptions({ name: "STour", inheritAttrs: false })
 const props = withDefaults(defineProps<{
+  locale?: LocaleValue
   steps?: readonly TourStepOptions[]
   open?: boolean
   defaultOpen?: boolean
@@ -15,6 +17,7 @@ const props = withDefaults(defineProps<{
   defaultStep?: number
   class?: HTMLAttributes["class"]
 }>(), { open: undefined })
+useComponentLocale(() => props.locale)
 const emit = defineEmits<{
   "update:open": [open: boolean]
   "update:step": [step: number]

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useComponentLocale, type LocaleValue } from "../../locale/context.js"
 import type { CarouselEmits, CarouselProps, WithClassAsProps } from "./interface.js"
 import { cn } from "../../lib/cn.js"
 import { useProvideCarousel } from "./useCarousel.js"
@@ -14,11 +15,11 @@ import { DisplayContent } from "../../lib/display.js"
 
 defineOptions({ name: "SCarousel" })
 
-const props = withDefaults(defineProps<CarouselProps & WithClassAsProps & { items?: readonly PanelItem[]; previousLabel?: string; nextLabel?: string; controls?: boolean }>(), {
+const props = withDefaults(defineProps<CarouselProps & WithClassAsProps & { locale?: LocaleValue; items?: readonly PanelItem[]; previousLabel?: string; nextLabel?: string; controls?: boolean }>(), {
   orientation: "horizontal",
   controls: true,
 })
-
+const { pack } = useComponentLocale(() => props.locale)
 const emits = defineEmits<CarouselEmits>()
 
 const { canScrollNext, canScrollPrev, carouselApi, carouselRef, orientation, scrollNext, scrollPrev, index } = useProvideCarousel(props, emits)
@@ -57,7 +58,7 @@ function onKeyDown(event: KeyboardEvent) {
     data-slot="carousel"
     :class="cn('sv:relative', orientation === 'vertical' && 'sv:h-40', props.class)"
     role="region"
-    aria-roledescription="carousel"
+    :aria-roledescription="pack.reka.carouselRoleDescription"
     tabindex="0"
     @keydown="onKeyDown"
   >

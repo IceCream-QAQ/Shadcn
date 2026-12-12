@@ -4,6 +4,7 @@ import {
 } from "vue"
 import { cn } from "../../lib/cn.js"
 import { useNativeModel } from "../../lib/controllable.js"
+import { useComponentLocale, type LocaleValue } from "../../locale/context.js"
 import type { DisplayAble } from "../../lib/display-able.js"
 import { DisplayContent } from "../../lib/display.js"
 import { addonPositions, renderTextControlFrame, type AddonPosition } from "./text-control-frame.js"
@@ -15,6 +16,7 @@ type NativeAttributes = { input: InputHTMLAttributes; textarea: TextareaHTMLAttr
 type TextValue = string | number
 type AddonProps = Partial<Record<AddonPosition, DisplayAble>>
 type EditorProps = AddonProps & {
+  locale?: LocaleValue
   modelValue?: TextValue
   defaultValue?: TextValue
   class?: HTMLAttributes["class"]
@@ -25,7 +27,7 @@ type EditorProps = AddonProps & {
 type TextProps<A> = EditorProps & Omit<A, keyof EditorProps>
 // Only these props are consumed. Vue leaves all native attributes and listeners in attrs.
 const editorProps = {
-  modelValue: [String, Number], defaultValue: [String, Number], class: null,
+  modelValue: [String, Number], defaultValue: [String, Number], class: null, locale: [String, Object],
   prefix: null, suffix: null, top: null, bottom: null, clearable: Boolean, clearLabel: String, showCount: Boolean,
 } satisfies ComponentObjectPropsOptions<EditorProps>
 type ValueScope = { value: TextValue; updateValue: (value: TextValue) => void }
@@ -52,6 +54,7 @@ const innerClass = "sv:rounded-none sv:border-0 sv:shadow-none sv:bg-transparent
 export function createTextControl<Tag extends keyof NativeAttributes>(tag: Tag): TextControlComponent<Tag> {
   type Attrs = NativeAttributes[Tag]
   return defineComponent<PropsFor<Tag>, TextEmits, keyof TextEmits, SlotsType<TextSlots<Attrs>>>((props, { attrs, emit, slots }) => {
+    const { locale, messages, formatNumber } = useComponentLocale(() => props.locale)
     const model = useNativeModel(() => props.modelValue, () => props.defaultValue ?? "", value => emit("update:modelValue", value))
     function updateValue(value: TextValue) { model.value = value }
     const hasAddons = () => !!(props.clearable || props.showCount || slots.count || addonPositions.some(position => slots[position] || props[position] != null))
@@ -104,6 +107,7 @@ export function createTextControl<Tag extends keyof NativeAttributes>(tag: Tag):
       const controlClass = decorated ? cn(innerClass, tag === "textarea" && "sv:resize-none") : props.class
       const bindings = {
         ...nativeAttrs,
+        lang: typeof nativeAttrs.lang === "string" ? nativeAttrs.lang : locale.value,
         "data-slot": decorated ? "input-group-control" : nativeAttrs["data-slot"] ?? tag,
         class: controlClass,
         style: decorated ? undefined : style,
@@ -126,13 +130,13 @@ export function createTextControl<Tag extends keyof NativeAttributes>(tag: Tag):
         const nodes = slot ? slotNodes(slot(scope)) : []
         if (!nodes.length && content != null) nodes.push(h(DisplayContent, { value: content }))
         if (position === "suffix" && props.clearable && String(value ?? "").length && editable())
-          nodes.push(h(ClearButton, { key: "clear", "data-slot": "input-clear", label: props.clearLabel ?? "Clear input", onClick: clear }))
+          nodes.push(h(ClearButton, { key: "clear", "data-slot": "input-clear", lang: bindings.lang, label: props.clearLabel ?? messages.value.clearInput, onClick: clear }))
         if (position === (tag === "input" ? "suffix" : "bottom") && (props.showCount || slots.count)) {
           const count = String(value ?? "").length
           const limit = Number(attrs.maxlength ?? attrs.maxLength ?? NaN)
           const max = Number.isInteger(limit) && limit >= 0 ? limit : undefined
           nodes.push(h("span", { key: "count", "data-sv-ui": "", "data-slot": "text-count", class: "sv:ms-auto sv:whitespace-nowrap sv:text-xs sv:tabular-nums sv:text-muted-foreground" },
-            slots.count?.({ ...scope, count, max }) ?? (max == null ? String(count) : `${count}/${max}`)))
+            slots.count?.({ ...scope, count, max }) ?? (max == null ? formatNumber(count) : `${formatNumber(count)}/${formatNumber(max)}`)))
         }
         return nodes.length ? nodes : undefined
       })

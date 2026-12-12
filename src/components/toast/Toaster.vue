@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useComponentLocale, type LocaleValue } from "../../locale/context.js"
 import { ContentOutlet } from "../../lib/render-content.js"
 import Toast from "./Toast.vue"
 import ToastProvider from "./ToastProvider.vue"
@@ -7,6 +8,8 @@ import { useToast, type ToasterToast } from "./use-toast.js"
 
 defineOptions({ name: "SToastToaster" })
 
+const props = defineProps<{ locale?: LocaleValue }>()
+useComponentLocale(() => props.locale)
 const { toasts, dismiss } = useToast()
 function rootProps({ title, description, action, ...props }: ToasterToast) { return props }
 const scope = (id: string) => ({ id, dismiss: () => dismiss(id) })

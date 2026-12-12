@@ -2,7 +2,7 @@
 
 [![npm 版本](https://img.shields.io/npm/v/@icecreamqaq/shadcn?label=npm)](https://www.npmjs.com/package/@icecreamqaq/shadcn) [![构建与测试](https://github.com/IceCream-QAQ/Shadcn/actions/workflows/publish.yml/badge.svg?branch=master)](https://github.com/IceCream-QAQ/Shadcn/actions/workflows/publish.yml) [![Apache 2.0 许可证](https://img.shields.io/badge/license-Apache--2.0-555)](./LICENSE)
 
-基于 shadcn-vue 的 **Vue 3 组件库**，默认采用 Nova 风格。77 组组件覆盖表单、数据表格、导航和消息界面，支持按需导入。npm 包自带 TypeScript 声明和使用 `sv:` 命名空间的预编译样式。
+基于 shadcn-vue 的 **Vue 3 组件库**，默认采用 Nova 风格。78 组组件覆盖表单、数据表格、导航和消息界面，支持按需导入。npm 包自带 TypeScript 声明和使用 `sv:` 命名空间的预编译样式。
 
 **[浏览组件](https://shadcn.icecreamqaq.com/components/)** · [快速开始](https://shadcn.icecreamqaq.com/guide/getting-started.html) · [主题与配色](https://shadcn.icecreamqaq.com/guide/theming.html)
 
@@ -46,6 +46,8 @@ const emailEnabled = ref(true)
 ```
 
 脚本中使用 `SButton` 这样的命名导出，模板中使用 `<s-button>`。也可以从 `@icecreamqaq/shadcn/button` 等子路径导入，或通过 `@icecreamqaq/shadcn/plugin` 全局注册。[导入与全局注册](https://shadcn.icecreamqaq.com/guide/imports.html)
+
+组件默认使用简体中文。把响应式 `locale` 传给插件或 `SConfigProvider`，即可切换内置文案、日期、数字及读屏标签。包内提供 `zhCN` 和 `enUS`。[语言配置](https://shadcn.icecreamqaq.com/guide/localization.html)
 
 从 0.2.0 升级时，将 `InputGroup` 的单行和多行用法分别迁移到 `Input` 和 `Textarea`。`PinInput` 已弃用，PIN 输入可改用带 `mask` 的 `InputOtp`，用字符串保留开头的零。[0.3.0 迁移指南](https://shadcn.icecreamqaq.com/guide/getting-started.html#migrate-0-3)
 
@@ -101,7 +103,9 @@ bun run docs:dev
 
 GitHub Actions 使用 Bun 构建和测试安装包及 VitePress 文档。推送 `master` 会部署 EdgeOne 预览站。单独上线文档时，将要发布的更改合入 `deploy/wiki` 并执行 `git push origin deploy/wiki`，工作流会验证文档示例并部署到 EdgeOne 正式站。推送 `vX.Y.Z` 版本分支会发布对应版本的 npm 包，并向 EdgeOne 正式站上传预先构建的 `edgeone-docs.zip`。手动运行工作流可以下载测试通过的制品。[发布工作流](./.github/workflows/publish.yml)
 
-文档部署使用「直接上传」类型的 EdgeOne Pages 项目，项目名填入 Actions 变量 `EDGEONE_PROJECT_NAME`，令牌填入 Secret `EDGEONE_API_TOKEN`。npm Trusted Publisher 对应 `IceCream-QAQ/Shadcn` 的 `publish.yml` 工作流。使用令牌发布时，Secret `NPM_TOKEN` 需要具备作用域写权限和 Bypass 2FA 能力。[npm Trusted Publishing](https://docs.npmjs.com/trusted-publishers/) · [EdgeOne 直接上传](https://pages.edgeone.ai/document/direct-upload)
+发布使用 [npm Trusted Publishing](https://docs.npmjs.com/trusted-publishers/)。在 npm 包设置中选择 GitHub Actions，仓库所有者填 `IceCream-QAQ`，仓库名填 `Shadcn`，工作流文件名填 `publish.yml`，环境名留空，并允许直接执行 `npm publish`。只有发布任务具有 `id-token: write` 权限，通过 OIDC 获取临时发布凭证，无需配置 npm 令牌。
+
+文档部署使用[直接上传](https://pages.edgeone.ai/document/direct-upload)类型的 EdgeOne Pages 项目，项目名填入 Actions 变量 `EDGEONE_PROJECT_NAME`，令牌填入 Secret `EDGEONE_API_TOKEN`。
 
 </details>
 

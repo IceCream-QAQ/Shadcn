@@ -45,7 +45,7 @@ export async function checkFormVisuals(page: Page, base: string) {
   await combo.locator(".property-surface button").first().click()
   const search = combo.locator("input[role=combobox]")
   await search.fill("草")
-  const cancel = combo.getByRole("button", {name:"Clear search"})
+  const cancel = combo.getByRole("button", {name:"清除搜索"})
   await cancel.waitFor()
   const inputBox = await search.boundingBox()
   const clearBox = await cancel.boundingBox()

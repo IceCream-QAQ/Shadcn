@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useComponentLocale } from "../../locale/context.js"
 import { computed, onMounted, ref, shallowRef, toValue, useId, watch, type HTMLAttributes } from "vue"
 import { cn } from "../../lib/cn.js"
 import { ContentOutlet } from "../../lib/render-content.js"
@@ -11,6 +12,7 @@ const props = defineProps<{ steps: readonly TourStepOptions[]; open: boolean; st
 const emit = defineEmits<{ "update:open": [open: boolean]; "update:step": [step: number]; finish: [event: MouseEvent] }>()
 const index = computed(() => Math.max(0, Math.min(Math.trunc(props.step) || 0, props.steps.length - 1)))
 const item = computed(() => props.steps[index.value])
+const { locale, messages, formatNumber } = useComponentLocale(() => item.value?.locale)
 const scope = computed(() => ({ step: index.value, total: props.steps.length }))
 const uid = useId()
 const mounted = ref(false)
@@ -73,19 +75,19 @@ function next(event: MouseEvent) {
   <Popover :open="mounted && open && !!item" modal @update:open="value => { if (!value || item) emit('update:open', value) }" :content-props="contentProps">
     <template v-if="$slots.trigger" #trigger><slot name="trigger" :open="open" /></template>
     <template v-if="item" #content>
-      <div data-sv-part="tour" aria-modal="true" :aria-labelledby="$attrs['aria-label'] ? undefined : uid + '-title'"
+      <div data-sv-part="tour" :lang="locale" aria-modal="true" :aria-labelledby="$attrs['aria-label'] ? undefined : uid + '-title'"
         :aria-describedby="$slots.description || item.description != null ? uid + '-description' : undefined" v-bind="$attrs">
         <div :id="uid + '-title'" class="sv:font-semibold">
-          <slot name="title" v-bind="scope"><ContentOutlet :content="item.title ?? ('Step ' + (index + 1))" :scope="scope" /></slot>
+          <slot name="title" v-bind="scope"><ContentOutlet :content="item.title ?? messages.step(formatNumber(index + 1))" :scope="scope" /></slot>
         </div>
         <div v-if="$slots.description || item.description != null" :id="uid + '-description'" class="sv:text-sm sv:text-muted-foreground">
           <slot name="description" v-bind="scope"><ContentOutlet :content="item.description" :scope="scope" /></slot>
         </div>
         <div class="sv:flex sv:flex-wrap sv:items-center sv:gap-2">
-          <span aria-live="polite" class="sv:me-auto sv:text-xs sv:text-muted-foreground">{{ index + 1 }} / {{ steps.length }}</span>
-          <Button type="button" variant="ghost" size="sm" @click="emit('update:open', false)">Close</Button>
-          <Button v-if="index > 0" type="button" variant="outline" size="sm" @click="emit('update:step', index - 1)">Back</Button>
-          <Button type="button" size="sm" @click="next">{{ index === steps.length - 1 ? 'Finish' : 'Next' }}</Button>
+          <span aria-live="polite" class="sv:me-auto sv:text-xs sv:text-muted-foreground">{{ formatNumber(index + 1) }} / {{ formatNumber(steps.length) }}</span>
+          <Button type="button" variant="ghost" size="sm" @click="emit('update:open', false)">{{ messages.close }}</Button>
+          <Button v-if="index > 0" type="button" variant="outline" size="sm" @click="emit('update:step', index - 1)">{{ messages.back }}</Button>
+          <Button type="button" size="sm" @click="next">{{ index === steps.length - 1 ? messages.finish : messages.nextStep }}</Button>
         </div>
       </div>
     </template>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useComponentLocale, type LocaleValue } from "../../locale/context.js"
 import type { DialogRootEmits, DialogRootProps, ListboxRootEmits } from "reka-ui"
 import { reactiveOmit, reactivePick } from "@vueuse/core"
 import { DialogRoot, DialogTrigger, useForwardProps } from "reka-ui"
@@ -13,12 +14,14 @@ import type { CommandProps, CommandOption } from "./types.js"
 
 defineOptions({ name: "SCommandDialog", inheritAttrs: false })
 const props = withDefaults(defineProps<DialogRootProps & CommandProps & {
+  locale?: LocaleValue
   title?: DisplayAble; description?: DisplayAble
-}>(), { title: "Command Palette", description: "Search for a command to run..." })
+}>(), { open: undefined })
+const { messages } = useComponentLocale(() => props.locale)
 const emit = defineEmits<DialogRootEmits & ListboxRootEmits & { "update:search": [value: string] }>()
 defineSlots<{ trigger?(scope: { open: boolean }): any; default?(scope: { open: boolean; close: () => void }): any; option?(scope: { option: CommandOption }): any; empty?(): any; title?(): any; description?(): any }>()
 const forwarded = useForwardProps(reactivePick(props, "open", "defaultOpen", "modal", "unmountOnHide"))
-const command = useForwardProps(reactiveOmit(props, "open", "defaultOpen", "modal", "unmountOnHide", "title", "description"))
+const command = useForwardProps(reactiveOmit(props, "locale", "open", "defaultOpen", "modal", "unmountOnHide", "title", "description"))
 </script>
 
 <template>
@@ -26,8 +29,8 @@ const command = useForwardProps(reactiveOmit(props, "open", "defaultOpen", "moda
     <DialogTrigger v-if="$slots.trigger" as-child><slot name="trigger" v-bind="scope" /></DialogTrigger>
     <DialogContent class="sv:overflow-hidden sv:p-0">
       <DialogHeader class="sv:sr-only">
-        <DialogTitle><slot name="title"><DisplayContent :value="title" /></slot></DialogTitle>
-        <DialogDescription><slot name="description"><DisplayContent :value="description" /></slot></DialogDescription>
+        <DialogTitle><slot name="title"><DisplayContent :value="title ?? messages.commandPalette" /></slot></DialogTitle>
+        <DialogDescription><slot name="description"><DisplayContent :value="description ?? messages.commandDescription" /></slot></DialogDescription>
       </DialogHeader>
       <Command v-bind="{ ...$attrs, ...command }" @update:search="emit('update:search', $event)"
         @update:model-value="emit('update:modelValue', $event)" @highlight="emit('highlight', $event)"

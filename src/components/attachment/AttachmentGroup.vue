@@ -1,12 +1,15 @@
 <script setup lang="ts">
 import type { HTMLAttributes } from "vue"
 import { cn } from "../../lib/cn.js"
+import { useComponentLocale, type LocaleValue } from "../../locale/context.js"
 
 defineOptions({ name: "SAttachmentGroup" })
 
 const props = defineProps<{
+  locale?: LocaleValue
   class?: HTMLAttributes["class"]
 }>()
+useComponentLocale(() => props.locale)
 </script>
 
 <template>

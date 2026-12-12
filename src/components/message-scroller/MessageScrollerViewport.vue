@@ -1,9 +1,11 @@
 <script setup lang="ts">
+import { useComponentLocale } from "../../locale/context.js"
 import type { HTMLAttributes } from "vue"
 import { cn } from "../../lib/cn.js"
 import { onBeforeUnmount, onMounted, useTemplateRef, watch } from "vue"
 import { SCROLL_KEYS, useMessageScrollerContext } from "./useMessageScroller.js"
 
+const { messages } = useComponentLocale()
 defineOptions({ name: "SMessageScrollerViewport" })
 
 const props = withDefaults(defineProps<{
@@ -61,7 +63,7 @@ onBeforeUnmount(() => {
     ref="viewport"
     data-slot="message-scroller-viewport"
     role="region"
-    aria-label="Messages"
+    :aria-label="messages.messages"
     :tabindex="0"
     :data-scrollable="scrollableAttr"
     :data-autoscrolling="autoscrolling ? '' : undefined"

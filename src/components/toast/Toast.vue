@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useComponentLocale, type LocaleValue } from "../../locale/context.js"
 import type { ToastRootEmits } from "reka-ui"
 import type { ToastProps } from "./index.js"
 import { reactiveOmit } from "@vueuse/core"
@@ -14,11 +15,11 @@ import ToastClose from "./ToastClose.vue"
 defineOptions({ name: "SToast" })
 
 type Scope = { open: boolean; duration: number; remaining: number }
-const props = defineProps<ToastProps & { title?: RenderContent<Scope>; description?: RenderContent<Scope>; action?: RenderContent<Scope> }>()
-
+const props = defineProps<ToastProps & { locale?: LocaleValue; title?: RenderContent<Scope>; description?: RenderContent<Scope>; action?: RenderContent<Scope> }>()
+useComponentLocale(() => props.locale)
 const emits = defineEmits<ToastRootEmits>()
 
-const delegatedProps = reactiveOmit(props, "class", "title", "description", "action", "variant", "onOpenChange")
+const delegatedProps = reactiveOmit(props, "locale", "class", "title", "description", "action", "variant", "onOpenChange")
 
 const forwarded = useForwardPropsEmits(delegatedProps, emits)
 </script>

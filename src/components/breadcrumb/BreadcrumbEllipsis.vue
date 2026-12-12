@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import { useComponentLocale, type LocaleValue } from "../../locale/context.js"
 import type { HTMLAttributes } from "vue"
 import { MoreHorizontal } from "@lucide/vue"
 import { cn } from "../../lib/cn.js"
@@ -6,8 +7,10 @@ import { cn } from "../../lib/cn.js"
 defineOptions({ name: "SBreadcrumbEllipsis" })
 
 const props = defineProps<{
+  locale?: LocaleValue
   class?: HTMLAttributes["class"]
 }>()
+const { messages } = useComponentLocale(() => props.locale)
 </script>
 
 <template>
@@ -21,6 +24,6 @@ const props = defineProps<{
     <slot>
       <MoreHorizontal data-sv-ui class="sv:size-4" />
     </slot>
-    <span data-sv-ui class="sv:sr-only">More</span>
+    <span data-sv-ui class="sv:sr-only">{{ messages.more }}</span>
   </span>
 </template>

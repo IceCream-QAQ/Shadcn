@@ -1,13 +1,17 @@
 <script lang="ts" setup>
+import { useComponentLocale, type LocaleValue } from "../../locale/context.js"
 import type { ToasterProps } from "vue-sonner"
 import { CircleCheckIcon, InfoIcon, Loader2Icon, OctagonXIcon, TriangleAlertIcon, XIcon } from "@lucide/vue"
 import { cn } from "../../lib/cn.js"
 import { Toaster as Sonner } from "vue-sonner"
+import { reactiveOmit } from "@vueuse/core"
 import { onBeforeUnmount, onMounted, ref, useTemplateRef } from "vue"
 
 defineOptions({ name: "SToaster" })
 
-const props = defineProps<ToasterProps>()
+const props = defineProps<ToasterProps & { locale?: LocaleValue }>()
+const { messages } = useComponentLocale(() => props.locale)
+const forwarded = reactiveOmit(props, "locale", "containerAriaLabel", "toastOptions")
 const toaster = useTemplateRef<InstanceType<typeof Sonner>>("toaster")
 const inheritedTheme = ref<"light" | "dark">("light")
 let themeObserver: MutationObserver | undefined
@@ -39,7 +43,8 @@ onBeforeUnmount(() => themeObserver?.disconnect())
       }),
       '--border-radius': 'var(--sv-radius)',
     }"
-    v-bind="props"
+    v-bind="forwarded" :container-aria-label="containerAriaLabel ?? messages.notifications"
+    :toast-options="{ ...toastOptions, closeButtonAriaLabel: toastOptions?.closeButtonAriaLabel ?? messages.closeNotification }"
     :theme="props.theme ?? inheritedTheme"
   >
     <template #success-icon>

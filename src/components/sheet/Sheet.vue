@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useComponentLocale, type LocaleValue } from "../../locale/context.js"
 import type { DialogContentProps, DialogRootEmits, DialogRootProps } from "reka-ui"
 import type { HTMLAttributes } from "vue"
 import { reactiveOmit } from "@vueuse/core"
@@ -14,14 +15,16 @@ import SheetFooter from "./SheetFooter.vue"
 defineOptions({ name: "SSheet" })
 type Scope = { open: boolean; close: () => void }
 const props = defineProps<DialogRootProps & {
+  locale?: LocaleValue
   content?: RenderContent<Scope>
   title?: RenderContent<Scope>
   description?: RenderContent<Scope>
   footer?: RenderContent<Scope>
   contentProps?: DialogContentProps & HTMLAttributes & { side?: "top" | "right" | "bottom" | "left" }
 }>()
+useComponentLocale(() => props.locale)
 const emits = defineEmits<DialogRootEmits>()
-const forwarded = useForwardPropsEmits(reactiveOmit(props, "content", "title", "description", "footer", "contentProps"), emits)
+const forwarded = useForwardPropsEmits(reactiveOmit(props, "locale", "content", "title", "description", "footer", "contentProps"), emits)
 const has = useHasContent(props)
 </script>
 

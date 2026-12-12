@@ -1,4 +1,5 @@
 <script setup lang="ts" generic="T extends UploadFile = UploadFile">
+import { useComponentLocale, type LocaleValue } from "../../locale/context.js"
 import { FileIcon, Upload as UploadIcon } from "@lucide/vue"
 import { computed, nextTick, onBeforeUnmount, ref, watch, watchPostEffect, type HTMLAttributes } from "vue"
 import { cn } from "../../lib/cn.js"
@@ -11,6 +12,7 @@ import type { UploadFile, UploadRejectReason, UploadRequest } from "./types.js"
 
 defineOptions({ name: "SUpload", inheritAttrs: false })
 const props = defineProps<{
+  locale?: LocaleValue
   request: UploadRequest<T>
   modelValue?: readonly T[]
   defaultValue?: readonly T[]
@@ -25,6 +27,7 @@ const props = defineProps<{
   class?: HTMLAttributes["class"]
   style?: HTMLAttributes["style"]
 }>()
+const { locale: currentLocale, messages } = useComponentLocale(() => props.locale)
 const emit = defineEmits<{
   "update:modelValue": [files: T[]]
   "pending-change": [pending: boolean]
@@ -50,7 +53,7 @@ let disposed = false
 let active: { key: number; controller: AbortController } | undefined
 
 watch(pending, value => emit("pending-change", value), { flush: "sync" })
-watchPostEffect(() => picker.value?.setCustomValidity(pending.value ? "Wait for uploads to finish." : ""))
+watchPostEffect(() => picker.value?.setCustomValidity(pending.value ? messages.value.waitForUploads : ""))
 
 function discard(key: number) { tasks.value = tasks.value.filter(task => task.key !== key) }
 async function pump() {
@@ -133,13 +136,13 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div data-sv-ui data-slot="upload" :aria-busy="pending" :class="cn('sv:grid sv:gap-2', props.class)" :style="style">
+  <div data-sv-ui data-slot="upload" :lang="currentLocale" :aria-busy="pending" :class="cn('sv:grid sv:gap-2', props.class)" :style="style">
     <label data-sv-ui data-slot="upload-trigger"
       :class="cn(buttonVariants({ variant: 'outline' }), 'sv:relative sv:w-fit sv:cursor-pointer sv:focus-within:ring-2 sv:focus-within:ring-ring', locked && 'sv:cursor-not-allowed sv:opacity-50')">
       <input ref="picker" v-bind="$attrs" data-sv-ui data-slot="upload-input" type="file" :accept="accept" :multiple="multiple"
         :required="required && !files.length" :disabled="locked" :form="form" @change="choose"
         class="sv:absolute sv:inset-0 sv:size-full sv:cursor-[inherit] sv:opacity-0" />
-      <slot name="trigger" :pending="pending"><UploadIcon aria-hidden="true" />Choose files</slot>
+      <slot name="trigger" :pending="pending"><UploadIcon aria-hidden="true" />{{ messages.chooseFiles }}</slot>
     </label>
     <template v-for="(file, i) in files" :key="file.id">
       <input v-if="name" type="hidden" :name="name" :value="file.id" :form="form" :disabled="disabled" />
@@ -147,16 +150,16 @@ onBeforeUnmount(() => {
         <template #media><FileIcon aria-hidden="true" /></template>
         <template v-if="$slots.file" #title><slot name="file" :file="file" :index="i" /></template>
         <template v-if="!readonly" #actions>
-          <Button type="button" variant="ghost" size="sm" :disabled="disabled" :aria-label="'Remove ' + file.name" @click="remove(file, $event)">Remove</Button>
+          <Button type="button" variant="ghost" size="sm" :disabled="disabled" :aria-label="messages.removeNamed(file.name)" @click="remove(file, $event)">{{ messages.remove }}</Button>
         </template>
       </Attachment>
     </template>
     <Attachment v-for="task in tasks" :key="task.key" :title="task.file.name" :state="task.state === 'error' ? 'error' : 'uploading'"
-      :description="task.state === 'error' ? 'Upload failed' : task.state === 'queued' ? 'Queued' : 'Uploading'">
+      :description="task.state === 'error' ? messages.uploadFailed : task.state === 'queued' ? messages.queued : messages.uploading">
       <template #media><FileIcon v-if="task.state === 'error'" aria-hidden="true" /><Spinner v-else /></template>
       <template #actions>
-        <Button v-if="task.state === 'error'" type="button" variant="outline" size="sm" :disabled="locked" @click="retry(task)">Retry</Button>
-        <Button type="button" variant="ghost" size="sm" :disabled="locked" @click="cancel(task)">{{ task.state === 'error' ? 'Dismiss' : 'Cancel' }}</Button>
+        <Button v-if="task.state === 'error'" type="button" variant="outline" size="sm" :disabled="locked" @click="retry(task)">{{ messages.retry }}</Button>
+        <Button type="button" variant="ghost" size="sm" :disabled="locked" @click="cancel(task)">{{ task.state === 'error' ? messages.dismiss : messages.cancel }}</Button>
       </template>
     </Attachment>
   </div>

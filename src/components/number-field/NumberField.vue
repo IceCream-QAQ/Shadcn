@@ -1,9 +1,11 @@
 <script setup lang="ts">
+import { useComponentLocale, type LocaleValue } from "../../locale/context.js"
+import { useLocaleRoot } from "../../locale/primitive.js"
 import type { NumberFieldRootEmits, NumberFieldRootProps } from "reka-ui"
 import { useAttrs, useId, type HTMLAttributes, type InputHTMLAttributes } from "vue"
 import { reactiveOmit } from "@vueuse/core"
 import { cn } from "../../lib/cn.js"
-import { NumberFieldRoot, useForwardPropsEmits } from "reka-ui"
+import { NumberFieldRoot as RekaNumberFieldRoot, useForwardPropsEmits } from "reka-ui"
 import NumberFieldContent from "./NumberFieldContent.vue"
 import NumberFieldDecrement from "./NumberFieldDecrement.vue"
 import NumberFieldInput from "./NumberFieldInput.vue"
@@ -14,10 +16,12 @@ import type { DisplayAble } from "../../lib/display-able.js"
 
 defineOptions({ name: "SNumberField", inheritAttrs: false })
 
-const props = defineProps<NumberFieldRootProps & { class?: HTMLAttributes["class"]; inputProps?: InputHTMLAttributes; unit?: DisplayAble }>()
+const props = defineProps<Omit<NumberFieldRootProps, "locale"> & { locale?: LocaleValue; class?: HTMLAttributes["class"]; inputProps?: InputHTMLAttributes; unit?: DisplayAble }>()
+useComponentLocale(() => props.locale)
+const NumberFieldRoot = useLocaleRoot(RekaNumberFieldRoot)
 const emits = defineEmits<NumberFieldRootEmits>()
 
-const delegatedProps = reactiveOmit(props, "class", "inputProps", "unit")
+const delegatedProps = reactiveOmit(props, "locale", "class", "inputProps", "unit")
 
 const forwarded = useForwardPropsEmits(delegatedProps, emits)
 const attrs = useAttrs()

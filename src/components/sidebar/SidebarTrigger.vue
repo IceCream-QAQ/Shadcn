@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useComponentLocale, type LocaleValue } from "../../locale/context.js"
 import type { HTMLAttributes } from "vue"
 import { PanelLeft } from "@lucide/vue"
 import { cn } from "../../lib/cn.js"
@@ -8,9 +9,10 @@ import { useSidebar } from "./utils.js"
 defineOptions({ name: "SSidebarTrigger" })
 
 const props = defineProps<{
+  locale?: LocaleValue
   class?: HTMLAttributes["class"]
 }>()
-
+const { messages } = useComponentLocale(() => props.locale)
 const { toggleSidebar } = useSidebar()
 </script>
 
@@ -25,6 +27,6 @@ const { toggleSidebar } = useSidebar()
     @click="toggleSidebar"
   >
     <PanelLeft />
-    <span data-sv-ui class="sv:sr-only">Toggle Sidebar</span>
+    <span data-sv-ui class="sv:sr-only">{{ messages.toggleSidebar }}</span>
   </Button>
 </template>

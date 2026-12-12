@@ -22,6 +22,7 @@ const guide = { text: "使用指南", items: [
   { text: "快速开始", link: "/guide/getting-started" },
   { text: "样式与主题", link: "/guide/theming" },
   { text: "导入与类型", link: "/guide/imports" },
+  { text: "语言与地区", link: "/guide/localization" },
   { text: "状态与渲染", link: "/guide/component-api" },
 ] }
 
