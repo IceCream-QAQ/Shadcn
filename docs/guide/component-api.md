@@ -45,6 +45,17 @@ Combobox 和 Select 共用 Option 与 OptionGroup。搜索词可用 `v-model:sea
 
 从 0.7.0 起，`options` 中的值决定 `v-model`、`default-value`、更新事件和插槽的类型。字符串选项会拒绝数字模型。分组子项也参与推断。需要保留混合值时，可以直接传入含多种值的数组，或用 `satisfies SelectEntry[]` 检查结构并保留原始类型。
 
+从 0.7.1 起，[分组和普通选项混用](/components/combobox)时，只从可选项的 `value` 推断类型。分组本身和空组不会引入额外的 `undefined`。例如下方两项的多选结果为 `string[]`。
+
+```ts
+const options = [
+  { label: '研发', options: [{ label: '前端', value: 'web' }] },
+  { label: '运维', value: 'ops' },
+]
+```
+
+Select 和 Combobox 的 `id`、`title`、`aria-label`、`aria-labelledby`、`aria-describedby`、`aria-invalid`、`aria-errormessage`、`@focus` 和 `@blur` 作用于触发按钮。严格模板下可直接写 `aria-label`。
+
 | 用法 | 更新事件的值 |
 | --- | --- |
 | 字符串单选 | `string` |
@@ -61,6 +72,12 @@ Combobox 和 Select 共用 Option 与 OptionGroup。搜索词可用 `v-model:sea
   <s-option value="team" label="团队" />
 </s-select>
 ```
+
+### 页签的插槽和渲染回调
+
+根组件 `<s-tabs>` 的默认插槽提供当前选中值 `modelValue`。每个页签自己的 `value` 来自 `item.value`，即使页签未选中也保持原值。根组件和 `<s-tab-pane>` 的 `#label`、`#content` 以及子面板的默认插槽都提供 `{ item, value }`。
+
+配置数组可以用 `TabItem[]` 标注。`renderLabel` 和每项的 `content` 回调也接收 `TabScope`。这两个类型可从包根入口或 `@icecreamqaq/shadcn/tabs` 导入。
 
 ### 按列推断单元格值
 

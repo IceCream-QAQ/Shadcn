@@ -16,7 +16,7 @@ defineOptions({ name: "SProgress", inheritAttrs: false })
 type ProgressScope = { modelValue: number | null | undefined; max: number; percentage: number }
 
 const props = withDefaults(
-  defineProps<ProgressRootProps & {
+  defineProps<ProgressRootProps & /* @vue-ignore */ Pick<HTMLAttributes, "aria-label"> & {
     locale?: LocaleValue
     class?: HTMLAttributes["class"]
     showText?: boolean

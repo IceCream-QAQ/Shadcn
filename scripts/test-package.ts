@@ -15,6 +15,7 @@ import { checkRemainingApi } from "./test-remaining-api"
 import { checkLocalization } from "./test-localization"
 import { checkPresetRendering } from "./test-preset-rendering"
 import { checkButtonAndOverlayControls } from "./test-button-and-overlay-controls"
+import { checkTypedControls } from "./test-typed-controls"
 
 const consumer = await mkdtemp(join(tmpdir(), "shadcn-vue-consumer-"))
 const archive = `${manifest.name.replace(/^@/, "").replace("/", "-")}-${manifest.version}.tgz`
@@ -51,6 +52,7 @@ async function installConsumer() {
   await copyFile("tests/fixtures/RemainingApi.vue", join(consumer, "RemainingApi.vue"))
   await copyFile("tests/fixtures/LocaleControls.vue", join(consumer, "LocaleControls.vue"))
   await copyFile("tests/fixtures/ButtonAndOverlayControls.vue", join(consumer, "ButtonAndOverlayControls.vue"))
+  await copyFile("tests/fixtures/TypedControls.vue", join(consumer, "TypedControls.vue"))
   await copyFile("tests/fixtures/downloaded-theme.json", join(consumer, "saved-theme.json"))
   await writeFile(join(consumer, "optional-theme.ts"), [
     'import "@icecreamqaq/shadcn/themes.css"',
@@ -91,6 +93,10 @@ async function installConsumer() {
     'if (location.search === "?button-overlays") {',
     '  const section = document.body.appendChild(document.createElement("section"))',
     '  void import("./ButtonAndOverlayControls.vue").then(({ default: Demo }) => createApp(Demo).mount(section))',
+    '}',
+    'if (location.search === "?typed-controls") {',
+    '  const section = document.body.appendChild(document.createElement("section"))',
+    '  void import("./TypedControls.vue").then(({ default: Demo }) => createApp(Demo).mount(section))',
     '}',
   ].join("\n"))
   await writeFile(join(consumer, "contract.test.ts"), [
@@ -167,7 +173,7 @@ async function installConsumer() {
   await $`bun run vue-tsc --noEmit`.cwd(consumer).quiet()
   await copyFile("tests/fixtures/TypedCollections.vue", join(consumer, "TypedCollections.vue"))
   await writeFile(join(consumer, "strict-templates.json"), JSON.stringify({
-    extends: "./tsconfig.json", include: ["ButtonAndOverlayControls.vue", "TypedCollections.vue"], vueCompilerOptions: { strictTemplates: true },
+    extends: "./tsconfig.json", include: ["ButtonAndOverlayControls.vue", "TypedCollections.vue", "TypedControls.vue"], vueCompilerOptions: { strictTemplates: true },
   }))
   await $`bun run vue-tsc --noEmit -p strict-templates.json`.cwd(consumer)
   // Check public subpaths independently of the root's chart dependencies and global plugin.
@@ -175,6 +181,9 @@ async function installConsumer() {
     'export { SStepper } from "@icecreamqaq/shadcn/stepper"',
     'export { SSelect, SOption } from "@icecreamqaq/shadcn/select"',
     'export { SCombobox } from "@icecreamqaq/shadcn/combobox"',
+    'export { STabs, STabPane, type TabScope, type TabItem } from "@icecreamqaq/shadcn/tabs"',
+    'export { SProgress } from "@icecreamqaq/shadcn/progress"',
+    'export { SPagination } from "@icecreamqaq/shadcn/pagination"',
     'export { STable, createTableColumn } from "@icecreamqaq/shadcn/table"',
     'export { SDataTable } from "@icecreamqaq/shadcn/data-table"',
   ].join("\n"))
@@ -332,6 +341,8 @@ async function testBrowser() {
       await checkRemainingApi(page)
       await page.goto(server.url.href + "?locale")
       await checkLocalization(page)
+      await page.goto(server.url.href + "?typed-controls")
+      await checkTypedControls(page)
       await page.goto(server.url.href + "?button-overlays")
       await checkButtonAndOverlayControls(page)
       await checkPresetRendering(page, server.url.href)

@@ -1,6 +1,6 @@
 <script setup lang="ts" generic="
   Value = never, Multiple extends boolean = false, Reset extends boolean = false,
-  const Clear = null, Values extends readonly unknown[] = Value[], Fallback = unknown
+  const Clear = null, Values extends readonly unknown[] = Value[], Fallback = unknown, Item extends ChoiceEntry = never
 ">
 import { useComponentLocale, type LocaleValue } from "../../locale/context.js"
 import { useLocaleRoot } from "../../locale/primitive.js"
@@ -14,7 +14,7 @@ import { useControllableState } from "../../lib/controllable.js"
 import { useOptionCollection } from "../select/collection.js"
 import type { Entry, OptionEntry } from "../select/declarations.js"
 import { labelNode } from "../select/labels.js"
-import type { ChoiceValue, SelectionProps, SelectionSlots, SelectionUpdate } from "../select/selection.js"
+import type { ChoiceEntry, ChoiceValue, SelectionProps, SelectionSlots, SelectionUpdate } from "../select/selection.js"
 import { OptionValue } from "../select/values.js"
 import Button from "../button/Button.vue"
 import ComboboxAnchor from "./ComboboxAnchor.vue"
@@ -29,10 +29,10 @@ import ComboboxViewport from "./ComboboxViewport.vue"
 import ComboboxFormFields from "./ComboboxFormFields.vue"
 
 defineOptions({ name: "SCombobox", inheritAttrs: false })
-type Selected = ChoiceValue<Values, Fallback>
+type Selected = ChoiceValue<Values, Fallback, Item>
 type RootProps = Omit<ComboboxRootProps<unknown, unknown>,
   "modelValue" | "defaultValue" | "multiple" | "by" | "resetModelValueOnClear" | "clearValue">
-const props = withDefaults(defineProps<RootProps & SelectionProps<Values, Multiple, Clear, Fallback> & {
+const props = withDefaults(defineProps<RootProps & SelectionProps<Values, Multiple, Clear, Item, Selected> & {
   locale?: LocaleValue
   searchPlaceholder?: string
   search?: string

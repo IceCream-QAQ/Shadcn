@@ -90,6 +90,7 @@ export default {
     api: [
       ["showTotal / #total / pageSizes", "boolean / 作用域插槽 / number[]", "显示总数和页容量选择器。#total 接收 total、page 和 itemsPerPage。用 v-model:items-per-page 接管容量，或用 default-items-per-page 初始化；接受用户的新容量后请求切回第一页。"],
       ["page / defaultPage", "number", "通过 v-model:page 同步当前页，页码从 1 开始。"],
+      ["aria-label", "string", "为分页导航命名。同页有多组分页时，可以分别指定对应的列表名称。"],
       ["total / itemsPerPage", "number", "指定总条数和每页条数。"],
       ["#page / #prev / #next", "插槽", "页码插槽接收 page 和 active，前后按钮接收当前分页状态。"],
       ["showFirstLast / #first / #last / #ellipsis", "boolean / 插槽", "增加首页与末页按钮，或替换页码间的省略号。"],
@@ -125,9 +126,11 @@ export default {
     description: '在同一区域内切换相关内容，每个标签关联一个内容面板。',
     api: [
       ["选中页签与滚动", "自动", "初始值、深链接、标签增删或容器尺寸变化时，标签栏会把当前项滚到可见位置，并保留页面原有的滚动位置与焦点。"],
-      ["items / s-tab-pane", "PanelItem[] / 子组件", "每个面板提供 value、label 和正文。组件自动关联标签与面板。"],
+      ["items / s-tab-pane", "TabItem[] / 子组件", "每个面板提供 value、label 和正文。组件自动关联标签与面板。已有 PanelItem 配置仍可使用。"],
       ["modelValue / defaultValue", "string | number", "绑定当前标签或指定初始标签。"],
-      ["s-tab-pane.label / #label / #content", "DisplayAble / 插槽", "默认插槽也可放正文。disabled 禁用标签，force-mount 保持内容挂载。"],
+      ["#label / #content / renderLabel / item.content", "TabScope", "标签和正文都可读取当前项 item 和它的 value。数字值保留数字类型。"],
+      ["s-tab-pane.label / #label / #content", "DisplayAble / 插槽", "面板的具名插槽和默认插槽共用 TabScope。disabled 禁用标签，force-mount 保持内容挂载。"],
+      ["s-tabs 默认插槽", "{ modelValue }", "在根组件的默认插槽中声明子面板，可读取当前选中的值。"],
       ["aria-label / activationMode / orientation", "文本 / 模式 / 方向", "为标签列表命名，配置焦点激活方式和方向键。"],
     ],
   },

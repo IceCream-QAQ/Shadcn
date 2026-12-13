@@ -8,7 +8,7 @@ import { reactiveOmit } from "@vueuse/core"
 import { cn } from "../../lib/cn.js"
 import { TabsRoot, useForwardPropsEmits } from "reka-ui"
 
-import type { PanelItem } from "../../lib/collection.js"
+import type { TabItem, TabScope } from "./types.js"
 import { ContentOutlet, type RenderContent } from "../../lib/render-content.js"
 import TabsList from "./TabsList.vue"
 import TabsTrigger from "./TabsTrigger.vue"
@@ -16,19 +16,24 @@ import TabsContent from "./TabsContent.vue"
 
 defineOptions({ name: "STabs" })
 
-const props = defineProps<TabsRootProps & { ariaLabel?: string; items?: readonly PanelItem<string | number>[]; renderLabel?: RenderContent<{ item: PanelItem<string | number> }>; class?: HTMLAttributes["class"] }>()
+const props = defineProps<TabsRootProps & /* @vue-ignore */ Pick<HTMLAttributes, "aria-label"> & {
+  ariaLabel?: string
+  items?: readonly TabItem[]
+  renderLabel?: RenderContent<TabScope>
+  class?: HTMLAttributes["class"]
+}>()
 const emits = defineEmits<TabsRootEmits>()
 
 const delegatedProps = reactiveOmit(props, "items", "ariaLabel", "renderLabel", "class")
 const forwarded = useForwardPropsEmits(delegatedProps, emits)
 const slots = defineSlots<{
   default?(scope: { modelValue?: TabsRootProps["modelValue"] }): VNode[]
-  label?(scope: { item: PanelItem }): VNode[]
-  content?(scope: { item: PanelItem }): VNode[]
+  label?(scope: TabScope): VNode[]
+  content?(scope: TabScope): VNode[]
 }>()
 
-function renderPane(item: PanelItem, node?: VNode, attrs?: Record<string, unknown>) {
-  const scope = { item, value: item.value }
+function renderPane(item: TabItem, node?: VNode, attrs?: Record<string, unknown>) {
+  const scope: TabScope = { item, value: item.value }
   const outlet = (name: string) => node && declarationSlot(node, name)?.(scope)
   return {
     trigger: h(TabsTrigger, { key: item.value, value: item.value, disabled: item.disabled }, () =>

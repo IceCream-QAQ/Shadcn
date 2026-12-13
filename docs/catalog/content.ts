@@ -47,6 +47,7 @@ export default {
     api: [
       ["showText / #text / status", "boolean / 作用域插槽 / 状态", "同排显示由 modelValue 和 max 推导的百分比，不确定进度显示破折号。#text 接收与自定义轨道相同的数值。status 支持 success、warning、info 和 destructive，exception 也使用错误色。"],
       ['SProgress.modelValue', 'number | null', '传入已完成的数量，默认值为 0。null 表示进度尚未确定。'],
+      ['aria-label', 'string', '为进度条本身命名。使用 show-text 或 as-child 时，名称仍与 progressbar 角色位于同一元素。'],
       ['SProgress.max', 'number', '任务总量，默认值为 100。填充比例为已完成数量除以总量。'],
       ['SProgress.asChild / #default', 'boolean / 作用域插槽', '开启后可用插槽提供单个轨道元素，保留进度填充与无障碍属性。插槽可读取 modelValue、max 和 percentage；没有自定义元素时使用内置轨道。'],
       ['SProgress.getValueText', '(value, max) => string | undefined', '自定义辅助技术读取的进度文本。'],

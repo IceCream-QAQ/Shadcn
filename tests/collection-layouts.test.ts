@@ -5,6 +5,19 @@ import * as ui from "@icecreamqaq/shadcn"
 
 const render = (view: () => VNode) => renderToString(createSSRApp(view))
 
+test("tab renderers receive the pane value and the root slot receives the active model", async () => {
+  const label = ({ item, value }: ui.TabScope) => h("strong", `${item.value}/${value}`)
+  const content = ({ item, value }: ui.TabScope) => h("i", `${item.label}/${value}`)
+  const html = await render(() => h("main", [
+    h(ui.STabs, { modelValue: 0, ariaLabel: "Configured", renderLabel: label, items: [{ value: 0, label: "Zero", content }] }),
+    h(ui.STabs, { modelValue: "a", "aria-label": "Declared" }, {
+      default: ({ modelValue }: { modelValue: string }) => h(ui.STabPane, { value: "a", label: modelValue, content }, { label }),
+    }),
+  ]))
+  for (const piece of ['aria-label="Configured"', 'aria-label="Declared"', "<strong>0/0</strong>", "<i>Zero/0</i>", "<strong>a/a</strong>", "<i>a/a</i>"])
+    expect(html).toContain(piece)
+})
+
 test("collection and overlay subpaths only export their semantic components", async () => {
   const surfaces = {
     accordion: ["SAccordion", "SAccordionItem"], breadcrumb: ["SBreadcrumb", "SBreadcrumbItem"],

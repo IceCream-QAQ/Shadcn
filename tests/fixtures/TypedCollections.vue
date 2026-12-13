@@ -1,21 +1,30 @@
 <script setup lang="ts">
 import { ref } from "vue"
 import {
-  SCombobox, SDataTable, SOption, SOptionGroup, SSelect, STable, STableColumn, createTableColumn,
+  SCombobox, SDataTable, SField, SOption, SOptionGroup, SSelect, STable, STableColumn, createTableColumn,
   type SelectEntry, type TableColumnOptions,
 } from "@icecreamqaq/shadcn"
 import { SSelect as Select } from "@icecreamqaq/shadcn/select"
 import { SCombobox as Combobox } from "@icecreamqaq/shadcn/combobox"
+import { STabs, STabPane, type TabScope } from "@icecreamqaq/shadcn/tabs"
+import { SProgress } from "@icecreamqaq/shadcn/progress"
+import { SPagination } from "@icecreamqaq/shadcn/pagination"
 import { createTableColumn as columnFactory } from "@icecreamqaq/shadcn/table"
 
 const options = [{ value: "qq", label: "QQ" }]
 const groups: SelectEntry<string, string>[] = [{ label: "Accounts", options }]
 const mixed = [{ value: "qq", label: "QQ" }, { value: 0, label: "Guest" }]
+const grouped = [{ label: "Providers", options }, { label: "Email", value: "mail" }]
+const reversed = [{ label: "Email", value: "mail" }, { label: "Providers", options }]
+const heterogeneous = [{ label: "Providers", options }, { label: "Guest", value: 0 }]
+const optional = [{ label: "Optional", options: [{ label: "None", value: undefined }] }, { label: "Guest", value: 0 }]
 const objects = [{ value: { id: 1 }, label: async () => "Ada" }]
 const selected = ref("qq"), nullable = ref<string | null>(null), many = ref<string[]>([])
 const multiple = ref(false)
 const stringOnly = (value: string) => value.toUpperCase()
 const numberOnly = (value: number) => value.toFixed()
+const keyOnly = (event: KeyboardEvent) => event.key
+const tabLabel = ({ item, value }: TabScope) => String(item.value) + value
 
 type Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends (<T>() => T extends B ? 1 : 2) ? true : false
 type Assert<T extends true> = T
@@ -57,6 +66,48 @@ column({ accessor: row => row.id > 1, renderOverflow: ({ value }) => value.toFix
 </script>
 
 <template>
+  <Select :options="grouped" v-model="many" multiple ariaLabel="Multiple" @update:model-value="v => v.map(stringOnly)" />
+  <SSelect :options="grouped" v-model="selected" />
+  <SField label="Account" description="Select one" required>
+    <template #control="{ controlProps }"><SCombobox v-bind="controlProps" :options="grouped" /></template>
+  </SField>
+  <Combobox :options="reversed" v-model="selected" ariaLabel="Single" @update:model-value="stringOnly">
+    <template #option="{ option }">{{ option.value.toUpperCase() }}</template>
+    <template #group-label="{ group }">{{ group.options[0].value.trim() }}</template>
+  </Combobox>
+  <Select :options="[{label: 'None', options: []}, ...grouped]" v-model="selected" />
+  <Combobox :options="heterogeneous" :model-value="0" @update:model-value="v => typeof v === 'number' ? v.toFixed() : v.trim()" />
+  <Select :options="optional" :default-value="[undefined, 0]" multiple />
+  <STabs :items="[{ label: 'A', value: 1, content: tabLabel }]" :render-label="tabLabel" />
+  <STabPane value="a" :content="({ item, value }) => String(item.value) + value" />
+  <!-- @vue-expect-error -->
+  <Select :options="grouped" :model-value="[undefined]" multiple />
+  <!-- @vue-expect-error -->
+  <Combobox :options="grouped" :default-value="1" />
+  <!-- @vue-expect-error -->
+  <Select :options="heterogeneous" :model-value="true" />
+  <!-- @vue-expect-error -->
+  <Combobox :options="optional" @update:model-value="numberOnly" />
+  <!-- @vue-expect-error -->
+  <Select :options="grouped" @focus="keyOnly" />
+  <!-- @vue-expect-error -->
+  <Combobox :options="grouped" @blur="keyOnly" />
+  <!-- @vue-expect-error -->
+  <SSelect :options="grouped" titlle="Misspelled" />
+  <!-- @vue-expect-error -->
+  <SCombobox :options="grouped" aria-labe="Misspelled" />
+  <!-- @vue-expect-error -->
+  <SProgress :aria-label="false" />
+  <!-- @vue-expect-error -->
+  <SPagination :total="40" :aria-label="42" />
+  <!-- @vue-expect-error -->
+  <STabs :aria-label="42" />
+  <!-- @vue-expect-error -->
+  <STabs v-slot="{ item }">{{ item }}</STabs>
+  <!-- @vue-expect-error -->
+  <STabPane value="a" v-slot="{ modelValue }">{{ modelValue }}</STabPane>
+  <!-- @vue-expect-error -->
+  <STabPane value="a" :content="({ item }) => item.missing" />
   <SSelect v-model="selected" :options="groups" @update:model-value="stringOnly">
     <template #option="{ option }">{{ option.value.toUpperCase() }}</template>
     <template #group-label="{ group }">{{ group.options[0]?.value.toUpperCase() }}</template>

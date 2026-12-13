@@ -1,6 +1,7 @@
 <script setup lang="ts" generic="
   Value = never, Multiple extends boolean = false, Clearable extends boolean = false,
-  const Clear extends string | number | symbol | null = null, Values extends readonly unknown[] = Value[], Fallback = unknown
+  const Clear extends string | number | symbol | null = null, Values extends readonly unknown[] = Value[], Fallback = unknown,
+  Item extends ChoiceEntry = never
 ">
 import { useComponentLocale, type LocaleValue } from "../../locale/context.js"
 import type { SelectContentEmits, SelectContentProps, SelectRootEmits, SelectRootProps } from "reka-ui"
@@ -12,7 +13,7 @@ import { useControllableState } from "../../lib/controllable.js"
 import { ContentOutlet, renderContent } from "../../lib/render-content.js"
 import { labelSlotKey, type Entry, type OptionEntry } from "./declarations.js"
 import { labelNode } from "./labels.js"
-import type { ChoiceValue, SelectionProps, SelectionSlots, SelectionUpdate } from "./selection.js"
+import type { ChoiceEntry, ChoiceValue, SelectionProps, SelectionSlots, SelectionUpdate } from "./selection.js"
 import type { OptionValue } from "./values.js"
 import { useOptionCollection } from "./collection.js"
 import SelectTrigger from "./SelectTrigger.vue"
@@ -25,9 +26,9 @@ import SelectSeparator from "./SelectSeparator.vue"
 
 defineOptions({ name: "SSelect", inheritAttrs: false })
 
-type Selected = ChoiceValue<Values, Fallback>
+type Selected = ChoiceValue<Values, Fallback, Item>
 type RootProps = Omit<SelectRootProps, "modelValue" | "defaultValue" | "multiple" | "by">
-const props = withDefaults(defineProps<RootProps & SelectionProps<Values, Multiple, Clear, Fallback> & {
+const props = withDefaults(defineProps<RootProps & SelectionProps<Values, Multiple, Clear, Item, Selected> & {
   locale?: LocaleValue
   contentProps?: SelectContentProps & HTMLAttributes & EmitsToProps<SelectContentEmits>
   size?: "sm" | "default"

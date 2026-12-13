@@ -18,7 +18,7 @@ import PaginationPrevious from "./PaginationPrevious.vue"
 
 defineOptions({ name: "SPagination", inheritAttrs: false })
 
-const props = defineProps<Omit<PaginationRootProps, "itemsPerPage"> & {
+const props = defineProps<Omit<PaginationRootProps, "itemsPerPage"> & /* @vue-ignore */ Pick<HTMLAttributes, "aria-label"> & {
   locale?: LocaleValue
   itemsPerPage?: number
   defaultItemsPerPage?: number

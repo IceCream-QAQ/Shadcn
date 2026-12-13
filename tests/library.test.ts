@@ -118,6 +118,17 @@ test("WebStorm indexes the plugin's registered names and public template members
       js: { events: expect.arrayContaining([{ name: "click" }]) },
     })
   }
+  for (const name of ["SSelect", "SCombobox"]) {
+    expect(components.find(component => component.name === name)).toMatchObject({
+      props: expect.arrayContaining(["id", "title", "aria-label", "ariaLabel", "aria-describedby"].map(name => ({ name, required: false }))),
+      js: { events: expect.arrayContaining([{ name: "focus" }, { name: "blur" }]) },
+    })
+  }
+  for (const name of ["SProgress", "SPagination", "STabs"]) {
+    expect(components.find(component => component.name === name)).toMatchObject({
+      props: expect.arrayContaining([{ name: "aria-label", required: false }]),
+    })
+  }
 })
 
 test("class merging recognises prefixed variants and preserves host classes", async () => {
