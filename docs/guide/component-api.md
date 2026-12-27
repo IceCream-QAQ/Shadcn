@@ -87,6 +87,27 @@ Select 和 Combobox 的 `id`、`title`、`aria-label`、`aria-labelledby`、`ari
 
 表格级 `#cell` 和 `#overflow` 可能收到不同列的值，`value` 保持 `unknown`，`row` 仍是完整的行类型。给声明式列单独指定字段时，可在 `<s-table-column prop="name">` 前写 `<!-- @vue-generic {Member, 'name'} -->`。
 
+在共享插槽中，可以用 `isTableFieldCell(cell, key)` 按当前列收窄。保留完整的 `cell` 对象，再在分支内读取 `cell.value`。工具函数可从包根入口或 `@icecreamqaq/shadcn/table` 导入。
+
+```vue
+<script setup lang="ts">
+import { STable, isTableFieldCell } from "@icecreamqaq/shadcn/table"
+
+const rows = [{ id: 1, name: "Ada" }]
+</script>
+
+<template>
+  <s-table :data="rows" :columns="[{ prop: 'id' }, { prop: 'name' }]" row-key="id">
+    <template #cell="cell">
+      <span v-if="isTableFieldCell(cell, 'name')">{{ cell.value.toUpperCase() }}</span>
+      <span v-else-if="isTableFieldCell(cell, 'id')">{{ cell.value.toFixed(0) }}</span>
+    </template>
+  </s-table>
+</template>
+```
+
+判断只匹配直接取值的字段列。即使同名的计算列设置了 `prop`，它也可能通过 `accessor` 返回另一种类型，因此不会匹配。可选字段仍需处理 `undefined`。使用开放字符串索引的行会保留 `unknown`。判断过程不读取字段，也不重复执行访问器。
+
 升级到 0.7.0 时，如果项目曾用 `interface` 继承 `TableColumnOptions`，请改用交叉类型。列配置现在是字段列、计算列和展示列的联合类型。扩展业务属性可以写成 `type MemberColumn = TableColumnOptions<Member> & { visible?: boolean }`。
 
 <demo-frame :composition-demo="CompositionDemo" :options-demo="OptionsDemo">

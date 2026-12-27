@@ -50,6 +50,14 @@ export interface TableCellScope<Row, Value = unknown> {
   column: TableColumnOptions<Row>
   value: Value
 }
+
+/** Narrow the shared cell slot only when cellValue read this field directly. */
+export function isTableFieldCell<Row, Key extends FieldKey<Row>>(
+  cell: TableCellScope<Row>, prop: Key,
+): cell is TableCellScope<Row, string extends keyof Row ? unknown : Row[Key]> {
+  return cell.column.prop === prop && cell.column.accessor === undefined
+}
+
 export interface TableHeaderScope<Row> { column: TableColumnOptions<Row> }
 export interface TableSort { key: string; order: "asc" | "desc" }
 export interface TableCellSpan { rowspan?: number; colspan?: number }
