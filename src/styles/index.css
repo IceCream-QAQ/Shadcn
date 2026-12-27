@@ -62,3 +62,17 @@
 @custom-variant with-border-b (&[class~="sv:border-b"]);
 @custom-variant with-border-t (&[class~="sv:border-t"]);
 @custom-variant sr-only-child (& > [class~="sv:sr-only"]);
+
+/* Keep the clear action inside the visible segment without nesting buttons. */
+[data-sv-ui][data-slot="button-group"] > [data-slot="select-control"] {
+  position: relative;
+  &:focus-within { z-index: 10; }
+  > [data-sv-part="select-trigger"] { width: 100%; }
+  &:has(> [data-slot="select-clear"]) > [data-sv-part="select-trigger"] {
+    padding-inline-end: calc(9 * var(--sv-spacing));
+  }
+  > [data-slot="select-clear"] {
+    position: absolute;
+    inset-inline-end: var(--sv-spacing);
+  }
+}

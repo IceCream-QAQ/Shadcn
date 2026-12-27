@@ -26,9 +26,23 @@
 
 /* Custom variants */
 /* Native slot elements participate in button groups. Form controls hidden by Reka do not. */
-@custom-variant button-group-after-first (& > :nth-child(n+2 of :not([hidden], input[type="hidden"], select[aria-hidden="true"])));
-@custom-variant button-group-before-last (& > :nth-last-child(n+2 of :not([hidden], input[type="hidden"], select[aria-hidden="true"])));
-@custom-variant button-group-last (& > [data-slot]:nth-last-child(1 of :not([hidden], input[type="hidden"], select[aria-hidden="true"])));
+@custom-variant button-group-select (& > [data-slot="select-trigger"], & > [data-slot="select-control"] > [data-sv-part="select-trigger"]);
+@custom-variant button-group-combobox (& > [role="combobox"], & > [data-slot="select-control"] > [role="combobox"]);
+@custom-variant button-group-after-first {
+  & > :nth-child(n+2 of :not([hidden], input[type="hidden"], select[aria-hidden="true"])) {
+    &, &[data-slot="select-control"] > [data-sv-part="select-trigger"] { @slot; }
+  }
+}
+@custom-variant button-group-before-last {
+  & > :nth-last-child(n+2 of :not([hidden], input[type="hidden"], select[aria-hidden="true"])) {
+    &, &[data-slot="select-control"] > [data-sv-part="select-trigger"] { @slot; }
+  }
+}
+@custom-variant button-group-last {
+  & > [data-slot]:nth-last-child(1 of :not([hidden], input[type="hidden"], select[aria-hidden="true"])) {
+    &, &[data-slot="select-control"] > [data-sv-part="select-trigger"] { @slot; }
+  }
+}
 
 /* Count visible button segments, ignoring the native inputs used for form submission. */
 @custom-variant toggle-item-first (&:nth-child(1 of :is([data-slot="toggle-group-item"], [data-sv-part="toggle-group-item"]):not([hidden])));
