@@ -21,6 +21,27 @@ test("each writable public model declares its initial-value counterpart", () => 
 
 const render = (view: () => VNode) => renderToString(createSSRApp(view))
 
+test("a cell guard narrows only direct fields, including a mixed declaration slot", async () => {
+  const data = [{ name: "Ada", id: 7 }]
+  type Row = typeof data[number]
+  let reads = 0
+  const columns: ui.TableColumnOptions<Row>[] = [
+    { prop: "name" },
+    { key: "computed", prop: "name", accessor: row => { reads++; return row.name.length } },
+    { key: "display" },
+  ]
+  const html = await render(() => h(ui.STable, { data, columns }, {
+    default: () => h(ui.STableColumn, { prop: "id" }),
+    cell: (cell: ui.TableCellScope<Row>) => {
+      if (ui.isTableFieldCell(cell, "name")) return cell.value.toUpperCase()
+      if (ui.isTableFieldCell(cell, "id")) return cell.value.toFixed(1)
+      return "other:" + String(cell.value)
+    },
+  }))
+  expect(html).toMatch(/>ADA<.*>other:3<.*>other:undefined<.*>7\.0</)
+  expect(reads).toBe(1)
+})
+
 test("field and computed columns render their own values and sort by the accessor", async () => {
   const data = [{ id: 1, name: "Zoe" }, { id: 2, name: "Ada" }]
   type User = typeof data[number]

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from "vue"
 import {
-  SCombobox, SDataTable, SField, SOption, SOptionGroup, SSelect, STable, STableColumn, createTableColumn,
+  SCombobox, SDataTable, SField, SOption, SOptionGroup, SSelect, STable, STableColumn, createTableColumn, isTableFieldCell,
   type SelectEntry, type TableColumnOptions,
 } from "@icecreamqaq/shadcn"
 import { SSelect as Select } from "@icecreamqaq/shadcn/select"
@@ -9,7 +9,7 @@ import { SCombobox as Combobox } from "@icecreamqaq/shadcn/combobox"
 import { STabs, STabPane, type TabScope } from "@icecreamqaq/shadcn/tabs"
 import { SProgress } from "@icecreamqaq/shadcn/progress"
 import { SPagination } from "@icecreamqaq/shadcn/pagination"
-import { createTableColumn as columnFactory } from "@icecreamqaq/shadcn/table"
+import { createTableColumn as columnFactory, isTableFieldCell as fieldCell, type TableCellScope } from "@icecreamqaq/shadcn/table"
 
 const options = [{ value: "qq", label: "QQ" }]
 const groups: SelectEntry<string, string>[] = [{ label: "Accounts", options }]
@@ -47,6 +47,20 @@ const wrongHandler: Multi = { "onUpdate:modelValue": stringOnly }
 
 type User = { id: number; name: string; note?: string }
 const rows: User[] = [{ id: 1, name: "Ada" }]
+function checkField(cell: TableCellScope<User>) {
+  if (fieldCell(cell, "name")) {
+    type Name = Assert<Equal<typeof cell.value, string>>
+    // @ts-expect-error name is not a number
+    cell.value.toFixed()
+  }
+  if (isTableFieldCell(cell, "note")) {
+    type Note = Assert<Equal<typeof cell.value, string | undefined>>
+    // @ts-expect-error optional fields can be missing
+    cell.value.toUpperCase()
+  }
+  // @ts-expect-error missing row property
+  fieldCell(cell, "missing")
+}
 const column = createTableColumn<User>()
 const columns: TableColumnOptions<User>[] = [
   { prop: "name", renderCell: ({ value }) => value.toUpperCase(), renderOverflow: ({ value }) => value.trim() },
@@ -180,6 +194,20 @@ column({ accessor: row => row.id > 1, renderOverflow: ({ value }) => value.toFix
       <span :title="value.toUpperCase()" />
     </template>
   </STable>
+  <STable :data="rows" :columns="[{ prop: 'id' }, { prop: 'name' }]" row-key="id">
+    <template #cell="cell">
+      <span v-if="isTableFieldCell(cell, 'name')">{{ cell.value.toUpperCase() }}</span>
+      <template v-else-if="fieldCell(cell, 'id')">
+        {{ cell.value.toFixed() }}
+        <!-- @vue-expect-error -->
+        <span :title="cell.value.toUpperCase()" />
+      </template>
+      <!-- @vue-expect-error -->
+      <span v-else :title="cell.value.trim()" />
+    </template>
+  </STable>
+  <!-- @vue-expect-error -->
+  <STable :data="rows" row-key="missing" />
   <SDataTable :data="rows" :columns="[{ prop: 'id', renderCell: ({ value }) => value.toFixed() }]" />
   <!-- @vue-generic {User, 'name'} -->
   <STableColumn prop="name" v-slot="{ value }">{{ value.toUpperCase() }}</STableColumn>

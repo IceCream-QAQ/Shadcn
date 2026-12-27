@@ -184,7 +184,7 @@ async function installConsumer() {
     'export { STabs, STabPane, type TabScope, type TabItem } from "@icecreamqaq/shadcn/tabs"',
     'export { SProgress } from "@icecreamqaq/shadcn/progress"',
     'export { SPagination } from "@icecreamqaq/shadcn/pagination"',
-    'export { STable, createTableColumn } from "@icecreamqaq/shadcn/table"',
+    'export { STable, createTableColumn, isTableFieldCell } from "@icecreamqaq/shadcn/table"',
     'export { SDataTable } from "@icecreamqaq/shadcn/data-table"',
   ].join("\n"))
   await $`bun run tsc --noEmit --strict --skipLibCheck false --target ESNext --module ESNext --moduleResolution Bundler --types web-bluetooth subpaths.ts`.cwd(consumer)
