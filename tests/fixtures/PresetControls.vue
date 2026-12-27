@@ -26,6 +26,13 @@ watchEffect(() => {
     <s-button id="padded-button" class="sv:py-3">Extra padding</s-button>
     <div data-sv-style="new-york"><s-button id="nested-button">Nested New York</s-button></div>
     <s-select aria-label="Select" :options="[{ value: 'a', label: 'Alpha' }]" />
+    <form id="grouped-selects">
+      <s-button-group v-for="clearable in [false, true]" :key="String(clearable)">
+        <s-button variant="outline">Before</s-button>
+        <s-select :clearable="clearable" name="letter" aria-label="Letter" default-value="a" :options="[{ value: 'a', label: 'Alpha' }]" />
+        <s-button variant="outline">After</s-button>
+      </s-button-group>
+    </form>
     <s-switch aria-label="Switch" />
     <s-switch aria-label="Explicit shadow" class="sv:shadow-xs" />
     <s-slider :model-value="[32]" aria-label="Slider" />

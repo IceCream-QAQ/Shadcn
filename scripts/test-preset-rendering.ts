@@ -14,6 +14,23 @@ export async function checkPresetRendering(page: Page, base: string) {
     await page.evaluate(dark => document.documentElement.classList.toggle("sv-dark", dark), dark)
     for (const [style, lineHeight] of Object.entries(titleHeight)) {
       await picker.selectOption(style)
+      if (["luma", "rhea", "sera"].includes(style)) {
+        const [plain, clearable] = await group.locator("#grouped-selects [data-sv-part=select-trigger]").evaluateAll(triggers =>
+          triggers.map(trigger => {
+            const css = getComputedStyle(trigger)
+            const bounds = trigger.getBoundingClientRect()
+            const [before, after] = trigger.closest('[role="group"]')!.querySelectorAll('[data-variant="outline"]')
+            return {
+              radius: css.borderRadius, border: css.borderLeftWidth, color: css.borderRightColor,
+              padding: css.paddingInlineStart,
+              gaps: [bounds.left - before.getBoundingClientRect().right, after.getBoundingClientRect().left - bounds.right],
+            }
+          }))
+        assert.deepEqual(clearable, plain, style)
+        assert.deepEqual(clearable.gaps, [0, 0], style)
+        assert.equal(clearable.radius, "0px", style)
+        assert.equal(clearable.border, "0px", style)
+      }
       const legacy = style === "new-york"
       const actual = await group.evaluate(el => {
         const css = (selector: string) => getComputedStyle(el.querySelector(selector)!)
