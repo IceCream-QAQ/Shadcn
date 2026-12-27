@@ -63,6 +63,7 @@ export default {
       ["stickyHeader / maxHeight", "boolean / number | string", "限定滚动区高度并固定表头。宽表的空状态在当前可见区域内居中。"],
       ["STable.data / columns", "Row[]、TableColumnOptions<Row>[]", "传入行数据，使用 columns 或 s-table-column 定义列。通过列的 children 或 #columns 生成多级表头。"],
       ["renderCell / renderOverflow", "TableCellScope<Row, Value>", "字段列按 prop 推断 value。计算列可使用 `createTableColumn<Row>()`，按 accessor 的返回值推断。"],
+      ["isTableFieldCell(cell, key)", "类型守卫", "在共享的 #cell 或 #overflow 中按字段名收窄 cell.value。计算列与展示列不匹配。"],
       ["STableColumn.prop / label / sortable", "数据键、DisplayAble、boolean", "label 支持同名插槽，也可以使用 #header。sortable 生成可通过键盘操作的排序按钮。"],
       ["STableColumn.#cell / #default", "{ row, rowIndex, column, value }", "定制这一列的单元格。表格级 #cell 和 #header 可统一定制所有列。"],
       ["STable.sort / defaultSort", "TableSort | null", "使用 v-model:sort 控制排序，排序在行数据的副本上进行。"],
