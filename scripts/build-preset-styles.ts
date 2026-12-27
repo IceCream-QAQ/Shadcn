@@ -184,6 +184,9 @@ function collectPartDefaults(part: string, recipe: string, defaults: Record<stri
 function prefixed(classes: string) {
   return classes.split(/\s+/).map(token => "sv:" + token
     .replaceAll("[&>[data-slot]:not(:has(~[data-slot]))]:", "button-group-last:")
+    .replaceAll("*:data-[slot=select-trigger]:", "button-group-select:")
+    .replaceAll("[&>[data-slot=select-trigger]:focus-visible]:", "button-group-select:focus-visible:")
+    .replaceAll("*:[[role=combobox]]:", "button-group-combobox:")
     .replaceAll("[.border-b]:", "with-border-b:")
     .replaceAll("[.border-t]:", "with-border-t:")
     .replaceAll("data-[size=default]", "preset-default-size")).join(" ")
